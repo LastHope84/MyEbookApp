@@ -57,5 +57,19 @@ class StartupTimingTest(unittest.TestCase):
         self.assertIn('getStartUptimeMillis()', MAIN)
 
 
+class BuildVariantTest(unittest.TestCase):
+    def test_published_build_is_not_debuggable(self):
+        gradle = (ROOT / 'app/build.gradle.kts').read_text()
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        self.assertIn('getByName("release")', gradle)
+        self.assertIn('assembleRelease', workflow)
+        self.assertIn('app/build/outputs/apk/release/', workflow)
+        self.assertIn('isMinifyEnabled = false', gradle)
+
+    def test_no_search_index_optimisation_at_launch(self):
+        main = (SRC / 'MainActivity.kt').read_text()
+        self.assertNotIn('optimizeSearchIndex()', main)
+
+
 if __name__ == '__main__':
     unittest.main()

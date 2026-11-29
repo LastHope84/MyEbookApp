@@ -3,6 +3,13 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.19.2]
+### Changed
+- Published builds are now the release variant signed with the project key: not debuggable, which was a large part of the 3.7 s cold start.
+- The search index is optimised after scans instead of on every launch, where it competed with the library's first queries.
+### Added
+- The activity log records how long the database takes to answer one query, next to the total time to the first page.
+
 ## [1.19.1]
 ### Changed
 - Book details calls the shelf selector Change status instead of Reading shelf.

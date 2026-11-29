@@ -69,14 +69,14 @@ jobs:
       - name: Run unit tests
         run: gradle testDebugUnitTest
 
-      - name: Build Debug APK
-        run: gradle assembleDebug -PfoxletAar="$RUNNER_TEMP/foxlet.aar"
+      - name: Build APK
+        run: gradle assembleRelease -PfoxletAar="$RUNNER_TEMP/foxlet.aar"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MyEbookApp-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/release/*.apk
           retention-days: 14
 
       - name: Publish latest build
@@ -84,10 +84,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk MyEbookApp-latest.apk
+          cp app/build/outputs/apk/release/app-release.apk MyEbookApp-latest.apk
           NOTES=$(printf '%s\n\n%s\n\n%s' \
             "MyEbookApp is a personal Android ebook reader for EPUB, CBZ/CBR comics and PDF, with offline translation and MOBI/AZW3 conversion." \
-            "This is an automated debug build from commit $GITHUB_SHA on the main branch. Debug-signed with the project keystore; install it over a build with the same signature." \
+            "This is an automated build from commit $GITHUB_SHA on the main branch. Signed with the project keystore; install it over a build with the same signature." \
             "Features: $APP_FEATURES")
           if gh release view latest >/dev/null 2>&1; then
             gh release edit latest --target "$GITHUB_SHA" --notes "$NOTES"
@@ -104,7 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk "MyEbookApp-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "MyEbookApp-${GITHUB_REF_NAME}.apk"
           NOTES=$(printf '%s\n\n%s\n\n%s' \
             "MyEbookApp is a personal Android ebook reader for EPUB, CBZ/CBR comics and PDF, with offline translation and MOBI/AZW3 conversion." \
             "Built from commit $GITHUB_SHA." \

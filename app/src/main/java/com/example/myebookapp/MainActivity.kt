@@ -259,7 +259,11 @@ var preparingKindle by remember { mutableStateOf(false) }
 val folders = LibraryScanner.getSavedFolders(ctx)
 LaunchedEffect(Unit) { LibraryScanner.restore(ctx) }
 LaunchedEffect(Unit) {
-    withContext(Dispatchers.IO) { runCatching { dao.optimizeSearchIndex() } }
+    // Optimising the search index here contended with the library's first queries;
+    // scans optimise it after they finish instead.
+    val dbStart = SystemClock.uptimeMillis()
+    withContext(Dispatchers.IO) { runCatching { dao.getByIdOnce(-1L) } }
+    LibraryScanner.logEvent(ctx, "Database answered in ${SystemClock.uptimeMillis() - dbStart} ms")
     if (ThemePrefs.isAutoScanOnOpen(ctx)) {
         val folders = LibraryScanner.getSavedFolders(ctx)
         val now = System.currentTimeMillis()

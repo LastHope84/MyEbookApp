@@ -17,7 +17,7 @@ android {
     defaultConfig {
         applicationId = "com.example.myebookapp"
         minSdk = if (foxletAar != null) 28 else 24; targetSdk = 35
-        versionCode = buildNum; versionName = "1.19.1"
+        versionCode = buildNum; versionName = "1.19.2"
         ndk { abiFilters += if (foxletAar != null) listOf("arm64-v8a") else listOf("arm64-v8a", "armeabi-v7a") }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
@@ -27,7 +27,15 @@ android {
             if (ks.exists()) { storeFile = ks; storePassword = "android123"; keyAlias = "myebook"; keyPassword = "android123" }
         }
     }
-    buildTypes { getByName("debug") { if (file("persistent.keystore").exists()) signingConfig = signingConfigs.getByName("persistentDebug") } }
+    buildTypes {
+        getByName("debug") { if (file("persistent.keystore").exists()) signingConfig = signingConfigs.getByName("persistentDebug") }
+        // Same key as the debug build, so it installs over it, but not debuggable:
+        // the debug runtime is a large part of the cold-start time.
+        getByName("release") {
+            isMinifyEnabled = false
+            if (file("persistent.keystore").exists()) signingConfig = signingConfigs.getByName("persistentDebug")
+        }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17; isCoreLibraryDesugaringEnabled = true }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
