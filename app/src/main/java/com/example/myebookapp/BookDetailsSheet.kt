@@ -77,39 +77,49 @@ fun BookDetailsBottomSheet(
             } else if (convertible) {
                 Button(onClick = onC, Modifier.fillMaxWidth()) { Text("Convert ${b.format} to EPUB") }
             }
-            if (b.readingStatus != "FINISHED") {
-                OutlinedButton(
-                    onClick = { onStatusChange("FINISHED") },
-                    enabled = statusChangeEnabled,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                ) { Text("Mark as read") }
-            }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
                 if (!isPaged) OutlinedButton(onClick = onE, Modifier.weight(1f)) { Text("Edit") }
                 OutlinedButton(onClick = onS, Modifier.weight(1f)) { Text("Share") }
-            }
-            if (b.format == "EPUB" || b.format == "PDF") {
-                OutlinedButton(onClick = onQuotes, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    Text(if (quoteCount > 0) "Quotes ($quoteCount)…" else "Quotes…")
+                if (b.format == "EPUB" || b.format == "PDF") {
+                    OutlinedButton(onClick = onQuotes, Modifier.weight(1f)) {
+                        Text(if (quoteCount > 0) "Quotes ($quoteCount)" else "Quotes")
+                    }
                 }
             }
-            if (b.format == "EPUB") {
-                if (translationEnabled) OutlinedButton(onClick = onTranslate, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Translate EPUB offline…") }
-                OutlinedButton(onClick = onK, enabled = hasK, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    Text("Send to Kindle")
+            val canMarkRead = b.readingStatus != "FINISHED"
+            val canSendToKindle = b.format == "EPUB"
+            if (canMarkRead || canSendToKindle) {
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+                    if (canMarkRead) {
+                        OutlinedButton(
+                            onClick = { onStatusChange("FINISHED") },
+                            enabled = statusChangeEnabled,
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Mark as read") }
+                    }
+                    if (canSendToKindle) {
+                        OutlinedButton(onClick = onK, enabled = hasK, modifier = Modifier.weight(1f)) {
+                            Text("Send to Kindle")
+                        }
+                    }
                 }
-                if (!hasK) {
-                    Text("Add your Kindle email in Settings first.", style = MaterialTheme.typography.labelSmall)
-                }
-            } else if (convertible) {
+            }
+            if (b.format == "EPUB" && !hasK) {
+                Text("Add your Kindle email in Settings first.", style = MaterialTheme.typography.labelSmall)
+            }
+            if (convertible) {
                 Text("Convert to EPUB before sending to Kindle.", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 8.dp))
+            }
+            if (b.format == "EPUB" && translationEnabled) {
+                OutlinedButton(onClick = onTranslate, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Text("Translate EPUB offline")
+                }
             }
             Spacer(Modifier.height(12.dp)); HorizontalDivider(); Spacer(Modifier.height(12.dp))
             if (hasCustomShelves) {
                 OutlinedButton(onClick = onCustomShelves, modifier = Modifier.fillMaxWidth()) { Text("Custom shelves…") }
             }
             Text("Reading shelf", modifier = Modifier.fillMaxWidth().padding(top = 8.dp), style = MaterialTheme.typography.labelLarge)
-            Text("Choose a shelf if you like. Your reading progress stays unchanged.", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
             listOf(
                 listOf("NEW" to "Unclassified", "TBR" to "To Read"),
                 listOf("READING" to "Reading", "FINISHED" to "Finished")

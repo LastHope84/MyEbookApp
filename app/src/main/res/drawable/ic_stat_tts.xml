@@ -1,9 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cat face, simplified so it reads at status-bar size. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M4.3,16.2 C3.6,10 4.4,6 7,4.4 C9,6.4 10.4,10 10.9,12.4" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M19.7,16.2 C20.4,10 19.6,6 17,4.4 C15,6.4 13.6,10 13.1,12.4" />
+    <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z" />
+        android:pathData="M12,20 C10.2,17.9 8.9,16.8 8.9,15.5 C8.9,14.3 10.3,13.9 11.3,14.8 L12,15.4 L12.7,14.8 C13.7,13.9 15.1,14.3 15.1,15.5 C15.1,16.8 13.8,17.9 12,20 Z" />
 </vector>

@@ -919,7 +919,8 @@ class ReaderActivity : FragmentActivity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         val anySheet = showToc || showAppearance || showSearch || dictWord != null
-        if (settings.volumeKeysTurnPages && !anySheet && !isLoading) {
+        // While read-aloud is active the keys must change the volume, not the page.
+        if (settings.volumeKeysTurnPages && !anySheet && !isLoading && ttsState == TtsState.IDLE) {
             val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment
             val animate = settings.pageTheme != ReaderPageTheme.EINK
             when (keyCode) {
@@ -940,7 +941,7 @@ class ReaderActivity : FragmentActivity() {
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
         val anySheet = showToc || showAppearance || showSearch || dictWord != null
-        if (settings.volumeKeysTurnPages && !anySheet && !isLoading &&
+        if (settings.volumeKeysTurnPages && !anySheet && !isLoading && ttsState == TtsState.IDLE &&
             (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP)
         ) {
             return true

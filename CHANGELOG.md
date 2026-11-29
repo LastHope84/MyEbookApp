@@ -3,6 +3,18 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.19.0]
+### Added
+- The activity log records how long the library takes to become ready, to chase startup lag.
+### Changed
+- The EPUB reader top bar is tidier: Find stays, and Table of contents, Rotate and Quotes moved into a ⋮ menu. The PDF reader keeps Find and puts Quotes in its ⋮ menu.
+- Book details uses fewer full-width rows: Edit, Share and Quotes share one row, and Mark as read sits beside Send to Kindle. The shelf explanation line is gone.
+- The read-aloud notification shows the cat mark instead of a speaker icon.
+- The reader's Rotate button has a rotation icon instead of the refresh arrow.
+### Fixed
+- Volume keys change the volume again while read-aloud is active, instead of turning pages.
+- The daily background scan starts after the library has drawn.
+
 ## [1.18.5]
 ### Changed
 - The reader controls stay on screen for 6 seconds instead of 4; using them restarts the timer.

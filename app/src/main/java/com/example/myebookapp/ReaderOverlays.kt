@@ -16,8 +16,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,8 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily as ComposeFontFamily
@@ -188,6 +187,7 @@ fun ReaderMinimalTopBar(
     ttsState: TtsState = TtsState.IDLE,
     onToggleTts: () -> Unit = {}
 ) {
+    var overflowOpen by remember { mutableStateOf(false) }
     Surface(tonalElevation = 6.dp, shadowElevation = 6.dp) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -220,20 +220,6 @@ fun ReaderMinimalTopBar(
                 IconButton(onClick = onOpenSearch, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Filled.Search, contentDescription = "Find", modifier = Modifier.size(22.dp))
                 }
-                IconButton(onClick = onOpenToc, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Filled.List, contentDescription = "Table of contents", modifier = Modifier.size(22.dp))
-                }
-                IconButton(onClick = onToggleOrientation, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Filled.Refresh, contentDescription = "Rotate", modifier = Modifier.size(22.dp))
-                }
-                if (onOpenQuotes != null) {
-                    IconButton(
-                        onClick = onOpenQuotes,
-                        modifier = Modifier.size(36.dp).semantics { contentDescription = "Quotes" }
-                    ) {
-                        Text("❝", style = MaterialTheme.typography.titleMedium)
-                    }
-                }
                 IconButton(onClick = onToggleTts, modifier = Modifier.size(36.dp)) {
                     if (ttsState == TtsState.PLAYING) {
                         Row(
@@ -257,6 +243,30 @@ fun ReaderMinimalTopBar(
                     modifier = Modifier.height(34.dp)
                 ) {
                     Text("Aa", fontWeight = FontWeight.Bold)
+                }
+                Box {
+                    IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(36.dp)) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = "More", modifier = Modifier.size(22.dp))
+                    }
+                    DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Table of contents") },
+                            leadingIcon = { Icon(Icons.Filled.List, contentDescription = null) },
+                            onClick = { overflowOpen = false; onOpenToc() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Rotate") },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_reader_rotate), contentDescription = null) },
+                            onClick = { overflowOpen = false; onToggleOrientation() }
+                        )
+                        if (onOpenQuotes != null) {
+                            DropdownMenuItem(
+                                text = { Text("Quotes") },
+                                leadingIcon = { Text("❝", style = MaterialTheme.typography.titleMedium) },
+                                onClick = { overflowOpen = false; onOpenQuotes() }
+                            )
+                        }
+                    }
                 }
             }
 

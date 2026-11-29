@@ -63,7 +63,7 @@ Long-press a cover to enter selection mode; tap covers to select or deselect the
 Tap a book, then Read Book or Continue. The reader stores your position and progress for a library book; Continue returns to the saved position when available. EPUB layout and navigation depend on the book.
 
 ### Reader controls
-Tap the reading area to show or hide the controls. They also hide automatically after a few seconds. The top bar has Back, then icons for Find, TOC, Rotate and read-aloud, plus Aa. Rotate switches quickly between portrait and landscape. The bottom bar has previous/next arrows, a position slider, page/position and percentage. Drag the slider to jump when the book supplies positions.
+Tap the reading area to show or hide the controls. They also hide automatically after a few seconds. The top bar has Back, Find, read-aloud and Aa, and a ⋮ menu with Table of contents, Rotate and Quotes. Rotate switches quickly between portrait and landscape. The bottom bar has previous/next arrows, a position slider, page/position and percentage. Drag the slider to jump when the book supplies positions.
 
 ### Chapters and search
 Tap TOC and choose an entry to jump there. If the book has no table of contents, the app offers reading-order sections instead. Tap Find, enter a word or name, tap Find and select a result. Results depend on the book's searchable text.
@@ -100,7 +100,7 @@ Share sends the original comic file. Comics are not sent to Kindle from this app
 PDF files are added by the folder scanner or opened from another app. Tap a PDF, then Read PDF or Continue. Pages open full screen, one at a time. Swipe left or right, or tap the left and right edges, to turn pages; tap the middle to show or hide the controls.
 
 ### Controls and zoom
-The top bar shows Back, the title and the current page out of the total, with Find and read-aloud icons when the PDF has text. The bottom bar has a page slider and the Left to right / Right to left switch. Pinch to zoom, drag to move around a zoomed page, and double-tap to zoom in or back out.
+The top bar shows Back, the title and the current page out of the total, with Find and read-aloud icons when the PDF has text, and a ⋮ menu holding Quotes. The bottom bar has a page slider and the Left to right / Right to left switch. Pinch to zoom, drag to move around a zoomed page, and double-tap to zoom in or back out.
 
 ### Select text
 Press and hold a word to select it. The action bar offers Copy, Define, Sentence, Quote, Translate (when offline translation is enabled) and Speak; tap Sentence to expand the selection to the whole sentence. Tap elsewhere to clear the selection. Selection works while the page is not zoomed.

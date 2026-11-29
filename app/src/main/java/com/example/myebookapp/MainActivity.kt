@@ -3,6 +3,7 @@ import android.content.Intent
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -256,13 +257,15 @@ var converting by remember { mutableStateOf(false) }
 var bulkConversionFailures by remember { mutableStateOf<List<ConversionFailure>>(emptyList()) }
 var preparingKindle by remember { mutableStateOf(false) }
 val folders = LibraryScanner.getSavedFolders(ctx)
+LaunchedEffect(Unit) { LibraryScanner.restore(ctx) }
 LaunchedEffect(Unit) {
-    LibraryScanner.restore(ctx)
     withContext(Dispatchers.IO) { runCatching { dao.optimizeSearchIndex() } }
     if (ThemePrefs.isAutoScanOnOpen(ctx)) {
         val folders = LibraryScanner.getSavedFolders(ctx)
         val now = System.currentTimeMillis()
         if (folders.isNotEmpty() && now - ThemePrefs.lastAutoScan(ctx) > 24L * 60L * 60L * 1000L) {
+            // Let the library draw before a background scan competes for IO.
+            delay(1200)
             ThemePrefs.saveLastAutoScan(ctx, now)
             LibraryScanner.scanFolders(ctx, folders.map(Uri::parse))
         }
@@ -630,6 +633,16 @@ LibraryTab.PDFS -> { val formats = listOf("PDF"); if (f == null) dao.formatPaged
 LibraryTab.UNFILED -> if (f == null) dao.unshelvedPaged(showConvertedOriginals, sortMode, sortReversed) else dao.searchUnshelvedPaged(f, showConvertedOriginals, sortMode, sortReversed)
 }
 }.flow.cachedIn(scp) }.collectAsLazyPagingItems()
+
+// Startup timing, recorded in Settings → Activity log.
+var startupLogged by remember { mutableStateOf(false) }
+LaunchedEffect(paged.loadState.refresh, paged.itemCount) {
+    if (!startupLogged && paged.itemCount > 0 && paged.loadState.refresh is LoadState.NotLoading) {
+        startupLogged = true
+        val elapsed = SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()
+        LibraryScanner.logEvent(ctx, "Library ready ${elapsed} ms after app start")
+    }
+}
 
 fun tabCount(t: LibraryTab): Int = when (t) {
     LibraryTab.ALL -> total; LibraryTab.RECENT -> recentCount
