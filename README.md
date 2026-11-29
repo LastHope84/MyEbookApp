@@ -4,8 +4,7 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.18.5** (Android 8.0 or later, arm64-v8a), confirmed on-device.
-Latest build: **1.19.3**, which ships non-debuggable builds, caches cover image requests, and adds startup timing lines to the activity log.
+Stable release: **1.19.3** (Android 8.0 or later, arm64-v8a), confirmed on-device.
 
 Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 
