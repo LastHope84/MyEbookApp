@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.19.1]
+### Changed
+- Book details calls the shelf selector Change status instead of Reading shelf.
+
 ## [1.19.0]
 ### Added
 - The activity log records how long the library takes to become ready, to chase startup lag.

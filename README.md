@@ -5,7 +5,7 @@ reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
 Stable release: **1.18.5** (Android 8.0 or later, arm64-v8a), confirmed on-device.
-Latest build: **1.19.0**, which tidies both reader top bars and the book details sheet, fixes volume keys during read-aloud, and gives the notification and Rotate buttons proper icons.
+Latest build: **1.19.1**, which tidies both reader top bars and the book details sheet, fixes volume keys during read-aloud, gives the notification and Rotate buttons proper icons, and renames the shelf label to Change status.
 
 Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 

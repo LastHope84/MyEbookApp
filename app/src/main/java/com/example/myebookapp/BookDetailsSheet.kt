@@ -119,7 +119,7 @@ fun BookDetailsBottomSheet(
             if (hasCustomShelves) {
                 OutlinedButton(onClick = onCustomShelves, modifier = Modifier.fillMaxWidth()) { Text("Custom shelves…") }
             }
-            Text("Reading shelf", modifier = Modifier.fillMaxWidth().padding(top = 8.dp), style = MaterialTheme.typography.labelLarge)
+            Text("Change status", modifier = Modifier.fillMaxWidth().padding(top = 8.dp), style = MaterialTheme.typography.labelLarge)
             listOf(
                 listOf("NEW" to "Unclassified", "TBR" to "To Read"),
                 listOf("READING" to "Reading", "FINISHED" to "Finished")
