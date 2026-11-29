@@ -165,6 +165,9 @@ private fun DrawerTabItem(tab: LibraryTab, count: Int, selected: Boolean, onClic
 @Composable
 fun LibraryScreen(tm: AppThemeMode, acc: AppAccent, am: Boolean, onT: (AppThemeMode)->Unit, onA: (AppAccent)->Unit, onAm: (Boolean)->Unit) {
 val ctx = LocalContext.current; val scp = rememberCoroutineScope(); val dao = remember { AppDatabase.getInstance(ctx).bookDao() }
+LaunchedEffect(Unit) {
+    LibraryScanner.logEvent(ctx, "Library screen shown ${SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()} ms after app start")
+}
 val visibilityPrefs = remember { ctx.getSharedPreferences("library_visibility", Context.MODE_PRIVATE) }
 var showConvertedOriginals by remember { mutableStateOf(visibilityPrefs.getBoolean("show_converted_originals", false)) }
 val drw = rememberDrawerState(DrawerValue.Closed); val total by remember(showConvertedOriginals) { dao.observeTotalCount(showConvertedOriginals) }.collectAsState(0)

@@ -102,8 +102,11 @@ fun BookGridTile(book: BookEntity, inSelectionMode: Boolean, isSelected: Boolean
                 .then(if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp)) else Modifier)
         ) {
             if (!book.coverPath.isNullOrBlank()) {
+                val coverRequest = remember(book.coverPath) {
+                    ImageRequest.Builder(context).data(File(book.coverPath)).crossfade(true).build()
+                }
                 AsyncImage(
-                    model = ImageRequest.Builder(context).data(File(book.coverPath)).crossfade(true).build(),
+                    model = coverRequest,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -223,8 +226,11 @@ fun BookListRow(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 if (!book.coverPath.isNullOrBlank()) {
+                    val coverRequest = remember(book.coverPath) {
+                        ImageRequest.Builder(context).data(File(book.coverPath)).crossfade(true).build()
+                    }
                     AsyncImage(
-                        model = ImageRequest.Builder(context).data(File(book.coverPath)).crossfade(true).build(),
+                        model = coverRequest,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()

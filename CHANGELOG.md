@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.19.3]
+### Changed
+- Library covers reuse one remembered image request instead of rebuilding it on every recomposition.
+### Added
+- The activity log records when the library screen first appears, next to the database and first-page timings.
+
 ## [1.19.2]
 ### Changed
 - Published builds are now the release variant signed with the project key: not debuggable, which was a large part of the 3.7 s cold start.
