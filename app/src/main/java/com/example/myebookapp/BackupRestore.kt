@@ -175,7 +175,7 @@ object BackupRestore {
                 dao.deleteAllShelfBooks()
                 dao.deleteAllCustomShelves()
                 dao.deleteAllQuotes()
-                dao.deleteAllRemoved()
+                dao.clearAllRemoved()
                 dao.deleteAllBooks()
                 if (shelves.isNotEmpty()) dao.restoreCustomShelves(shelves)
                 if (books.isNotEmpty()) dao.restoreBooks(books)
