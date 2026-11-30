@@ -105,6 +105,37 @@ Android only accepts an update when the signing certificate matches the
 installed app. Uninstalling to switch signatures can delete the library,
 progress and app-private files, so make a backup first.
 
+## Publishing a release
+
+The build number lives in `app/build.gradle.kts` (`versionCode`, `versionName`).
+A release is published in three places, and all three must agree:
+
+1. **APK on the project server** — `/var/www/rhealyn.clodhost.com/public/downloads/`
+   - `MyEbookApp-latest.apk` — the build itself
+   - `update.json` — what the app's "Check for updates" reads once a day:
+     ```json
+     {"versionName":"1.20.1","versionCode":319,"url":"https://rhealyn.clodhost.com/downloads/MyEbookApp-latest.apk","builtAt":"2026-11-30T05:13:38Z"}
+     ```
+     `versionCode` must be higher than the installed one or the app will not
+     offer the update. Both files must be readable by `www-data`.
+2. **GitHub** — `main` plus a `vX.Y.Z` tag on the commit that marks the release
+   stable, and the `latest` release asset built by the CI workflow.
+3. **This repository** — a `CHANGELOG.md` entry and the "Stable release" line at
+   the top of this README.
+
+To mark a build as stable, on the server:
+
+```sh
+cd ~/projects/MyEbookApp
+# confirm the APK and update.json on the server match this version first
+git commit -am "Mark X.Y.Z as the stable release"
+git tag vX.Y.Z
+git push origin main && git push origin vX.Y.Z
+```
+
+The working tree, the served `update.json` and the pushed tag are the three
+things a future session should check first when asked about release state.
+
 ## Build from source
 
 The CI workflow is the reference build. It uses:
