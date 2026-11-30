@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.20.1]
+### Changed
+- The launcher icon is Rhea's own cat artwork, scaled to the adaptive safe zone instead of redrawn, so nothing of it is cropped by the launcher mask. The Android 13 monochrome layer stays as a drawing.
+
 ## [1.20.0]
 ### Added
 - Settings → Updates: a "Check for updates" switch (on by default) that asks this project's server once a day for `update.json`, shows whether a newer build exists, and opens its download page. Nothing about the library is sent.

@@ -97,11 +97,10 @@ class AmoledAndSheetTest(unittest.TestCase):
 
 class LauncherIconTest(unittest.TestCase):
     def test_cat_icon_layers(self):
-        fg = (RES / 'ic_launcher_foreground.xml').read_text()
+        fg = (ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_foreground.png')
         bg = (RES / 'ic_launcher_background.xml').read_text()
         mono = (RES / 'ic_launcher_monochrome.xml').read_text()
-        self.assertIn('M31,53', fg)
-        self.assertIn('#F0E2C7', fg)
+        self.assertTrue(fg.is_file(), 'the artwork layer is a bitmap now')
         self.assertIn('#FFFFFF', mono)
         self.assertIn('#323637', bg)
 
