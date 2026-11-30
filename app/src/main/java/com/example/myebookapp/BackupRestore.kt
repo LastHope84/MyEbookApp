@@ -109,19 +109,33 @@ object BackupRestore {
             zip.putText("library.json", library.toString())
             zip.putText("prefs.json", readPrefs(context).toString())
             onProgress("Backing up covers…")
-            covers += zip.putDir(File(context.filesDir, "covers"), "covers") {
-                onProgress("Backing up covers… $it files")
+            // Only files the library still points at: covers are keyed by URI
+            // hash and export covers by timestamp, so rescans and restores leave
+            // orphans behind. Packing those made a 113-book backup walk 20k files.
+            val referenced = buildSet {
+                books.forEach { book ->
+                    book.coverPath?.let { add(it) }
+                    book.exportCoverPath?.let { add(it) }
+                    book.uriString?.let { add(it.removePrefix("file://")) }
+                }
             }
-            covers += zip.putDir(File(context.filesDir, "covers_export"), "covers_export") {
-                onProgress("Backing up covers… $it files")
-            }
+            covers += zip.putDir(
+                File(context.filesDir, "covers"), "covers",
+                include = { it.absolutePath in referenced }
+            ) { onProgress("Backing up covers… $it files") }
+            covers += zip.putDir(
+                File(context.filesDir, "covers_export"), "covers_export",
+                include = { it.absolutePath in referenced }
+            ) { onProgress("Backing up covers… $it files") }
             if (includeBooks) {
-                bookFiles += zip.putDir(File(context.filesDir, "imports"), "books/imports") {
-                    onProgress("Backing up books… $it files")
-                }
-                bookFiles += zip.putDir(File(context.filesDir, "converted_epubs"), "books/converted_epubs") {
-                    onProgress("Backing up converted books… $it files")
-                }
+                bookFiles += zip.putDir(
+                    File(context.filesDir, "imports"), "books/imports",
+                    include = { it.absolutePath in referenced }
+                ) { onProgress("Backing up books… $it files") }
+                bookFiles += zip.putDir(
+                    File(context.filesDir, "converted_epubs"), "books/converted_epubs",
+                    include = { it.absolutePath in referenced }
+                ) { onProgress("Backing up converted books… $it files") }
             }
         }
         BackupSummary(books.size, shelves.size, covers, bookFiles)
@@ -438,11 +452,12 @@ object BackupRestore {
     private fun ZipOutputStream.putDir(
         dir: File,
         prefix: String,
+        include: (File) -> Boolean = { true },
         onProgress: (Int) -> Unit = {}
     ): Int {
         if (!dir.isDirectory) return 0
         var count = 0
-        dir.walkTopDown().filter { it.isFile }.forEach { file ->
+        dir.walkTopDown().filter { it.isFile && include(it) }.forEach { file ->
             val relative = file.relativeTo(dir).invariantSeparatorsPath
             if (relative.isBlank() || relative.startsWith("..")) return@forEach
             val name = "$prefix/$relative"

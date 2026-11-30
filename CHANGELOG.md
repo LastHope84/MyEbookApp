@@ -10,6 +10,8 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 - Settings → Language packs names the packs installed on this device ("Installed: English → Italian"), both in the collapsed header and as a list when expanded.
 ### Fixed
 - Backups no longer re-compress EPUB, CBZ, CBR, PDF, MOBI and cover images, which are already compressed: those entries are stored as-is, so a large library no longer spends minutes deflating them.
+- Backups pack only the covers and book files the library still references. Orphaned covers (one per past URI, one per cover edit) are no longer copied, which turned a 113-book backup into a 20,000-file walk.
+- Settings → Library Maintenance gains "Clean Unused Covers", which deletes cover files no book points at and reports how many and how much space.
 - The backup dialog now reports progress ("Backing up covers… 120 files") instead of showing an unchanging message.
 
 ### Changed

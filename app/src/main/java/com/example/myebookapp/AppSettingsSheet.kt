@@ -299,6 +299,23 @@ fun AppSettingsBottomSheet(
                     Text("Clear Temp Cache")
                 }
             }
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val result = CoverCleanup.pruneOrphans(context, AppDatabase.getInstance(context))
+                        val updated = withContext(Dispatchers.IO) { computeStorageSummary(context) }
+                        withContext(Dispatchers.Main) {
+                            storageSummary = updated
+                            cacheClearedMsg = if (result.deleted == 0) {
+                                "No unused covers to remove."
+                            } else {
+                                "Removed ${result.deleted} unused covers (${formatMb(result.freedBytes)})."
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) { Text("Clean Unused Covers") }
 
             cacheClearedMsg?.let { msg ->
                 Spacer(modifier = Modifier.height(6.dp))
