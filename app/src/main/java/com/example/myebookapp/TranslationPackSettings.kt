@@ -60,16 +60,17 @@ internal fun TranslationPackSettings(enabled: Boolean) {
     var expanded by remember { mutableStateOf(false) }
     // Packs are device state and are not in backups, so the collapsed header
     // says what is actually installed rather than leaving it to be discovered.
-    var installedCount by remember { mutableStateOf<Int?>(null) }
+    var installedPairs by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
     suspend fun refresh() {
         routes = withContext(Dispatchers.IO) { TranslationRuntime.routes(context) }
-        installedCount = routes.flatMap { it.packs }
+        installedPairs = routes.flatMap { it.packs }
             .filter { it.installedVersions.isNotEmpty() }
-            .distinctBy { it.source to it.target }
-            .size
+            .map { it.source to it.target }
+            .distinct()
+            .sortedWith(compareBy({ it.first }, { it.second }))
     }
     LaunchedEffect(Unit) {
-        installedCount = withContext(Dispatchers.IO) { TranslationPacks.installedPairs(context).size }
+        installedPairs = withContext(Dispatchers.IO) { TranslationPacks.installedPairs(context) }
     }
     fun run(block: suspend () -> Unit) {
         if (busy) return
@@ -106,11 +107,15 @@ internal fun TranslationPackSettings(enabled: Boolean) {
         Column(modifier = Modifier.weight(1f)) {
             Text("Language packs", style = MaterialTheme.typography.titleSmall)
             Text(
-                when (val n = installedCount) {
+                when (val installed = installedPairs) {
                     null -> "Packs remain installed when translation is switched off."
-                    0 -> "No language packs installed on this device."
-                    1 -> "1 language pack installed on this device."
-                    else -> "$n language packs installed on this device."
+                    else -> if (installed.isEmpty()) {
+                        "No language packs installed on this device."
+                    } else {
+                        "Installed: " + installed.take(3).joinToString(", ") {
+                            "${translationLanguageName(it.first)} → ${translationLanguageName(it.second)}"
+                        } + (if (installed.size > 3) " and ${installed.size - 3} more" else "")
+                    }
                 },
                 style = MaterialTheme.typography.bodySmall
             )
@@ -121,6 +126,21 @@ internal fun TranslationPackSettings(enabled: Boolean) {
     }
     if (!expanded) return
     Text("This list does not recheck installed files; downloads are checked, and models are checked before use.", style = MaterialTheme.typography.bodySmall)
+    installedPairs?.let { installed ->
+        if (installed.isNotEmpty()) {
+            Text("Installed on this device", style = MaterialTheme.typography.titleSmall)
+            installed.forEach { (source, target) ->
+                Text(
+                    "• ${translationLanguageLabel(source)} → ${translationLanguageLabel(target)}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Text(
+                "Backups record this list but never the pack files.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
     if (busy) Text("Working…", style = MaterialTheme.typography.bodySmall)
     message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
     if (routes.isEmpty() && !busy) Text("No catalogue available.", style = MaterialTheme.typography.bodySmall)

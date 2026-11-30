@@ -7,7 +7,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 ### Added
 - Backups record which offline translation language packs were installed, and the restore dialog says how many the backup expects.
 - After a restore, the app reports any packs the device does not have, instead of leaving translation quietly broken.
-- Settings → Language packs now says how many packs are installed on this device, even while the section is collapsed.
+- Settings → Language packs names the packs installed on this device ("Installed: English → Italian"), both in the collapsed header and as a list when expanded.
 ### Changed
 - Language pack files are still never included in a backup: they are device state, not library data.
 
