@@ -71,5 +71,16 @@ class BuildVariantTest(unittest.TestCase):
         self.assertNotIn('optimizeSearchIndex()', main)
 
 
+class ReadAloudCoverTest(unittest.TestCase):
+    def test_notification_and_session_show_the_cover(self):
+        service = (SRC / 'TtsService.kt').read_text()
+        reader = (SRC / 'ReaderActivity.kt').read_text()
+        self.assertIn('setLargeIcon(coverBitmap())', service)
+        self.assertIn('METADATA_KEY_ALBUM_ART', service)
+        self.assertIn('var coverPath: String? = null', service)
+        self.assertIn('TtsPlayback.coverPath = bookEntity?.coverPath', reader)
+        self.assertIn('TtsPlayback.author = bookEntity?.author.orEmpty()', reader)
+
+
 if __name__ == '__main__':
     unittest.main()

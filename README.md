@@ -5,6 +5,7 @@ reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
 Stable release: **1.19.3** (Android 8.0 or later, arm64-v8a), confirmed on-device.
+Latest build: **1.19.4**, which shows the book's cover, title and author in the read-aloud notification and the lock-screen media controls.
 
 Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 

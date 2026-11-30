@@ -1028,6 +1028,8 @@ class ReaderActivity : FragmentActivity() {
         ).also { ttsController = it }
         TtsPlayback.controller = controller
         TtsPlayback.title = bookTitle
+        TtsPlayback.author = bookEntity?.author.orEmpty()
+        TtsPlayback.coverPath = bookEntity?.coverPath
         TtsPlayback.bookUri = currentBookUriString
         when (controller.currentState) {
             TtsState.PLAYING -> controller.pause()

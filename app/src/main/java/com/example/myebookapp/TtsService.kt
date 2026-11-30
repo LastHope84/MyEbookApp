@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.IBinder
 import android.support.v4.media.MediaMetadataCompat
@@ -21,6 +23,8 @@ object TtsPlayback {
     var controller: TtsController? = null
     var state: TtsState = TtsState.IDLE
     var title: String = ""
+    var author: String = ""
+    var coverPath: String? = null
     var bookUri: String? = null
 
     @Volatile
@@ -117,6 +121,25 @@ class TtsService : Service() {
         stopSelf()
     }
 
+    private var coverCachePath: String? = null
+    private var coverCache: Bitmap? = null
+
+    // Small enough for a notification: the stored covers can be much larger.
+    private fun coverBitmap(): Bitmap? {
+        val path = TtsPlayback.coverPath ?: return null
+        if (path == coverCachePath) return coverCache
+        coverCachePath = path
+        coverCache = runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+            var sample = 1
+            while (bounds.outWidth / (sample * 2) >= 320 && bounds.outHeight / (sample * 2) >= 320) sample *= 2
+            BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
+        }.getOrNull()
+        return coverCache
+    }
+
     private fun buildNotification(state: TtsState): Notification {
         val playing = state == TtsState.PLAYING
         val toggleAction = if (playing) ACTION_PAUSE else ACTION_RESUME
@@ -142,6 +165,7 @@ class TtsService : Service() {
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tts)
+            .setLargeIcon(coverBitmap())
             .setContentTitle(TtsPlayback.title.ifBlank { "Reading aloud" })
             .setContentText(if (playing) "Reading aloud" else "Paused")
             .setOngoing(playing)
@@ -160,10 +184,17 @@ class TtsService : Service() {
     }
 
     private fun updateSession(state: TtsState) {
+        val cover = coverBitmap()
         session.setMetadata(
             MediaMetadataCompat.Builder()
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, TtsPlayback.title)
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "MyEbookApp")
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, TtsPlayback.author.ifBlank { "MyEbookApp" })
+                .apply {
+                    cover?.let {
+                        putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, it)
+                        putBitmap(MediaMetadataCompat.METADATA_KEY_ART, it)
+                    }
+                }
                 .build()
         )
         val playbackState = PlaybackStateCompat.Builder()

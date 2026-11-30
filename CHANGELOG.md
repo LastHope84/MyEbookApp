@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.19.4]
+### Added
+- The read-aloud notification and the lock-screen media controls show the book's cover, its title and the author instead of the app name.
+
 ## [1.19.3]
 ### Changed
 - Library covers reuse one remembered image request instead of rebuilding it on every recomposition.
