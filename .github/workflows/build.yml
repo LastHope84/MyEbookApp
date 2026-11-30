@@ -9,7 +9,7 @@ on:
       app_id:
         description: "applicationId for this build"
         type: string
-        default: "com.example.myebookapp"
+        default: "io.github.LastHope1984.myebookapp"
       app_label:
         description: "Home screen label"
         type: string
@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Empty on push/tag builds, so they keep the stable identity.
-      APP_ID: ${{ inputs.app_id || 'com.example.myebookapp' }}
+      APP_ID: ${{ inputs.app_id || 'io.github.LastHope1984.myebookapp' }}
       APP_LABEL: ${{ inputs.app_label || 'MyEbookApp' }}
       APP_FEATURES: "Folder library with search, favorites, reading shelves and custom shelves; built-in Comics, PDFs and unshelved shelves; A–Z index rail for large shelves; saved quotes with copy, share and reopen; removed books stay removed; EPUB reader with themes and read-aloud; comic and PDF readers with zoom, text selection, search and read-aloud; offline translation packs; MOBI/AZW3 to EPUB conversion; metadata editing and covers; backup and restore."
     steps:
@@ -94,7 +94,7 @@ jobs:
       - name: Publish latest build
         # Experimental builds (a different applicationId) must never overwrite
         # the stable release asset.
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.APP_ID == 'com.example.myebookapp'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.APP_ID == 'io.github.LastHope1984.myebookapp'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -114,7 +114,7 @@ jobs:
           fi
 
       - name: Publish tagged release
-        if: startsWith(github.ref, 'refs/tags/v') && env.APP_ID == 'com.example.myebookapp'
+        if: startsWith(github.ref, 'refs/tags/v') && env.APP_ID == 'io.github.LastHope1984.myebookapp'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

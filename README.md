@@ -4,10 +4,17 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.20.1** (Android 8.0 or later, arm64-v8a), confirmed on-device.
-This build uses Rhea's own cat artwork as the launcher icon, keeps backup path
-rebasing for a future package rename, and adds an optional daily check for new
-versions from this server.
+Stable release: **1.21.0** (Android 8.0 or later, arm64-v8a), confirmed on-device.
+This is the first release installed as **`io.github.LastHope1984.myebookapp`**.
+It records offline language packs in backups and reports the ones a device is
+missing, stops re-compressing already-compressed book files, packs only the
+covers the library references, and can delete orphaned covers from Settings.
+
+**Migrating from 1.20.x:** the package name changed, so Android treats this as a
+different app and will not install it over the old one. Back up in the old app,
+install this build, restore that backup, then re-add your folders with **Choose
+folder** (Android grants folder permission per package) and uninstall the old
+app. The old `v1.20.1` release and its APK stay available as a fallback.
 
 Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 
