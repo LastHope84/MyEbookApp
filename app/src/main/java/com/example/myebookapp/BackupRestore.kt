@@ -70,6 +70,7 @@ object BackupRestore {
         val shelfBooks = dao.getAllShelfBooksOnce()
         val links = dao.getAllConversionLinksOnce()
         val quotes = dao.getAllQuotesOnce()
+        val removedBooks = dao.getRemovedBooks()
 
         val library = JSONObject().apply {
             put("books", JSONArray().apply { books.forEach { put(it.toJson()) } })
@@ -77,6 +78,7 @@ object BackupRestore {
             put("shelfBooks", JSONArray().apply { shelfBooks.forEach { put(it.toJson()) } })
             put("conversionLinks", JSONArray().apply { links.forEach { put(it.toJson()) } })
             put("quotes", JSONArray().apply { quotes.forEach { put(it.toJson()) } })
+            put("removedBooks", JSONArray().apply { removedBooks.forEach { put(it.toJson()) } })
         }
         val manifest = JSONObject().apply {
             put("format", FORMAT)
@@ -135,7 +137,16 @@ object BackupRestore {
             val library = JSONObject(String(readEntry(context, uri, "library.json")
                 ?: error("The backup is missing its library data."), Charsets.UTF_8))
 
+            // A backup from a differently named app carries that package's paths.
+            val filesDir = context.filesDir.path
             val books = library.optJSONArray("books").toObjects().mapNotNull { it.toBook() }
+                .map { book ->
+                    book.copy(
+                        uriString = BackupPaths.rebaseUri(book.uriString, filesDir),
+                        coverPath = BackupPaths.rebase(book.coverPath, filesDir),
+                        exportCoverPath = BackupPaths.rebase(book.exportCoverPath, filesDir)
+                    )
+                }
                 .distinctBy { it.id }
             val bookIds = books.mapTo(HashSet()) { it.id }
             val shelves = library.optJSONArray("shelves").toObjects().mapNotNull { it.toShelf() }
@@ -148,6 +159,9 @@ object BackupRestore {
             val links = library.optJSONArray("conversionLinks").toObjects().mapNotNull { it.toConversionLink() }
                 .filter { it.sourceBookId in bookIds && it.outputBookId in bookIds && it.sourceBookId != it.outputBookId }
                 .distinctBy { it.sourceBookId }
+            val removed = library.optJSONArray("removedBooks").toObjects().mapNotNull { it.toRemovedBook() }
+                .map { it.copy(uriString = BackupPaths.rebaseUri(it.uriString, filesDir)) }
+                .distinctBy { it.uriString }
             val quotes = library.optJSONArray("quotes").toObjects().mapNotNull { it.toQuote() }
                 .filter { it.bookId in bookIds }
                 .distinctBy { it.id }
@@ -161,12 +175,14 @@ object BackupRestore {
                 dao.deleteAllShelfBooks()
                 dao.deleteAllCustomShelves()
                 dao.deleteAllQuotes()
+                dao.deleteAllRemoved()
                 dao.deleteAllBooks()
                 if (shelves.isNotEmpty()) dao.restoreCustomShelves(shelves)
                 if (books.isNotEmpty()) dao.restoreBooks(books)
                 if (links.isNotEmpty()) dao.restoreConversionLinks(links)
                 if (shelfBooks.isNotEmpty()) dao.restoreShelfBooks(shelfBooks)
                 if (quotes.isNotEmpty()) dao.restoreQuotes(quotes)
+                if (removed.isNotEmpty()) dao.restoreRemoved(removed)
             }
 
             runCatching {
@@ -302,6 +318,21 @@ object BackupRestore {
             label = optStringOrNull("label"),
             createdAt = optLong("createdAt", 0L)
         )
+    }
+
+    private fun RemovedBook.toJson(): JSONObject = JSONObject().apply {
+        put("uriString", uriString)
+        put("identity", identity)
+        put("fileName", fileName)
+        put("removedAt", removedAt)
+    }
+
+    private fun JSONObject.toRemovedBook(): RemovedBook? {
+        val uri = optString("uriString", "")
+        val identity = optString("identity", "")
+        val fileName = optString("fileName", "").ifBlank { uri.substringAfterLast('/') }
+        if (uri.isBlank() || identity.isBlank()) return null
+        return RemovedBook(uri, identity, fileName, optLong("removedAt", 0L))
     }
 
     private fun JSONObject.optStringOrNull(key: String): String? =

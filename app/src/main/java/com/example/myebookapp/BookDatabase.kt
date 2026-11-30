@@ -320,6 +320,7 @@ interface BookDao {
     @Query("SELECT * FROM removed_books ORDER BY removedAt DESC") suspend fun getRemovedBooks(): List<RemovedBook>
     @Query("DELETE FROM removed_books WHERE uriString = :uriString") suspend fun clearRemoved(uriString: String): Int
     @Query("DELETE FROM removed_books") suspend fun clearAllRemoved(): Int
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreRemoved(entries: List<RemovedBook>)
     @Transaction suspend fun removeBooks(entries: List<RemovedBook>, ids: List<Long>) {
         if (ids.isEmpty()) return
         markRemoved(entries)

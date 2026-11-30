@@ -5,7 +5,7 @@ reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
 Stable release: **1.19.3** (Android 8.0 or later, arm64-v8a), confirmed on-device.
-Latest build: **1.19.6**, which replaces the launcher icon with the redrawn cream-on-charcoal cat, and keeps the 1.19.5 AMOLED and settings-sheet fixes.
+Latest build: **1.19.7**, which adds the new cat launcher icon and makes backups restore cleanly into a renamed app, with removed books included.
 
 Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 

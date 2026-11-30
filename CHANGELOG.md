@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.19.7]
+### Added
+- Backups now carry the list of removed books, and restore rewrites the app's own file paths to the current package, so a rescan after a package rename brings nothing back unexpectedly and imported books and covers survive.
+### Changed
+- Restoring clears the removed-books list from the backup instead of leaving the old one in place.
+
 ## [1.19.6]
 ### Changed
 - New launcher icon: the cat face from Rhea's artwork, redrawn as a vector so it stays crisp, cream on charcoal, with a monochrome layer for Android 13 themed icons.
