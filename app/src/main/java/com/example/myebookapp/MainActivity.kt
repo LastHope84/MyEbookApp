@@ -3,6 +3,8 @@ import android.content.Intent
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -538,10 +540,14 @@ val backupCreateP = rememberLauncherForActivityResult(ActivityResultContracts.Cr
     if (u == null) return@rememberLauncherForActivityResult
     val includeBooks = backupIncludeBooks
     backupBusy = "Backing up library…"
+    // Export runs on the IO dispatcher; progress text has to land on the main thread.
+    val mainHandler = Handler(Looper.getMainLooper())
     scp.launch {
         try {
             val summary = withContext(Dispatchers.IO) {
-                BackupRestore.export(ctx, AppDatabase.getInstance(ctx), u, includeBooks)
+                BackupRestore.export(ctx, AppDatabase.getInstance(ctx), u, includeBooks) { text ->
+                    mainHandler.post { backupBusy = text }
+                }
             }
             Toast.makeText(
                 ctx,

@@ -66,7 +66,8 @@ object BackupRestore {
         context: Context,
         db: AppDatabase,
         uri: Uri,
-        includeBooks: Boolean
+        includeBooks: Boolean,
+        onProgress: (String) -> Unit = {}
     ): BackupSummary = withContext(Dispatchers.IO) {
         val dao = db.bookDao()
         val books = dao.getAllBooksOnce()
@@ -107,11 +108,20 @@ object BackupRestore {
             zip.putText("manifest.json", manifest.toString())
             zip.putText("library.json", library.toString())
             zip.putText("prefs.json", readPrefs(context).toString())
-            covers += zip.putDir(File(context.filesDir, "covers"), "covers")
-            covers += zip.putDir(File(context.filesDir, "covers_export"), "covers_export")
+            onProgress("Backing up covers…")
+            covers += zip.putDir(File(context.filesDir, "covers"), "covers") {
+                onProgress("Backing up covers… $it files")
+            }
+            covers += zip.putDir(File(context.filesDir, "covers_export"), "covers_export") {
+                onProgress("Backing up covers… $it files")
+            }
             if (includeBooks) {
-                bookFiles += zip.putDir(File(context.filesDir, "imports"), "books/imports")
-                bookFiles += zip.putDir(File(context.filesDir, "converted_epubs"), "books/converted_epubs")
+                bookFiles += zip.putDir(File(context.filesDir, "imports"), "books/imports") {
+                    onProgress("Backing up books… $it files")
+                }
+                bookFiles += zip.putDir(File(context.filesDir, "converted_epubs"), "books/converted_epubs") {
+                    onProgress("Backing up converted books… $it files")
+                }
             }
         }
         BackupSummary(books.size, shelves.size, covers, bookFiles)
@@ -412,16 +422,42 @@ object BackupRestore {
         closeEntry()
     }
 
-    private fun ZipOutputStream.putDir(dir: File, prefix: String): Int {
+    /**
+     * Book formats and images are already compressed. Deflating them again costs
+     * minutes of CPU on a large library and saves nothing, so those entries are
+     * stored as-is; anything textual still compresses.
+     */
+    private val ALREADY_COMPRESSED = setOf(
+        "epub", "cbz", "cbr", "pdf", "mobi", "azw", "azw3", "prc", "zip", "rar",
+        "jpg", "jpeg", "png", "webp", "gif", "ttf", "otf", "woff", "woff2",
+        "mp3", "m4a", "ogg", "opus"
+    )
+
+    private const val COPY_BUFFER = 64 * 1024
+
+    private fun ZipOutputStream.putDir(
+        dir: File,
+        prefix: String,
+        onProgress: (Int) -> Unit = {}
+    ): Int {
         if (!dir.isDirectory) return 0
         var count = 0
         dir.walkTopDown().filter { it.isFile }.forEach { file ->
             val relative = file.relativeTo(dir).invariantSeparatorsPath
             if (relative.isBlank() || relative.startsWith("..")) return@forEach
-            putNextEntry(ZipEntry("$prefix/$relative"))
-            file.inputStream().buffered().use { it.copyTo(this) }
+            val name = "$prefix/$relative"
+            setLevel(
+                if (name.substringAfterLast('.', "").lowercase() in ALREADY_COMPRESSED) {
+                    java.util.zip.Deflater.NO_COMPRESSION
+                } else {
+                    java.util.zip.Deflater.DEFAULT_COMPRESSION
+                }
+            )
+            putNextEntry(ZipEntry(name))
+            file.inputStream().buffered(COPY_BUFFER).use { it.copyTo(this, COPY_BUFFER) }
             closeEntry()
             count++
+            if (count % 20 == 0) onProgress(count)
         }
         return count
     }
