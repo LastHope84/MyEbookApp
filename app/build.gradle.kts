@@ -14,8 +14,15 @@ android {
     ndkVersion = "26.1.10909125" // Uses the version pre-installed on GitHub
 
     val buildNum = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+    // Overridable so an experimental build can install beside the stable one:
+    //   gradle assembleRelease -PappId=io.github.LastHope1984.myebookapp -PappLabel="MyEbookApp (test)"
+    // The Kotlin namespace stays com.example.myebookapp; only the installed
+    // identity changes, which is what backup path rebasing has to cope with.
+    val appId = providers.gradleProperty("appId").orNull ?: "com.example.myebookapp"
+    val appLabel = providers.gradleProperty("appLabel").orNull ?: "MyEbookApp"
     defaultConfig {
-        applicationId = "com.example.myebookapp"
+        applicationId = appId
+        manifestPlaceholders["appLabel"] = appLabel
         minSdk = if (foxletAar != null) 28 else 24; targetSdk = 35
         versionCode = buildNum; versionName = "1.20.1"
         ndk { abiFilters += if (foxletAar != null) listOf("arm64-v8a") else listOf("arm64-v8a", "armeabi-v7a") }
