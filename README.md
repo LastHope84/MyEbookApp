@@ -136,6 +136,24 @@ git push origin main && git push origin vX.Y.Z
 The working tree, the served `update.json` and the pushed tag are the three
 things a future session should check first when asked about release state.
 
+## Experimental rename build
+
+The installed identity can be overridden without touching the Kotlin namespace,
+so a test build installs beside the stable app:
+
+```sh
+gradle assembleRelease -PfoxletAar=… -PappId=io.github.LastHope1984.myebookapp -PappLabel="MyEbookApp (test)"
+```
+
+In CI, run the **Build APK** workflow manually and set `app_id` and `app_label`.
+Such a build never overwrites the `latest` release asset. The current test APK
+is served at <https://rhealyn.clodhost.com/downloads/MyEbookApp-test.apk>.
+
+It exists to prove that a backup taken by `com.example.myebookapp` restores
+correctly into a different package: `BackupPaths.rebase()` re-roots any stored
+path containing `/files/` at the restoring app's `filesDir`, so covers,
+imported books and the removed-books list must survive the rename.
+
 ## Build from source
 
 The CI workflow is the reference build. It uses:
