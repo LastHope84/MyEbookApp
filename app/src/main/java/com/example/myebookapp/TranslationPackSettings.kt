@@ -58,8 +58,18 @@ internal fun TranslationPackSettings(enabled: Boolean) {
     var showRoutes by remember { mutableStateOf(false) }
 
     var expanded by remember { mutableStateOf(false) }
+    // Packs are device state and are not in backups, so the collapsed header
+    // says what is actually installed rather than leaving it to be discovered.
+    var installedCount by remember { mutableStateOf<Int?>(null) }
     suspend fun refresh() {
         routes = withContext(Dispatchers.IO) { TranslationRuntime.routes(context) }
+        installedCount = routes.flatMap { it.packs }
+            .filter { it.installedVersions.isNotEmpty() }
+            .distinctBy { it.source to it.target }
+            .size
+    }
+    LaunchedEffect(Unit) {
+        installedCount = withContext(Dispatchers.IO) { TranslationPacks.installedPairs(context).size }
     }
     fun run(block: suspend () -> Unit) {
         if (busy) return
@@ -96,7 +106,12 @@ internal fun TranslationPackSettings(enabled: Boolean) {
         Column(modifier = Modifier.weight(1f)) {
             Text("Language packs", style = MaterialTheme.typography.titleSmall)
             Text(
-                "Packs remain installed when translation is switched off.",
+                when (val n = installedCount) {
+                    null -> "Packs remain installed when translation is switched off."
+                    0 -> "No language packs installed on this device."
+                    1 -> "1 language pack installed on this device."
+                    else -> "$n language packs installed on this device."
+                },
                 style = MaterialTheme.typography.bodySmall
             )
         }

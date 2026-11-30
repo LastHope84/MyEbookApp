@@ -1061,6 +1061,16 @@ pendingRestoreInfo?.let { info ->
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                if (info.translationPacks.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "It was made with ${info.translationPacks.size} language " +
+                            "${if (info.translationPacks.size == 1) "pack" else "packs"}. " +
+                            "Pack files are never included in a backup, so any this device lacks must be downloaded again.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         },
         confirmButton = {
@@ -1080,6 +1090,20 @@ pendingRestoreInfo?.let { info ->
                                 "Library restored: ${summary.books} books, ${summary.shelves} shelves.",
                                 Toast.LENGTH_LONG
                             ).show()
+                            if (summary.missingTranslationPacks.isNotEmpty()) {
+                                // Packs are device state and never travel in a backup.
+                                val names = summary.missingTranslationPacks.take(3)
+                                    .joinToString { TranslationPacks.label(it) }
+                                val more = summary.missingTranslationPacks.size - 3
+                                Toast.makeText(
+                                    ctx,
+                                    "Language packs are not included in backups. " +
+                                        "Missing on this device: $names" +
+                                        (if (more > 0) " and $more more" else "") +
+                                        ". Open Settings → Language packs to download them.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
                             MainActivity.didAutoOpenLastBook = true
                             (ctx as? MainActivity)?.recreate()
                         } catch (e: CancellationException) {

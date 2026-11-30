@@ -17,7 +17,9 @@ data class BackupInfo(
     val appVersion: String,
     val includeBooks: Boolean,
     val bookCount: Int,
-    val shelfCount: Int
+    val shelfCount: Int,
+    /** Language packs the backup expects, as "en>it" keys. Model files are never included. */
+    val translationPacks: List<String> = emptyList()
 )
 
 data class BackupSummary(
@@ -30,7 +32,9 @@ data class BackupSummary(
 data class RestoreSummary(
     val books: Int,
     val shelves: Int,
-    val bookFiles: Int
+    val bookFiles: Int,
+    /** Packs the backup expected that this device does not have; never restored, only reported. */
+    val missingTranslationPacks: List<Pair<String, String>> = emptyList()
 )
 
 /**
@@ -88,6 +92,11 @@ object BackupRestore {
             put("includeBooks", includeBooks)
             put("bookCount", books.size)
             put("shelfCount", shelves.size)
+            // Model files stay on the device; the list is only a record of what
+            // the backup was made with, so a restore can name what is missing.
+            put("translationPacks", JSONArray().apply {
+                TranslationPacks.installedKeys(context).forEach { put(it) }
+            })
         }
 
         var covers = 0
@@ -122,7 +131,8 @@ object BackupRestore {
             appVersion = manifest.optString("appVersion", ""),
             includeBooks = manifest.optBoolean("includeBooks", false),
             bookCount = library.optJSONArray("books")?.length() ?: 0,
-            shelfCount = library.optJSONArray("shelves")?.length() ?: 0
+            shelfCount = library.optJSONArray("shelves")?.length() ?: 0,
+            translationPacks = manifest.optJSONArray("translationPacks").toStrings().toList().sorted()
         )
     }
 
@@ -189,7 +199,12 @@ object BackupRestore {
                 readEntry(context, uri, "prefs.json")?.let { applyPrefs(context, JSONObject(String(it, Charsets.UTF_8))) }
             }
 
-            RestoreSummary(books.size, shelves.size, bookFiles)
+            // Packs are not restored, only reported: the backup says which were
+            // installed, the device says which it still has.
+            val recordedPacks = manifest.optJSONArray("translationPacks").toStrings().toList()
+            val missingPacks = TranslationPacks.missingFromBackup(context, recordedPacks)
+
+            RestoreSummary(books.size, shelves.size, bookFiles, missingPacks)
         }
 
     // ---- books and shelves ----

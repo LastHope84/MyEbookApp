@@ -3,6 +3,14 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.21.0]
+### Added
+- Backups record which offline translation language packs were installed, and the restore dialog says how many the backup expects.
+- After a restore, the app reports any packs the device does not have, instead of leaving translation quietly broken.
+- Settings → Language packs now says how many packs are installed on this device, even while the section is collapsed.
+### Changed
+- Language pack files are still never included in a backup: they are device state, not library data.
+
 ## [1.20.1]
 ### Changed
 - The launcher icon is Rhea's own cat artwork, scaled to the adaptive safe zone instead of redrawn, so nothing of it is cropped by the launcher mask. The Android 13 monochrome layer stays as a drawing.
