@@ -61,6 +61,8 @@ object ThemePrefs {
     private const val KEY_KINDLE_EMAIL = "kindle_email"
     private const val KEY_CONVERT_OUT_URI = "converted_output_tree_uri"
     private const val KEY_COMIC_RTL = "comic_right_to_left"
+    private const val KEY_UPDATE_CHECK = "update_check_enabled"
+    private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
 
     fun getMode(context: Context): AppThemeMode {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -108,6 +110,22 @@ object ThemePrefs {
     fun saveSort(context: Context, sort: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(KEY_SORT, sort).apply()
+    }
+
+    fun isUpdateCheckEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_UPDATE_CHECK, true)
+
+    fun saveUpdateCheckEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_UPDATE_CHECK, enabled).apply()
+    }
+
+    fun lastUpdateCheck(context: Context): Long =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getLong(KEY_LAST_UPDATE_CHECK, 0L)
+
+    fun saveLastUpdateCheck(context: Context, at: Long) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putLong(KEY_LAST_UPDATE_CHECK, at).apply()
     }
 
     fun isSortReversed(context: Context): Boolean =

@@ -3,6 +3,11 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.20.0]
+### Added
+- Settings → Updates: a "Check for updates" switch (on by default) that asks this project's server once a day for `update.json`, shows whether a newer build exists, and opens its download page. Nothing about the library is sent.
+- A "Check now" button, and the app never checks while the library is still loading.
+
 ## [1.19.7]
 ### Added
 - Backups now carry the list of removed books, and restore rewrites the app's own file paths to the current package, so a rescan after a package rename brings nothing back unexpectedly and imported books and covers survive.

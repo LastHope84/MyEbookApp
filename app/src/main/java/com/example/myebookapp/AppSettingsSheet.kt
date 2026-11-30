@@ -1,6 +1,8 @@
 package com.example.myebookapp
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -313,6 +316,66 @@ fun AppSettingsBottomSheet(
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedButton(onClick = onConvertedVisibility, modifier = Modifier.fillMaxWidth()) {
                 Text("Converted original visibility")
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            SectionLabel("Updates")
+            var updateCheck by remember { mutableStateOf(ThemePrefs.isUpdateCheckEnabled(context)) }
+            val updateState by UpdateChecker.state.collectAsState()
+            fun checkNow() {
+                scope.launch {
+                    UpdateChecker.check(context)
+                    ThemePrefs.saveLastUpdateCheck(context, System.currentTimeMillis())
+                }
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Check for updates", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Asks this project's server once a day for the newest build. Nothing about your library is sent.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = updateCheck,
+                    onCheckedChange = { enabled ->
+                        updateCheck = enabled
+                        ThemePrefs.saveUpdateCheckEnabled(context, enabled)
+                        if (enabled) checkNow()
+                    }
+                )
+            }
+            if (updateCheck) {
+                Spacer(Modifier.height(4.dp))
+                val current = updateState.current.ifBlank { UpdateChecker.currentVersion(context) }
+                when {
+                    updateState.checking -> Text("Checking…", style = MaterialTheme.typography.labelSmall)
+                    updateState.error != null -> Text(
+                        updateState.error ?: "",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    updateState.latest != null -> {
+                        Text(
+                            if (updateState.newer) "Version ${updateState.latest} is available."
+                            else "You have the newest version ($current).",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        val download = updateState.url
+                        if (updateState.newer && download != null) {
+                            Button(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(download)))
+                                    }
+                                },
+                                modifier = Modifier.padding(top = 6.dp)
+                            ) { Text("Open download page") }
+                        }
+                    }
+                }
+                TextButton(enabled = !updateState.checking, onClick = { checkNow() }) { Text("Check now") }
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))

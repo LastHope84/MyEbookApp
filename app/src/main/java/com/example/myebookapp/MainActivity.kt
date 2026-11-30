@@ -279,6 +279,15 @@ LaunchedEffect(Unit) {
     }
 }
 LaunchedEffect(Unit) {
+    // Once a day, and never on the critical path of the first screens.
+    if (!ThemePrefs.isUpdateCheckEnabled(ctx)) return@LaunchedEffect
+    val now = System.currentTimeMillis()
+    if (now - ThemePrefs.lastUpdateCheck(ctx) < 24L * 60L * 60L * 1000L) return@LaunchedEffect
+    delay(2500)
+    UpdateChecker.check(ctx)
+    ThemePrefs.saveLastUpdateCheck(ctx, System.currentTimeMillis())
+}
+LaunchedEffect(Unit) {
     if (MainActivity.didAutoOpen || MainActivity.didAutoOpenLastBook) return@LaunchedEffect
     if (!ThemePrefs.isAutoOpenLastBook(ctx)) return@LaunchedEffect
     MainActivity.didAutoOpenLastBook = true
