@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.19.6]
+### Changed
+- New launcher icon: the cat face from Rhea's artwork, redrawn as a vector so it stays crisp, cream on charcoal, with a monochrome layer for Android 13 themed icons.
+
 ## [1.19.5]
 ### Fixed
 - AMOLED mode is now truly black in the drawer and the bottom sheets too (material3 1.4.0 pinned directly, Compose core 1.8).
