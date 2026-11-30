@@ -154,6 +154,14 @@ correctly into a different package: `BackupPaths.rebase()` re-roots any stored
 path containing `/files/` at the restoring app's `filesDir`, so covers,
 imported books and the removed-books list must survive the rename.
 
+Confirmed on-device: the library, covers, favorites, progress and removed books
+all come back after restoring into the renamed package. **Folder access does
+not**, and cannot: Android grants persisted SAF permissions per package, so the
+renamed app starts without the folder permission and the first scan stops with
+`Permission Denial: opening provider … ExternalStorageProvider`. Pick the folder
+again with **Choose folder** in Settings and rescan. This is the same limitation
+as moving to a new phone, not a backup defect.
+
 ## Build from source
 
 The CI workflow is the reference build. It uses:
