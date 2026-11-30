@@ -3,6 +3,13 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.19.5]
+### Fixed
+- AMOLED mode is now truly black in the drawer and the bottom sheets too (material3 1.4.0 pinned directly, Compose core 1.8).
+- The settings sheet no longer closes when you swipe down while reading it; use Done, Back or a tap outside instead.
+### Changed
+- Compose is pinned by version instead of the 2025.01.00 BOM so material3 1.4.0 can be used.
+
 ## [1.19.4]
 ### Added
 - The read-aloud notification and the lock-screen media controls show the book's cover, its title and the author instead of the app name.

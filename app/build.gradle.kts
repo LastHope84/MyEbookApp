@@ -17,7 +17,7 @@ android {
     defaultConfig {
         applicationId = "com.example.myebookapp"
         minSdk = if (foxletAar != null) 28 else 24; targetSdk = 35
-        versionCode = buildNum; versionName = "1.19.4"
+        versionCode = buildNum; versionName = "1.19.5"
         ndk { abiFilters += if (foxletAar != null) listOf("arm64-v8a") else listOf("arm64-v8a", "armeabi-v7a") }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
@@ -53,8 +53,10 @@ dependencies {
     }
     testImplementation("junit:junit:4.13.2")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation(platform("androidx.compose:compose-bom:2025.01.00"))
-    implementation("androidx.compose.ui:ui"); implementation("androidx.compose.material3:material3")
+    // Pinned rather than the BOM: material3 1.4.0 adds sheetGesturesEnabled,
+    // and Compose 1.8 core is the line our Kotlin 2.1 compiler supports.
+    implementation("androidx.compose.ui:ui:1.8.2")
+    implementation("androidx.compose.material3:material3:1.4.0")
     implementation("androidx.activity:activity-compose:1.10.0"); implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.fragment:fragment-ktx:1.8.5"); implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     val r = "3.1.2"

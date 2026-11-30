@@ -63,7 +63,13 @@ fun AppSettingsBottomSheet(
         storageSummary = withContext(Dispatchers.IO) { computeStorageSummary(context) }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        // Reading the settings means scrolling; a downward drag must not close the sheet.
+        sheetGesturesEnabled = false,
+        dragHandle = null
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

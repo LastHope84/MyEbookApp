@@ -82,5 +82,18 @@ class ReadAloudCoverTest(unittest.TestCase):
         self.assertIn('TtsPlayback.author = bookEntity?.author.orEmpty()', reader)
 
 
+class AmoledAndSheetTest(unittest.TestCase):
+    def test_amoled_panels_are_black(self):
+        theme = (SRC / 'AppTheme.kt').read_text()
+        self.assertIn('surfaceContainerLow = Color.Black', theme)
+        self.assertIn('surfaceContainer = Color.Black', theme)
+
+    def test_settings_sheet_ignores_drag_gestures(self):
+        settings = (SRC / 'AppSettingsSheet.kt').read_text()
+        gradle = (ROOT / 'app/build.gradle.kts').read_text()
+        self.assertIn('sheetGesturesEnabled = false', settings)
+        self.assertIn('material3:1.4.0', gradle)
+
+
 if __name__ == '__main__':
     unittest.main()

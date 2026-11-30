@@ -224,10 +224,10 @@ fun MyEbookTheme(
             surfaceDim = Color.Black,
             surfaceBright = Color(0xFF1A1A1C),
             surfaceContainerLowest = Color.Black,
-            surfaceContainerLow = Color(0xFF0A0A0C),
-            surfaceContainer = Color(0xFF0E0E10),
-            surfaceContainerHigh = Color(0xFF121214),
-            surfaceContainerHighest = Color(0xFF161618),
+            surfaceContainerLow = Color.Black,
+            surfaceContainer = Color.Black,
+            surfaceContainerHigh = Color(0xFF0E0E10),
+            surfaceContainerHighest = Color(0xFF141416),
             surfaceVariant = Color(0xFF141416),
             surfaceTint = Color.Black
         )
