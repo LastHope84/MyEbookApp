@@ -274,6 +274,34 @@ class PageReaderActivity : FragmentActivity() {
         }
     }
 
+    private var readingSessionId: Long? = null
+    private var readingSessionStart = 0L
+
+    private fun startReadingSession() {
+        val stored = book ?: return
+        if (readingSessionId != null) return
+        val start = System.currentTimeMillis()
+        readingSessionStart = start
+        saveScope.launch {
+            readingSessionId = withContext(Dispatchers.IO) {
+                dao.insertReadingSession(ReadingSessionEntity(bookId = stored.id, startedAt = start, endedAt = start))
+            }
+        }
+    }
+
+    private fun closeReadingSession() {
+        val id = readingSessionId ?: return
+        val start = readingSessionStart
+        readingSessionId = null
+        val end = System.currentTimeMillis()
+        saveScope.launch {
+            withContext(Dispatchers.IO) {
+                if (end - start < 30_000L) dao.deleteReadingSession(id)
+                else dao.closeReadingSession(id, start, end)
+            }
+        }
+    }
+
     private fun savePage(index: Int) {
         val stored = book ?: return
         val total = pageCount
@@ -322,7 +350,13 @@ class PageReaderActivity : FragmentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        startReadingSession()
+    }
+
     override fun onPause() {
+        closeReadingSession()
         savePage(currentPage)
         super.onPause()
     }

@@ -192,6 +192,7 @@ var browseMode by remember { mutableStateOf<String?>(null) }
 var browseSelection by remember { mutableStateOf<String?>(null) }
 var browseEntries by remember { mutableStateOf<List<NameCount>>(emptyList()) }
 var browseBooks by remember { mutableStateOf<List<BookEntity>>(emptyList()) }
+var showStats by remember { mutableStateOf(false) }
 var showSet by remember { mutableStateOf(false) }; var showVisibility by remember { mutableStateOf(false) }; var showFolders by remember { mutableStateOf(false) }; var showRemoved by remember { mutableStateOf(false) }; var showGuide by rememberSaveable { mutableStateOf(false) }; var guideTopic by remember { mutableStateOf<String?>(null) }; var selMode by remember { mutableStateOf(false) }; var selIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
 var showBulkActions by remember { mutableStateOf(false) }
 var showScanLog by remember { mutableStateOf(false) }
@@ -779,6 +780,7 @@ NavigationDrawerItem(label={Text("Manage folders")}, selected=false, onClick={sc
 NavigationDrawerItem(label={Text("Series")}, selected=false, onClick={scp.launch{drw.close()}; browseMode="series"})
 NavigationDrawerItem(label={Text("Tags")}, selected=false, onClick={scp.launch{drw.close()}; browseMode="tags"})
 NavigationDrawerItem(label={Text("Publishers")}, selected=false, onClick={scp.launch{drw.close()}; browseMode="publishers"})
+NavigationDrawerItem(label={Text("Reading stats")}, selected=false, onClick={scp.launch{drw.close()}; showStats=true})
 if (folders.isNotEmpty()) NavigationDrawerItem(label={Text("Rescan Folders")}, selected=false, onClick={scp.launch{drw.close()}; requestScan("rescan")})
 NavigationDrawerItem(label={Text("Settings")}, selected=false, onClick={scp.launch{drw.close()}; showSet=true})
 NavigationDrawerItem(label={Text("User Guide")}, selected=false, onClick={scp.launch { drw.close(); guideTopic = null; showGuide=true }})
@@ -1196,6 +1198,21 @@ quotesBook?.let { qb ->
         onOpen = { q -> quotesBook = null; openInReader(ctx, qb, q) },
         onDelete = { q -> scp.launch(Dispatchers.IO) { dao.deleteQuote(q.id) } },
         onDismiss = { quotesBook = null }
+    )
+}
+if (showStats) {
+    val totalMillis by remember { dao.observeTotalReadingMillis() }.collectAsState(initial = 0L)
+    val weekMillis by remember {
+        dao.observeReadingMillisSince(System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000)
+    }.collectAsState(initial = 0L)
+    val booksRead by remember { dao.observeBooksReadCount() }.collectAsState(initial = 0)
+    val topBooks by remember { dao.observeTopBooks() }.collectAsState(initial = emptyList())
+    ReadingStatsSheet(
+        totalMillis = totalMillis,
+        weekMillis = weekMillis,
+        booksRead = booksRead,
+        topBooks = topBooks,
+        onDismiss = { showStats = false }
     )
 }
 browseMode?.let { mode ->

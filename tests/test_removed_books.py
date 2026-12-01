@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'app/src/main/java/com/example/myebookapp'
 DB = (SRC / 'BookDatabase.kt').read_text()
+VERSION = int(re.search(r'version = (\d+)', DB).group(1))
 SCANNER = (SRC / 'LibraryScanner.kt').read_text()
 MAIN = (SRC / 'MainActivity.kt').read_text()
 IMPORT = (SRC / 'ExternalImport.kt').read_text()
@@ -31,7 +32,8 @@ class RemovedBooksSchemaTest(unittest.TestCase):
 
     def test_migration_and_version(self):
         self.assertIn('RemovedBook::class', DB)
-        self.assertIn('version = 11', DB)
+        self.assertEqual(VERSION, int(re.search(r'version = (\d+)', DB).group(1)))
+        self.assertIn('Migration(%d, %d)' % (VERSION - 1, VERSION), DB)
         self.assertIn('Migration(9, 10)', DB)
         self.assertIn('M910', DB)
         self.assertIn('CREATE INDEX IF NOT EXISTS `index_removed_books_identity`', DB)

@@ -76,6 +76,7 @@ object BackupRestore {
         val links = dao.getAllConversionLinksOnce()
         val quotes = dao.getAllQuotesOnce()
         val bookmarks = dao.getAllBookmarksOnce()
+        val sessions = dao.getAllReadingSessionsOnce()
         val removedBooks = dao.getRemovedBooks()
 
         val library = JSONObject().apply {
@@ -85,6 +86,7 @@ object BackupRestore {
             put("conversionLinks", JSONArray().apply { links.forEach { put(it.toJson()) } })
             put("quotes", JSONArray().apply { quotes.forEach { put(it.toJson()) } })
             put("bookmarks", JSONArray().apply { bookmarks.forEach { put(it.toJson()) } })
+            put("readingSessions", JSONArray().apply { sessions.forEach { put(it.toJson()) } })
             put("removedBooks", JSONArray().apply { removedBooks.forEach { put(it.toJson()) } })
         }
         val manifest = JSONObject().apply {
@@ -204,6 +206,9 @@ object BackupRestore {
             val bookmarks = library.optJSONArray("bookmarks").toObjects().mapNotNull { it.toBookmark() }
                 .filter { it.bookId in bookIds }
                 .distinctBy { it.id }
+            val sessions = library.optJSONArray("readingSessions").toObjects().mapNotNull { it.toReadingSession() }
+                .filter { it.bookId in bookIds }
+                .distinctBy { it.id }
 
             // Files first: if extraction fails, the old library stays intact.
             val bookFiles = extractFiles(context, uri, manifest.optBoolean("includeBooks", false))
@@ -215,6 +220,7 @@ object BackupRestore {
                 dao.deleteAllCustomShelves()
                 dao.deleteAllQuotes()
                 dao.deleteAllBookmarks()
+                dao.deleteAllReadingSessions()
                 dao.clearAllRemoved()
                 dao.deleteAllBooks()
                 if (shelves.isNotEmpty()) dao.restoreCustomShelves(shelves)
@@ -223,6 +229,7 @@ object BackupRestore {
                 if (shelfBooks.isNotEmpty()) dao.restoreShelfBooks(shelfBooks)
                 if (quotes.isNotEmpty()) dao.restoreQuotes(quotes)
                 if (bookmarks.isNotEmpty()) dao.restoreBookmarks(bookmarks)
+                if (sessions.isNotEmpty()) dao.restoreReadingSessions(sessions)
                 if (removed.isNotEmpty()) dao.restoreRemoved(removed)
             }
 
@@ -337,6 +344,22 @@ object BackupRestore {
         val source = optLong("sourceBookId", -1L)
         val output = optLong("outputBookId", -1L)
         return if (source > 0 && output > 0) ConversionLink(source, output) else null
+    }
+
+    private fun ReadingSessionEntity.toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("bookId", bookId)
+        put("startedAt", startedAt)
+        put("endedAt", endedAt)
+    }
+
+    private fun JSONObject.toReadingSession(): ReadingSessionEntity? {
+        val id = optLong("id", -1L)
+        val bookId = optLong("bookId", -1L)
+        val started = optLong("startedAt", 0L)
+        val ended = optLong("endedAt", 0L)
+        if (id <= 0 || bookId <= 0 || started <= 0 || ended < started) return null
+        return ReadingSessionEntity(id = id, bookId = bookId, startedAt = started, endedAt = ended)
     }
 
     private fun BookmarkEntity.toJson(): JSONObject = JSONObject().apply {

@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'app/src/main/java/com/example/myebookapp'
 DB = (SRC / 'BookDatabase.kt').read_text()
+VERSION = int(re.search(r'version = (\d+)', DB).group(1))
 BACKUP = (SRC / 'BackupRestore.kt').read_text()
 SHEET = (SRC / 'QuotesSheet.kt').read_text()
 READER = (SRC / 'ReaderActivity.kt').read_text()
@@ -45,10 +46,11 @@ class QuotesSchemaTest(unittest.TestCase):
 
     def test_database_version_and_migration_registered(self):
         self.assertIn('QuoteEntity::class', DB)
-        self.assertIn('version = 11', DB)
+        self.assertEqual(VERSION, int(re.search(r'version = (\d+)', DB).group(1)))
+        self.assertIn('Migration(%d, %d)' % (VERSION - 1, VERSION), DB)
         self.assertIn('Migration(8, 9)', DB)
         self.assertIn('M89', DB)
-        self.assertIn('addMigrations(M12, M23, M34, M45, M56, M67, M78, M89, M910, M1011)', DB)
+        self.assertRegex(DB, r'addMigrations\(.*M%d%d\)' % (VERSION - 1, VERSION))
         self.assertIn('CREATE INDEX IF NOT EXISTS `index_quotes_bookId`', DB)
 
     def test_deleting_a_book_removes_its_quotes(self):

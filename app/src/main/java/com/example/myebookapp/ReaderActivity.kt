@@ -157,6 +157,9 @@ class ReaderActivity : FragmentActivity() {
     private var showBookmarks by mutableStateOf(false)
     // Drives the corner indicator: a bookmark you cannot see is one you forget.
     private var currentLoc by mutableStateOf<Locator?>(null)
+    // Reading statistics: one row per sitting, closed when the reader pauses.
+    private var readingSessionId: Long? = null
+    private var readingSessionStart = 0L
     private var bookmarks by mutableStateOf<List<BookmarkEntity>>(emptyList())
     private var showAppearance by mutableStateOf(false)
     private var showSearch by mutableStateOf(false)
@@ -531,6 +534,7 @@ class ReaderActivity : FragmentActivity() {
                     val dao = AppDatabase.getInstance(this@ReaderActivity).bookDao()
                     val dbBook = dao.getByUri(bookUri.toString())
                     bookEntity = dbBook
+                    startReadingSession()
                     dbBook?.let { known ->
                         lifecycleScope.launch {
                             AppDatabase.getInstance(this@ReaderActivity).bookDao()
@@ -1111,14 +1115,48 @@ class ReaderActivity : FragmentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        startReadingSession()
+    }
+
     override fun onPause() {
         super.onPause()
+        closeReadingSession()
         val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment
         val pub = publication
         val loc = nav?.currentLocator?.value
         if (loc != null && pub != null) {
             val (_, ratio) = updateProgressState(loc, pub)
             saveLocatorNow(loc, ratio)
+        }
+    }
+
+    private fun startReadingSession() {
+        val book = bookEntity ?: return
+        if (readingSessionId != null) return
+        val start = System.currentTimeMillis()
+        readingSessionStart = start
+        lifecycleScope.launch {
+            readingSessionId = withContext(Dispatchers.IO) {
+                AppDatabase.getInstance(applicationContext).bookDao()
+                    .insertReadingSession(ReadingSessionEntity(bookId = book.id, startedAt = start, endedAt = start))
+            }
+        }
+    }
+
+    private fun closeReadingSession() {
+        val id = readingSessionId ?: return
+        val start = readingSessionStart
+        readingSessionId = null
+        val end = System.currentTimeMillis()
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                val dao = AppDatabase.getInstance(applicationContext).bookDao()
+                // Half a minute or less is an accidental open, not reading.
+                if (end - start < 30_000L) dao.deleteReadingSession(id)
+                else dao.closeReadingSession(id, start, end)
+            }
         }
     }
 

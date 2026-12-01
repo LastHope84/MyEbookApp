@@ -95,6 +95,22 @@ data class BookmarkEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
+// One sitting with a book. Written when the reader is opened and closed, and
+// never sent anywhere: reading statistics stay on the device.
+@Entity(
+    tableName = "reading_sessions",
+    foreignKeys = [ForeignKey(entity = BookEntity::class, parentColumns = ["id"], childColumns = ["bookId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("bookId"), Index("startedAt")]
+)
+data class ReadingSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bookId: Long,
+    val startedAt: Long,
+    val endedAt: Long
+)
+
+data class ReadingTotal(val bookId: Long, val title: String, val author: String, val millis: Long)
+
 // A library entry the user removed. Folder scans skip it until it is restored
 // or added again, so "Remove from Library" stays removed.
 @Entity(tableName = "removed_books", indices = [Index("identity")])
@@ -350,6 +366,20 @@ interface BookDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreBookmarks(bookmarks: List<BookmarkEntity>)
     @Query("DELETE FROM bookmarks") suspend fun deleteAllBookmarks()
 
+    // Reading statistics. A session is closed by its own id so a second reader
+    // instance cannot end the wrong one.
+    @Insert suspend fun insertReadingSession(session: ReadingSessionEntity): Long
+    @Query("UPDATE reading_sessions SET endedAt = :endedAt WHERE id = :id AND endedAt <= :startedAt") suspend fun closeReadingSession(id: Long, startedAt: Long, endedAt: Long): Int
+    @Query("SELECT COALESCE(SUM(endedAt - startedAt), 0) FROM reading_sessions WHERE endedAt > startedAt") fun observeTotalReadingMillis(): Flow<Long>
+    @Query("SELECT COALESCE(SUM(endedAt - startedAt), 0) FROM reading_sessions WHERE endedAt > startedAt AND startedAt >= :since") fun observeReadingMillisSince(since: Long): Flow<Long>
+    @Query("SELECT COALESCE(SUM(endedAt - startedAt), 0) FROM reading_sessions WHERE endedAt > startedAt AND bookId = :bookId") fun observeBookReadingMillis(bookId: Long): Flow<Long>
+    @Query("SELECT COUNT(DISTINCT bookId) FROM reading_sessions WHERE endedAt > startedAt") fun observeBooksReadCount(): Flow<Int>
+    @Query("SELECT s.bookId AS bookId, b.title AS title, b.author AS author, SUM(s.endedAt - s.startedAt) AS millis FROM reading_sessions s JOIN books b ON b.id = s.bookId WHERE s.endedAt > s.startedAt GROUP BY s.bookId, b.title, b.author ORDER BY millis DESC LIMIT :limit") fun observeTopBooks(limit: Int = 5): Flow<List<ReadingTotal>>
+    @Query("DELETE FROM reading_sessions WHERE id = :id") suspend fun deleteReadingSession(id: Long): Int
+    @Query("SELECT * FROM reading_sessions ORDER BY id") suspend fun getAllReadingSessionsOnce(): List<ReadingSessionEntity>
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreReadingSessions(sessions: List<ReadingSessionEntity>)
+    @Query("DELETE FROM reading_sessions") suspend fun deleteAllReadingSessions()
+
     // Removed books: tombstones keep folder scans from re-adding them.
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun markRemoved(entries: List<RemovedBook>)
     @Query("SELECT identity FROM removed_books") suspend fun getRemovedIdentities(): List<String>
@@ -364,7 +394,7 @@ interface BookDao {
     }
 }
 
-@Database(entities = [BookEntity::class, BookFtsEntity::class, CustomShelf::class, CustomShelfBook::class, ConversionLink::class, QuoteEntity::class, BookmarkEntity::class, RemovedBook::class], version = 11, exportSchema = false)
+@Database(entities = [BookEntity::class, BookFtsEntity::class, CustomShelf::class, CustomShelfBook::class, ConversionLink::class, QuoteEntity::class, BookmarkEntity::class, ReadingSessionEntity::class, RemovedBook::class], version = 12, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     companion object {
@@ -414,7 +444,12 @@ abstract class AppDatabase : RoomDatabase() {
             db.execSQL("CREATE TABLE IF NOT EXISTS `bookmarks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookId` INTEGER NOT NULL, `locatorJson` TEXT, `pageIndex` INTEGER, `label` TEXT, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`bookId`) REFERENCES `books`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)")
             db.execSQL("CREATE INDEX IF NOT EXISTS `index_bookmarks_bookId` ON `bookmarks` (`bookId`)")
         } }
-        fun getInstance(context: Context): AppDatabase = INSTANCE ?: synchronized(this) { INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "my_ebook_library.db").addMigrations(M12, M23, M34, M45, M56, M67, M78, M89, M910, M1011).build().also { INSTANCE = it } }
+        internal val M1112 = object : Migration(11, 12) { override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `reading_sessions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookId` INTEGER NOT NULL, `startedAt` INTEGER NOT NULL, `endedAt` INTEGER NOT NULL, FOREIGN KEY(`bookId`) REFERENCES `books`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_reading_sessions_bookId` ON `reading_sessions` (`bookId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_reading_sessions_startedAt` ON `reading_sessions` (`startedAt`)")
+        } }
+        fun getInstance(context: Context): AppDatabase = INSTANCE ?: synchronized(this) { INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "my_ebook_library.db").addMigrations(M12, M23, M34, M45, M56, M67, M78, M89, M910, M1011, M1112).build().also { INSTANCE = it } }
     }
 }
 fun toFtsQuery(raw: String): String? {

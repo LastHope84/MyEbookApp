@@ -3,6 +3,11 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.23.0]
+### Added
+- Reading statistics: the menu shows time read all time and over the last seven days, how many books have been opened, and the books you have spent longest in. Counting happens while a book is open, stays on the device, and ignores sessions under half a minute.
+- Reading sessions travel in backups.
+
 ## [1.22.0]
 ### Added
 - Bookmarks: mark your place from the reader menu, in EPUB, PDF and comics. They are separate from quotes, listed per book, and reopen exactly where they were made.
