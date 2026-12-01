@@ -312,6 +312,11 @@ class ReaderActivity : FragmentActivity() {
                             onDismiss = {
                                 showQuotes = false
                                 interactionTick++
+                            },
+                            onSetNote = { quote, note ->
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    AppDatabase.getInstance(this@ReaderActivity).bookDao().setQuoteNote(quote.id, note)
+                                }
                             }
                         )
                     }

@@ -746,7 +746,8 @@ private fun PageReaderScreen(
                 quote.pageIndex?.let { target -> scope.launch { pagerState.scrollToPage(target) } }
             },
             onDelete = { quote -> scope.launch(Dispatchers.IO) { dao.deleteQuote(quote.id) } },
-            onDismiss = { showQuotes = false }
+            onDismiss = { showQuotes = false },
+            onSetNote = { quote, note -> scope.launch(Dispatchers.IO) { dao.setQuoteNote(quote.id, note) } }
         )
     }
 }

@@ -385,6 +385,7 @@ object BackupRestore {
             locatorJson = locator,
             pageIndex = page,
             label = optStringOrNull("label"),
+            note = optStringOrNull("note"),
             createdAt = optLong("createdAt", System.currentTimeMillis())
         )
     }
@@ -397,6 +398,7 @@ object BackupRestore {
         put("pageIndex", pageIndex ?: JSONObject.NULL)
         put("label", label ?: JSONObject.NULL)
         put("createdAt", createdAt)
+        put("note", note ?: JSONObject.NULL)
     }
 
     private fun JSONObject.toQuote(): QuoteEntity? {

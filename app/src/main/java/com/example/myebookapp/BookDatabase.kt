@@ -76,7 +76,9 @@ data class QuoteEntity(
     val locatorJson: String? = null,
     val pageIndex: Int? = null,
     val label: String? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /** A thought of your own attached to the passage; null when there is none. */
+    val note: String? = null
 )
 
 // A plain "come back to this" marker, independent of quotes: no text, just a
@@ -343,6 +345,7 @@ interface BookDao {
     @Query("SELECT * FROM quotes WHERE bookId = :bookId ORDER BY createdAt DESC, id DESC") fun observeQuotes(bookId: Long): Flow<List<QuoteEntity>>
     @Query("SELECT COUNT(*) FROM quotes WHERE bookId = :bookId") fun observeQuoteCount(bookId: Long): Flow<Int>
     @Query("DELETE FROM quotes WHERE id = :id") suspend fun deleteQuote(id: Long): Int
+    @Query("UPDATE quotes SET note = :note WHERE id = :id") suspend fun setQuoteNote(id: Long, note: String?): Int
     @Query("SELECT * FROM quotes ORDER BY id") suspend fun getAllQuotesOnce(): List<QuoteEntity>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreQuotes(quotes: List<QuoteEntity>)
     @Query("DELETE FROM quotes") suspend fun deleteAllQuotes()
@@ -394,7 +397,7 @@ interface BookDao {
     }
 }
 
-@Database(entities = [BookEntity::class, BookFtsEntity::class, CustomShelf::class, CustomShelfBook::class, ConversionLink::class, QuoteEntity::class, BookmarkEntity::class, ReadingSessionEntity::class, RemovedBook::class], version = 12, exportSchema = false)
+@Database(entities = [BookEntity::class, BookFtsEntity::class, CustomShelf::class, CustomShelfBook::class, ConversionLink::class, QuoteEntity::class, BookmarkEntity::class, ReadingSessionEntity::class, RemovedBook::class], version = 13, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     companion object {
@@ -449,7 +452,10 @@ abstract class AppDatabase : RoomDatabase() {
             db.execSQL("CREATE INDEX IF NOT EXISTS `index_reading_sessions_bookId` ON `reading_sessions` (`bookId`)")
             db.execSQL("CREATE INDEX IF NOT EXISTS `index_reading_sessions_startedAt` ON `reading_sessions` (`startedAt`)")
         } }
-        fun getInstance(context: Context): AppDatabase = INSTANCE ?: synchronized(this) { INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "my_ebook_library.db").addMigrations(M12, M23, M34, M45, M56, M67, M78, M89, M910, M1011, M1112).build().also { INSTANCE = it } }
+        internal val M1213 = object : Migration(12, 13) { override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE quotes ADD COLUMN note TEXT")
+        } }
+        fun getInstance(context: Context): AppDatabase = INSTANCE ?: synchronized(this) { INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "my_ebook_library.db").addMigrations(M12, M23, M34, M45, M56, M67, M78, M89, M910, M1011, M1112, M1213).build().also { INSTANCE = it } }
     }
 }
 fun toFtsQuery(raw: String): String? {

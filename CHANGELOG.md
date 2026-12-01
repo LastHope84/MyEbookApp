@@ -7,6 +7,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 ### Added
 - Reading statistics: the menu shows time read all time and over the last seven days, how many books have been opened, and the books you have spent longest in. Counting happens while a book is open, stays on the device, and ignores sessions under half a minute.
 - Reading sessions travel in backups.
+- Saved passages can carry a note of your own, written from the Quotes sheet and shown under the passage. Notes travel in backups with the quotes.
 
 ## [1.22.0]
 ### Added

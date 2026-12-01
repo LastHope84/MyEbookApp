@@ -18,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,11 +42,13 @@ fun QuotesBottomSheet(
     quotes: List<QuoteEntity>,
     onOpen: (QuoteEntity) -> Unit,
     onDelete: (QuoteEntity) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onSetNote: (QuoteEntity, String?) -> Unit = { _, _ -> }
 ) {
     val ctx = LocalContext.current
     val sheetS = rememberModalBottomSheetState(true)
     var pendingDelete by remember { mutableStateOf<QuoteEntity?>(null) }
+    var editingNote by remember { mutableStateOf<QuoteEntity?>(null) }
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetS) {
@@ -85,7 +88,17 @@ fun QuotesBottomSheet(
                                 modifier = Modifier.padding(top = 6.dp)
                             )
                         }
+                        quote.note?.takeIf { it.isNotBlank() }?.let { note ->
+                            Text(
+                                note,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
+                        }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { editingNote = quote }) {
+                                Text(if (quote.note.isNullOrBlank()) "Add note" else "Edit note")
+                            }
                             TextButton(onClick = { copyQuote(ctx, book, quote) }) { Text("Copy") }
                             TextButton(onClick = { shareQuote(ctx, book, quote) }) { Text("Share") }
                             TextButton(onClick = { onOpen(quote) }) { Text("Open") }
@@ -98,6 +111,32 @@ fun QuotesBottomSheet(
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    editingNote?.let { quote ->
+        var draft by remember(quote.id) { mutableStateOf(quote.note.orEmpty()) }
+        AlertDialog(
+            onDismissRequest = { editingNote = null },
+            title = { Text("Note on this passage") },
+            text = {
+                Column {
+                    Text(quote.text, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        label = { Text("Your note") },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onSetNote(quote, draft.trim().ifBlank { null })
+                    editingNote = null
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { editingNote = null }) { Text("Cancel") } }
+        )
     }
 
     pendingDelete?.let { quote ->

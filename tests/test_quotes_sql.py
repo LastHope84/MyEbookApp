@@ -38,10 +38,14 @@ class QuotesSchemaTest(unittest.TestCase):
     def test_migration_creates_every_entity_column(self):
         self.assertEqual(
             ENTITY_COLUMNS,
-            ['id', 'bookId', 'text', 'locatorJson', 'pageIndex', 'label', 'createdAt']
+            ['id', 'bookId', 'text', 'locatorJson', 'pageIndex', 'label', 'createdAt', 'note']
         )
         for column in ENTITY_COLUMNS:
-            self.assertIn('`%s`' % column, QUOTES_DDL)
+            # A column may arrive with the table or in a later ALTER TABLE.
+            self.assertTrue(
+                ('`%s`' % column) in QUOTES_DDL or re.search(r'ADD COLUMN `?%s`?' % column, DB),
+                column
+            )
         self.assertIn('ON DELETE CASCADE', QUOTES_DDL)
 
     def test_database_version_and_migration_registered(self):
