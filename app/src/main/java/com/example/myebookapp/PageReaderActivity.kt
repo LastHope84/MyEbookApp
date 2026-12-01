@@ -182,6 +182,7 @@ class PageReaderActivity : FragmentActivity() {
                                 savePage(it)
                             },
                             onSaveQuote = { text, page -> saveQuote(text, page) },
+                            onSaveBookmark = { page -> saveBookmark(page) },
                             onBack = { finish() }
                         )
                     }
@@ -360,6 +361,7 @@ private fun PageReaderScreen(
     onRtlChange: (Boolean) -> Unit,
     onPageSettled: (Int) -> Unit,
     onSaveQuote: (String, Int) -> Unit,
+    onSaveBookmark: (Int) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -555,7 +557,7 @@ private fun PageReaderScreen(
                 onBack = onBack,
                 onSearch = if (textSource != null) ({ showSearch = true }) else null,
                 onOpenQuotes = if (book != null) ({ showQuotes = true }) else null,
-                onAddBookmark = if (book != null) ({ saveBookmark(pagerState.currentPage) }) else null,
+                onAddBookmark = if (book != null) ({ onSaveBookmark(pagerState.currentPage) }) else null,
                 onOpenBookmarks = if (book != null) ({ showBookmarks = true }) else null,
                 speechState = if (canSpeak) speechState else null,
                 onToggleSpeech = if (canSpeak) ({ toggleSpeech() }) else null
