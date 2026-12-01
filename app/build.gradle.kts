@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -17,7 +19,7 @@ android {
     // and rebuilt anywhere. It used to come from GITHUB_RUN_NUMBER, which made
     // the version depend on how many times CI had run.
     val versionFile = rootProject.file("version.properties")
-    val versionProps = java.util.Properties().apply {
+    val versionProps = Properties().apply {
         if (versionFile.isFile) versionFile.inputStream().use { load(it) }
     }
     val buildNum = providers.gradleProperty("versionCode").orNull?.toIntOrNull()
