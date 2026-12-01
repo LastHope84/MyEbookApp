@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -153,6 +154,9 @@ class ReaderActivity : FragmentActivity() {
     private var showToc by mutableStateOf(false)
     private var showQuotes by mutableStateOf(false)
     private var showBookmarks by mutableStateOf(false)
+    // Drives the corner indicator: a bookmark you cannot see is one you forget.
+    private var currentLoc by mutableStateOf<Locator?>(null)
+    private var bookmarks by mutableStateOf<List<BookmarkEntity>>(emptyList())
     private var showAppearance by mutableStateOf(false)
     private var showSearch by mutableStateOf(false)
     private var tocEntries by mutableStateOf<List<TocEntry>>(emptyList())
@@ -476,17 +480,20 @@ class ReaderActivity : FragmentActivity() {
                 rightMargin = (4 * resources.displayMetrics.density).toInt()
             }
             setContent {
+                val marked = currentBookmark() != null
                 Box(
                     Modifier.fillMaxSize().pointerInput(Unit) {
-                        detectTapGestures(onTap = { addBookmark() })
+                        detectTapGestures(onTap = { toggleBookmarkHere() })
                     }
                 ) {
-                    // Visible only with the controls, so it never covers the page while reading.
-                    if (showControls) {
+                    // Always visible on a bookmarked page; otherwise only with the
+                    // controls, so it never covers the text while reading.
+                    if (marked || showControls) {
                         Text(
                             "🔖",
                             fontSize = 20.sp,
                             modifier = Modifier.align(Alignment.Center)
+                                .alpha(if (marked) 1f else 0.35f)
                         )
                     }
                 }
@@ -521,6 +528,13 @@ class ReaderActivity : FragmentActivity() {
                     val dao = AppDatabase.getInstance(this@ReaderActivity).bookDao()
                     val dbBook = dao.getByUri(bookUri.toString())
                     bookEntity = dbBook
+                    dbBook?.let { known ->
+                        lifecycleScope.launch {
+                            AppDatabase.getInstance(this@ReaderActivity).bookDao()
+                                .observeBookmarks(known.id)
+                                .collect { bookmarks = it }
+                        }
+                    }
                     if (dbBook != null && !dbBook.language.equals("Unknown", ignoreCase = true)) {
                         bookLanguage = dbBook.language
                     }
@@ -738,8 +752,11 @@ class ReaderActivity : FragmentActivity() {
                         }
                     })
 
+                    // Seed the indicator before the first page change arrives.
+                    currentLoc = currentLocator.value
                     lifecycleScope.launch {
                         currentLocator.drop(1).collect { locator ->
+                            currentLoc = locator
                             if (fixedLayout) {
                                 // Fixed-layout resources are pages. Readium reports the left
                                 // resource of a spread, so a final right-hand page may be missed.
@@ -836,6 +853,39 @@ class ReaderActivity : FragmentActivity() {
         nav.go(locator)
         showControls = false
         applyImmersiveSystemBars()
+    }
+
+    /** Two locators are the same place when they share a resource and a position in it. */
+    private fun Locator.samePlaceAs(other: Locator?): Boolean {
+        if (other == null) return false
+        if (href.toString() != other.href.toString()) return false
+        val here = locations.progression
+        val there = other.locations.progression
+        if (here != null && there != null) return kotlin.math.abs(here - there) < 0.002
+        return locations.position != null && locations.position == other.locations.position
+    }
+
+    private fun currentBookmark(): BookmarkEntity? {
+        val locator = currentLoc ?: return null
+        return bookmarks.firstOrNull { bookmark ->
+            bookmark.locatorJson?.let { json ->
+                runCatching { Locator.fromJSON(JSONObject(json)) }.getOrNull()?.samePlaceAs(locator)
+            } ?: false
+        }
+    }
+
+    private fun toggleBookmarkHere() {
+        val existing = currentBookmark()
+        if (existing != null) {
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO) {
+                    AppDatabase.getInstance(applicationContext).bookDao().deleteBookmark(existing.id)
+                }
+                android.widget.Toast.makeText(this@ReaderActivity, "Bookmark removed", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            addBookmark()
+        }
     }
 
     /** A bookmark is the current position, labelled with the chapter it falls in. */
