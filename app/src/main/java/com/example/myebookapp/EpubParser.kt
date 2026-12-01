@@ -71,12 +71,17 @@ object EpubParser {
         return null
     }
 
+    /** An EPUB3 collection, which is only a series when it says so. */
+    private data class Collection(val name: String, var type: String? = null, var position: Double? = null)
+
     private data class OpfResult(val title: String, val authors: List<String>, val publishingDate: String, val publisher: String, val language: String, val coverHref: String?, val series: String?, val seriesIndex: Double?, val tags: List<String>)
 
     private fun parseOpf(stream: InputStream): OpfResult {
         val p = Xml.newPullParser().apply { setInput(stream, "UTF-8") }
         var title = ""; val authors = mutableListOf<String>(); var date = ""; var pub = ""; var lang = ""
         var sName: String? = null; var sIdx: Double? = null; val tags = mutableListOf<String>()
+        // EPUB3 collections, keyed by their id so refines can attach type and position.
+        val collections = LinkedHashMap<String, Collection>()
         var cId: String? = null; var c3Href: String? = null; val manifest = mutableMapOf<String, String>()
 
         var event = p.eventType
@@ -94,12 +99,31 @@ object EpubParser {
                         val name = p.getAttributeValue(null, "name")
                         val content = p.getAttributeValue(null, "content")
                         val prop = p.getAttributeValue(null, "property")
+                        val refines = p.getAttributeValue(null, "refines")
+                        val metaId = p.getAttributeValue(null, "id")
                         when {
                             name == "cover" -> cId = content
                             name == "calibre:series" -> sName = content
                             name == "calibre:series_index" -> sIdx = content?.toDoubleOrNull()
-                            prop == "belongs-to-collection" -> sName = p.nextText().trim()
-                            prop == "group-position" -> sIdx = p.nextText().trim().toDoubleOrNull()
+                            prop == "belongs-to-collection" -> {
+                                // Any collection lands here: a shelf, a reading list, an
+                                // imprint. Only the ones typed "series" are series names,
+                                // and each keeps its own id so refines can find it.
+                                val key = metaId ?: "#unnamed${collections.size}"
+                                collections[key] = Collection(name = p.nextText().trim())
+                            }
+                            prop == "collection-type" && refines != null -> {
+                                collections[refines.removePrefix("#")]?.type = p.nextText().trim()
+                            }
+                            prop == "group-position" && refines != null -> {
+                                collections[refines.removePrefix("#")]?.position =
+                                    p.nextText().trim().toDoubleOrNull()
+                            }
+                            // Older files write these without refines; keep them as a
+                            // fallback rather than dropping the index entirely.
+                            prop == "group-position" -> {
+                                p.nextText()
+                            }
                         }
                     }
                     "item" -> {
@@ -113,7 +137,14 @@ object EpubParser {
             }
             event = p.next()
         }
-        return OpfResult(title, authors, date, pub, lang, c3Href ?: manifest[cId], sName, sIdx, tags)
+        // Calibre's own meta wins when present. Otherwise prefer a collection typed
+        // "series"; files that predate collection-type are accepted untyped, since
+        // that is what most stores still write.
+        val seriesCollection = collections.values.firstOrNull { it.type.equals("series", true) }
+            ?: collections.values.firstOrNull { it.type.isNullOrBlank() }
+        val seriesName = sName?.takeIf { it.isNotBlank() } ?: seriesCollection?.name
+        val seriesIndex = sIdx ?: seriesCollection?.position
+        return OpfResult(title, authors, date, pub, lang, c3Href ?: manifest[cId], seriesName, seriesIndex, tags)
     }
 
     private fun readZipEntryBytes(context: Context, uri: Uri, target: String): ByteArray? {
