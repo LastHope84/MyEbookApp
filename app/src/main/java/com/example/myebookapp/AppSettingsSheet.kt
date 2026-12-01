@@ -56,6 +56,8 @@ fun AppSettingsBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var emailDraft by remember(kindleEmail) { mutableStateOf(kindleEmail) }
+    var indexStatus by remember { mutableStateOf<String?>(null) }
+    var buildingIndex by remember { mutableStateOf(false) }
     var storageSummary by remember { mutableStateOf("Calculating storage...") }
     var cacheClearedMsg by remember { mutableStateOf<String?>(null) }
     var translationEnabled by remember { mutableStateOf(ThemePrefs.isOfflineTranslationEnabled(context)) }
@@ -316,6 +318,45 @@ fun AppSettingsBottomSheet(
                 },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) { Text("Clean Unused Covers") }
+
+            // Full text search is opt-in: it costs real space, so it is built here on request.
+            Spacer(Modifier.height(8.dp))
+            Text(
+                indexStatus ?: "Full text search indexes the words of every EPUB and PDF so you can search inside books.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    enabled = !buildingIndex,
+                    onClick = {
+                        buildingIndex = true
+                        indexStatus = "Indexing…"
+                        scope.launch {
+                            val count = buildTextIndex(context) { progress -> indexStatus = progress }
+                            val bytes = TextIndex.databaseBytes(context)
+                            withContext(Dispatchers.Main) {
+                                buildingIndex = false
+                                indexStatus = "Indexed $count books. The library database is now ${formatMb(bytes)}."
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { Text(if (buildingIndex) "Indexing…" else "Build Text Index") }
+                OutlinedButton(
+                    enabled = !buildingIndex,
+                    onClick = {
+                        scope.launch {
+                            TextIndex.clear(context)
+                            val bytes = TextIndex.databaseBytes(context)
+                            withContext(Dispatchers.Main) {
+                                indexStatus = "Text index deleted. The library database is now ${formatMb(bytes)}."
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) { Text("Delete Index") }
+            }
 
             cacheClearedMsg?.let { msg ->
                 Spacer(modifier = Modifier.height(6.dp))

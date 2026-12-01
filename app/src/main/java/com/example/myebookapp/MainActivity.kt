@@ -193,6 +193,8 @@ var browseSelection by remember { mutableStateOf<String?>(null) }
 var browseEntries by remember { mutableStateOf<List<NameCount>>(emptyList()) }
 var browseBooks by remember { mutableStateOf<List<BookEntity>>(emptyList()) }
 var showStats by remember { mutableStateOf(false) }
+var showTextSearch by remember { mutableStateOf(false) }
+var indexedBookCount by remember { mutableStateOf(0) }
 var showSet by remember { mutableStateOf(false) }; var showVisibility by remember { mutableStateOf(false) }; var showFolders by remember { mutableStateOf(false) }; var showRemoved by remember { mutableStateOf(false) }; var showGuide by rememberSaveable { mutableStateOf(false) }; var guideTopic by remember { mutableStateOf<String?>(null) }; var selMode by remember { mutableStateOf(false) }; var selIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
 var showBulkActions by remember { mutableStateOf(false) }
 var showScanLog by remember { mutableStateOf(false) }
@@ -781,6 +783,13 @@ NavigationDrawerItem(label={Text("Series")}, selected=false, onClick={scp.launch
 NavigationDrawerItem(label={Text("Tags")}, selected=false, onClick={scp.launch{drw.close()}; browseMode="tags"})
 NavigationDrawerItem(label={Text("Publishers")}, selected=false, onClick={scp.launch{drw.close()}; browseMode="publishers"})
 NavigationDrawerItem(label={Text("Reading stats")}, selected=false, onClick={scp.launch{drw.close()}; showStats=true})
+NavigationDrawerItem(label={Text("Search inside books")}, selected=false, onClick={
+    scp.launch {
+        drw.close()
+        indexedBookCount = TextIndex.indexedBooks(ctx)
+        showTextSearch = true
+    }
+})
 if (folders.isNotEmpty()) NavigationDrawerItem(label={Text("Rescan Folders")}, selected=false, onClick={scp.launch{drw.close()}; requestScan("rescan")})
 NavigationDrawerItem(label={Text("Settings")}, selected=false, onClick={scp.launch{drw.close()}; showSet=true})
 NavigationDrawerItem(label={Text("User Guide")}, selected=false, onClick={scp.launch { drw.close(); guideTopic = null; showGuide=true }})
@@ -1199,6 +1208,19 @@ quotesBook?.let { qb ->
         onDelete = { q -> scp.launch(Dispatchers.IO) { dao.deleteQuote(q.id) } },
         onDismiss = { quotesBook = null },
         onSetNote = { q, note -> scp.launch(Dispatchers.IO) { dao.setQuoteNote(q.id, note) } }
+    )
+}
+if (showTextSearch) {
+    TextSearchSheet(
+        indexedBooks = indexedBookCount,
+        onOpenBook = { bookId ->
+            showTextSearch = false
+            scp.launch {
+                val target = withContext(Dispatchers.IO) { dao.getByIdOnce(bookId) }
+                target?.let { openInReader(ctx, it) }
+            }
+        },
+        onDismiss = { showTextSearch = false }
     )
 }
 if (showStats) {

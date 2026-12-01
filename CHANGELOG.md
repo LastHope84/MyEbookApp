@@ -7,6 +7,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 ### Added
 - Reading statistics: the menu shows time read all time and over the last seven days, how many books have been opened, and the books you have spent longest in. Counting happens while a book is open, stays on the device, and ignores sessions under half a minute.
 - Reading sessions travel in backups.
+- Search inside books: an on-demand full text index of every EPUB and PDF, built from Settings and deleted the same way. The drawer gains "Search inside books", which shows the matching passages with the book they came from.
 - Saved passages can carry a note of your own, written from the Quotes sheet and shown under the passage. Notes travel in backups with the quotes.
 
 ## [1.22.0]
