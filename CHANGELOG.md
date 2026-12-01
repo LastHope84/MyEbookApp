@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.23.1]
+### Changed
+- No functional change. This release exists to exercise the in-app update check end to end: a device on 1.23.0 should see it offered, and open its download page.
+
 ## [1.23.0]
 ### Added
 - Reading statistics: the menu shows time read all time and over the last seven days, how many books have been opened, and the books you have spent longest in. Counting happens while a book is open, stays on the device, and ignores sessions under half a minute.
