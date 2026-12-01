@@ -14,7 +14,11 @@ toolkit. Two unknowns to settle on device:
 
 Needs a session with the phone in hand, not just compiling.
 
-## 2. Calibre companion
+## 2. Calibre companion — later, when a PC is at hand
+
+**Deferred on 2026-12-01:** this one needs a real Calibre running to test
+against, so it waits for a day when the desktop is available. Kept here so the
+thinking is not lost.
 
 Two independent pieces, either of which is useful alone:
 
@@ -29,6 +33,9 @@ Never write to Calibre's `metadata.db`: reading sidecars and speaking OPDS are
 safe, third-party writes to that SQLite file are how libraries get corrupted.
 
 ## 3. Continue reading from the home screen
+
+Next after highlights, and the only one of the three that needs nothing but the
+phone.
 
 - **App icon long-press shortcut** ("Continue reading") — cheap, no dependency,
   gives most of the benefit.
