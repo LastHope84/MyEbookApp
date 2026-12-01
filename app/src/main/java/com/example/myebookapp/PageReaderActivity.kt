@@ -53,6 +53,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -862,14 +863,14 @@ private fun ReaderTopBar(
                     if (onAddBookmark != null) {
                         DropdownMenuItem(
                             text = { Text("Add bookmark") },
-                            leadingIcon = { Text("🔖", style = MaterialTheme.typography.titleMedium) },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_bookmark), contentDescription = null) },
                             onClick = { menuOpen = false; onAddBookmark() }
                         )
                     }
                     if (onOpenBookmarks != null) {
                         DropdownMenuItem(
                             text = { Text("Bookmarks") },
-                            leadingIcon = { Text("☰", style = MaterialTheme.typography.titleMedium) },
+                            leadingIcon = { Icon(Icons.Filled.List, contentDescription = null) },
                             onClick = { menuOpen = false; onOpenBookmarks() }
                         )
                     }

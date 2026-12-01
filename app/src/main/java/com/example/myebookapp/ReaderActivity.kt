@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -489,10 +490,12 @@ class ReaderActivity : FragmentActivity() {
                     // Always visible on a bookmarked page; otherwise only with the
                     // controls, so it never covers the text while reading.
                     if (marked || showControls) {
-                        Text(
-                            "🔖",
-                            fontSize = 20.sp,
+                        Icon(
+                            painter = painterResource(R.drawable.ic_bookmark),
+                            contentDescription = if (marked) "Bookmarked" else "Add bookmark",
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.align(Alignment.Center)
+                                .size(22.dp)
                                 .alpha(if (marked) 1f else 0.35f)
                         )
                     }

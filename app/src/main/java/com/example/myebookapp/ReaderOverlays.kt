@@ -264,14 +264,14 @@ fun ReaderMinimalTopBar(
                         if (onAddBookmark != null) {
                             DropdownMenuItem(
                                 text = { Text("Add bookmark") },
-                                leadingIcon = { Text("🔖", style = MaterialTheme.typography.titleMedium) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_bookmark), contentDescription = null) },
                                 onClick = { overflowOpen = false; onAddBookmark() }
                             )
                         }
                         if (onOpenBookmarks != null) {
                             DropdownMenuItem(
                                 text = { Text("Bookmarks") },
-                                leadingIcon = { Text("☰", style = MaterialTheme.typography.titleMedium) },
+                                leadingIcon = { Icon(Icons.Filled.List, contentDescription = null) },
                                 onClick = { overflowOpen = false; onOpenBookmarks() }
                             )
                         }
