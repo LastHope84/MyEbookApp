@@ -17,12 +17,16 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -465,10 +469,34 @@ class ReaderActivity : FragmentActivity() {
             }
         }
 
+        val bookmarkCorner = ComposeView(this).apply {
+            val size = (44 * resources.displayMetrics.density).toInt()
+            layoutParams = FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.END).apply {
+                topMargin = (64 * resources.displayMetrics.density).toInt()
+                rightMargin = (4 * resources.displayMetrics.density).toInt()
+            }
+            setContent {
+                Box(
+                    Modifier.fillMaxSize().pointerInput(Unit) {
+                        detectTapGestures(onTap = { addBookmark() })
+                    }
+                ) {
+                    // Visible only with the controls, so it never covers the page while reading.
+                    if (showControls) {
+                        Text(
+                            "🔖",
+                            fontSize = 20.sp,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
+                }
+            }
+        }
         rootLayout.addView(fragmentContainer)
         rootLayout.addView(warmTintView)
         rootLayout.addView(topOverlay)
         rootLayout.addView(bottomOverlay)
+        rootLayout.addView(bookmarkCorner)
         setContentView(rootLayout)
 
         applyWindowSettings()
