@@ -79,10 +79,10 @@ jobs:
           cp "$RUNNER_TEMP/foxlet-source/foxlet/build/outputs/aar/foxlet-release.aar" "$RUNNER_TEMP/foxlet.aar"
 
       - name: Run unit tests
-        run: gradle testDebugUnitTest
+        run: ./gradlew testDebugUnitTest
 
       - name: Build APK
-        run: gradle assembleRelease -PfoxletAar="$RUNNER_TEMP/foxlet.aar" -PappId="$APP_ID" -PappLabel="$APP_LABEL"
+        run: ./gradlew assembleRelease -PfoxletAar="$RUNNER_TEMP/foxlet.aar" -PappId="$APP_ID" -PappLabel="$APP_LABEL"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

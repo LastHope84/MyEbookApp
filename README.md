@@ -114,7 +114,10 @@ progress and app-private files, so make a backup first.
 
 ## Publishing a release
 
-The build number lives in `app/build.gradle.kts` (`versionCode`, `versionName`).
+The version lives in `version.properties` (`versionCode`, `versionName`), which is
+committed. Bump both there when preparing a release; it used to come from the CI
+run counter, which made version numbers depend on CI history. `-PversionCode=` and
+`-PversionName=` override it for a one-off build.
 A release is published in three places, and all three must agree:
 
 1. **APK on the project server** — `/var/www/rhealyn.clodhost.com/public/downloads/`
@@ -149,7 +152,7 @@ The installed identity can be overridden without touching the Kotlin namespace,
 so a test build installs beside the stable app:
 
 ```sh
-gradle assembleRelease -PfoxletAar=… -PappId=io.github.LastHope1984.myebookapp -PappLabel="MyEbookApp (test)"
+./gradlew assembleRelease -PfoxletAar=… -PappId=io.github.LastHope1984.myebookapp -PappLabel="MyEbookApp (test)"
 ```
 
 In CI, run the **Build APK** workflow manually and set `app_id` and `app_label`.
@@ -179,13 +182,14 @@ The CI workflow is the reference build. It uses:
 - Android NDK 26.1.10909125
 - CMake 3.22.1 or newer
 
-The repository does not include libmobi or a Gradle wrapper. Fetch libmobi
-v0.12 and build the normal (no offline translation) debug APK with:
+The repository includes the Gradle wrapper (8.13), so no separate Gradle
+install is needed. It does not include libmobi: fetch v0.12 and build the normal
+(no offline translation) debug APK with:
 
 ```sh
 git clone --depth 1 --branch v0.12 https://github.com/bfabiszewski/libmobi.git app/src/main/cpp/libmobi
 cp app/src/main/cpp/config.h app/src/main/cpp/libmobi/config.h
-gradle assembleDebug
+./gradlew assembleDebug
 ```
 
 The APK is written to `app/build/outputs/apk/debug/`.

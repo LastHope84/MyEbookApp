@@ -13,7 +13,17 @@ android {
     compileSdk = if (foxletAar != null) 36 else 35
     ndkVersion = "26.1.10909125" // Uses the version pre-installed on GitHub
 
-    val buildNum = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+    // The version lives in a committed file, so a release can be prepared locally
+    // and rebuilt anywhere. It used to come from GITHUB_RUN_NUMBER, which made
+    // the version depend on how many times CI had run.
+    val versionFile = rootProject.file("version.properties")
+    val versionProps = java.util.Properties().apply {
+        if (versionFile.isFile) versionFile.inputStream().use { load(it) }
+    }
+    val buildNum = providers.gradleProperty("versionCode").orNull?.toIntOrNull()
+        ?: versionProps.getProperty("versionCode")?.toIntOrNull() ?: 1
+    val buildName = providers.gradleProperty("versionName").orNull
+        ?: versionProps.getProperty("versionName") ?: "0.0.0"
     // Overridable so an experimental build can install beside the stable one:
     //   gradle assembleRelease -PappId=io.github.LastHope1984.myebookapp -PappLabel="MyEbookApp (test)"
     // The Kotlin namespace stays com.example.myebookapp; only the installed
@@ -24,7 +34,7 @@ android {
         applicationId = appId
         manifestPlaceholders["appLabel"] = appLabel
         minSdk = if (foxletAar != null) 28 else 24; targetSdk = 35
-        versionCode = buildNum; versionName = "1.21.0"
+        versionCode = buildNum; versionName = buildName
         ndk { abiFilters += if (foxletAar != null) listOf("arm64-v8a") else listOf("arm64-v8a", "armeabi-v7a") }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }

@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GRADLE = (ROOT / 'app/build.gradle.kts').read_text()
+VERSION_FILE = (ROOT / 'version.properties').read_text()
 CHANGELOG = (ROOT / 'CHANGELOG.md').read_text()
 README = (ROOT / 'README.md').read_text()
 VERSIONS = re.findall(r'^## \[([0-9]+(?:\.[0-9]+)*)\]', CHANGELOG, re.M)
@@ -12,7 +12,7 @@ VERSIONS = re.findall(r'^## \[([0-9]+(?:\.[0-9]+)*)\]', CHANGELOG, re.M)
 
 class ChangelogTest(unittest.TestCase):
     def test_top_entry_matches_the_app_version(self):
-        version = re.search(r'versionName = "([^"]+)"', GRADLE).group(1)
+        version = re.search(r'^versionName=(.+)$', VERSION_FILE, re.M).group(1).strip()
         self.assertEqual(version, VERSIONS[0])
 
     def test_versions_are_unique_and_descending(self):
