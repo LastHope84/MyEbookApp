@@ -4,11 +4,13 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.21.0** (Android 8.0 or later, arm64-v8a), confirmed on-device.
-This is the first release installed as **`io.github.LastHope1984.myebookapp`**.
-It records offline language packs in backups and reports the ones a device is
-missing, stops re-compressing already-compressed book files, packs only the
-covers the library references, and can delete orphaned covers from Settings.
+Stable release: **1.22.0** (Android 8.0 or later, arm64-v8a), confirmed on-device.
+Adds bookmarks (reader menu, plus a corner tap that shows a ribbon while the
+page is bookmarked), browsing by series, tag and publisher, and better series
+metadata: EPUB3 collections are read properly, Open Library is consulted for a
+series field, and the Italian OPAC SBN catalogue works at all.
+
+Installed as **`io.github.LastHope1984.myebookapp`**.
 
 **Migrating from 1.20.x:** the package name changed, so Android treats this as a
 different app and will not install it over the old one. Back up in the old app,
