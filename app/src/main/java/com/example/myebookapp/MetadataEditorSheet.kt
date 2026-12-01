@@ -67,6 +67,7 @@ fun MetadataEditorBottomSheet(b: BookEntity, onD: () -> Unit, onSave: (EpubEditR
             if ("date" in fields) date = chosen.publishingDate
             if ("publisher" in fields) pub = chosen.publisher
             if ("language" in fields) lang = chosen.language
+            chosen.series?.takeIf { it.isNotBlank() }?.let { if ("series" in fields) series = it }
             candidates = null
             fetchNotice = "Match applied to the draft. Save to keep your changes."
             if ("cover" in fields && !chosen.coverUrl.isNullOrBlank()) {

@@ -15,7 +15,9 @@ data class OnlineBookCandidate(
     val publishingDate: String,
     val publisher: String,
     val language: String,
-    val coverUrl: String?
+    val coverUrl: String?,
+    /** Only Open Library publishes a series field; the other sources leave it null. */
+    val series: String? = null
 )
 
 object OnlineMetadataFetcher {
@@ -56,9 +58,9 @@ object OnlineMetadataFetcher {
             runCatching { appleResults.addAll(searchAppleBooks(shortTerm.ifBlank { fullTerm }, country = "US")) }
         }
 
-        if (appleResults.size + otherResults.size < 4) {
-            runCatching { otherResults.addAll(searchOpenLibrary(shortTerm.ifBlank { fullTerm })) }
-        }
+        // Always consulted: it is the only source that publishes a series field,
+        // and it is cheap next to the catalogues above.
+        runCatching { otherResults.addAll(searchOpenLibrary(shortTerm.ifBlank { fullTerm })) }
 
         return (appleResults + otherResults).take(12)
     }
@@ -205,7 +207,9 @@ object OnlineMetadataFetcher {
                     publishingDate = if (year > 0) year.toString() else "",
                     publisher = doc.optJSONArray("publisher")?.optString(0, "")?.trim() ?: "",
                     language = normalizeLang(doc.optJSONArray("language")?.optString(0, "")?.trim() ?: ""),
-                    coverUrl = if (coverId > 0L) "https://covers.openlibrary.org/b/id/$coverId-L.jpg" else null
+                    coverUrl = if (coverId > 0L) "https://covers.openlibrary.org/b/id/$coverId-L.jpg" else null,
+                    series = doc.optJSONArray("series")
+                        ?.let { arr -> (0 until arr.length()).map { arr.optString(it, "").trim() }.firstOrNull { it.isNotBlank() } }
                 )
             )
         }

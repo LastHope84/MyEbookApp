@@ -64,6 +64,7 @@ fun OnlineMetadataPicker(
                         Triple("date", "Publication date", candidate.publishingDate),
                         Triple("publisher", "Publisher", candidate.publisher),
                         Triple("language", "Language", candidate.language),
+                        Triple("series", "Series", candidate.series.orEmpty()),
                         Triple("cover", "Cover", if (candidate.coverUrl.isNullOrBlank()) "" else "Download cover")
                     )
                     options.filter { it.third.isNotBlank() }.forEach { (key, label, value) ->
