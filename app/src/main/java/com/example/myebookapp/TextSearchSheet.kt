@@ -35,11 +35,12 @@ import android.content.Context
 fun TextSearchSheet(
     indexedBooks: Int,
     onOpenBook: (Long) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    initialQuery: String = ""
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val sheetS = rememberModalBottomSheetState(true)
-    var query by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf(initialQuery) }
     var results by remember { mutableStateOf<List<TextSearchHit>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
 

@@ -49,6 +49,7 @@ fun AppSettingsBottomSheet(
     onBackup: () -> Unit,
     onRestore: () -> Unit,
     onCredits: () -> Unit,
+    onReadingStats: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -277,6 +278,10 @@ fun AppSettingsBottomSheet(
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Library Maintenance")
+            OutlinedButton(onClick = onReadingStats, modifier = Modifier.fillMaxWidth()) {
+                Text("Reading Statistics")
+            }
+            Spacer(Modifier.height(8.dp))
 
             Text(storageSummary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(8.dp))

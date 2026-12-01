@@ -213,6 +213,7 @@ var showSortMenu by remember { mutableStateOf(false) }
 var statusExpanded by rememberSaveable { mutableStateOf(false) }
 var formatsExpanded by rememberSaveable { mutableStateOf(true) }
 var customExpanded by rememberSaveable { mutableStateOf(true) }
+var browseExpanded by rememberSaveable { mutableStateOf(false) }
 var listMode by remember { mutableStateOf(ThemePrefs.getLibraryView(ctx) == "list") }
 var bulkSaving by remember { mutableStateOf(false) }
 var selectingAll by remember { mutableStateOf(false) }
@@ -748,6 +749,16 @@ ModalDrawerSheet(Modifier.width(300.dp)) {
 Column(Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(16.dp)) {
 Text("My Ebook Library", style=MaterialTheme.typography.titleLarge, fontWeight=FontWeight.Bold); Text("$total books", style=MaterialTheme.typography.labelMedium)
 Spacer(Modifier.height(12.dp)); LibrarySearchField(onCommit = { q -> cancelSelectAll(); dbQry = q })
+if (dbQry.isNotBlank()) {
+    TextButton(onClick = {
+        scp.launch {
+            indexedBookCount = TextIndex.indexedBooks(ctx)
+            showTextSearch = true
+        }
+    }) {
+        Text("Search inside books for \u201C$dbQry\u201D", maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
 Spacer(Modifier.height(12.dp))
 listOf(LibraryTab.ALL, LibraryTab.RECENT, LibraryTab.FAV).forEach { t ->
     DrawerTabItem(t, tabCount(t), selectedCustomId == null && tab == t) { selectTab(t) }
@@ -757,6 +768,15 @@ Spacer(Modifier.height(8.dp)); HorizontalDivider()
 DrawerSectionHeader("Reading status", statusExpanded) { statusExpanded = !statusExpanded }
 if (statusExpanded) listOf(LibraryTab.READING, LibraryTab.TBR, LibraryTab.DONE).forEach { t ->
     DrawerTabItem(t, tabCount(t), selectedCustomId == null && tab == t) { selectTab(t) }
+}
+
+Spacer(Modifier.height(8.dp)); HorizontalDivider()
+DrawerSectionHeader("Browse by", browseExpanded) { browseExpanded = !browseExpanded }
+if (browseExpanded) listOf("Series", "Tags", "Publishers").forEach { label ->
+    NavigationDrawerItem(
+        label={Text(label)}, selected=false,
+        onClick={ scp.launch { drw.close() }; browseMode = label.lowercase() }
+    )
 }
 
 Spacer(Modifier.height(8.dp)); HorizontalDivider()
@@ -779,17 +799,6 @@ Spacer(Modifier.height(8.dp)); HorizontalDivider(); Spacer(Modifier.height(8.dp)
 NavigationDrawerItem(label={Text("Add Folder")}, selected=false, onClick={scp.launch{drw.close()}; folderP.launch(null)})
 NavigationDrawerItem(label={Text("Add File")}, selected=false, onClick={scp.launch{drw.close()}; fileP.launch(arrayOf("*/*"))})
 NavigationDrawerItem(label={Text("Manage folders")}, selected=false, onClick={scp.launch{drw.close()}; showFolders=true})
-NavigationDrawerItem(label={Text("Series")}, selected=false, onClick={scp.launch{drw.close()}; browseMode="series"})
-NavigationDrawerItem(label={Text("Tags")}, selected=false, onClick={scp.launch{drw.close()}; browseMode="tags"})
-NavigationDrawerItem(label={Text("Publishers")}, selected=false, onClick={scp.launch{drw.close()}; browseMode="publishers"})
-NavigationDrawerItem(label={Text("Reading stats")}, selected=false, onClick={scp.launch{drw.close()}; showStats=true})
-NavigationDrawerItem(label={Text("Search inside books")}, selected=false, onClick={
-    scp.launch {
-        drw.close()
-        indexedBookCount = TextIndex.indexedBooks(ctx)
-        showTextSearch = true
-    }
-})
 if (folders.isNotEmpty()) NavigationDrawerItem(label={Text("Rescan Folders")}, selected=false, onClick={scp.launch{drw.close()}; requestScan("rescan")})
 NavigationDrawerItem(label={Text("Settings")}, selected=false, onClick={scp.launch{drw.close()}; showSet=true})
 NavigationDrawerItem(label={Text("User Guide")}, selected=false, onClick={scp.launch { drw.close(); guideTopic = null; showGuide=true }})
@@ -970,6 +979,7 @@ if (showSet) AppSettingsBottomSheet(
     { showSet = false; showBackupOptions = true },
     { showSet = false; restorePickP.launch(arrayOf("*/*")) },
     { showSet = false; guideTopic = "licenses"; showGuide = true },
+    { showSet = false; showStats = true },
     { showSet = false }
 )
 if (showVisibility) AlertDialog(
@@ -1220,7 +1230,8 @@ if (showTextSearch) {
                 target?.let { openInReader(ctx, it) }
             }
         },
-        onDismiss = { showTextSearch = false }
+        onDismiss = { showTextSearch = false },
+        initialQuery = dbQry
     )
 }
 if (showStats) {
