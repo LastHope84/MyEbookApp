@@ -11,7 +11,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 - Bookmarks travel in backups and are restored with the library.
 - The OPAC SBN catalogue was returning nothing because the app read the wrong JSON field; Italian records, and the author and publisher that come with them, now appear.
 - Auto-fetch can now fill the series field when Open Library has one; it is the only catalogue that publishes series data, so it is always consulted.
-- EPUB3 collections are read properly: only collections typed "series" are treated as series, and each index follows its own collection through refines.
+- EPUB3 collections are read properly: only collections typed "series" are treated as series, each index follows its own collection through refines, and an untyped collection counts only when it is the only one (a "collana" is a publisher's imprint, not a series).
 
 
 ## [1.21.0]

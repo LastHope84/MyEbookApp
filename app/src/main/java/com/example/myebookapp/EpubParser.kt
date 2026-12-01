@@ -137,11 +137,13 @@ object EpubParser {
             }
             event = p.next()
         }
-        // Calibre's own meta wins when present. Otherwise prefer a collection typed
-        // "series"; files that predate collection-type are accepted untyped, since
-        // that is what most stores still write.
+        // Calibre's own meta wins when present. Otherwise only a collection typed
+        // "series" counts. An untyped collection is ambiguous: in Italian publishing
+        // a "collana" is a publisher's imprint, not a narrative series, so it is
+        // accepted only when it is the single collection in the file.
+        val untyped = collections.values.filter { it.type.isNullOrBlank() }
         val seriesCollection = collections.values.firstOrNull { it.type.equals("series", true) }
-            ?: collections.values.firstOrNull { it.type.isNullOrBlank() }
+            ?: untyped.singleOrNull()
         val seriesName = sName?.takeIf { it.isNotBlank() } ?: seriesCollection?.name
         val seriesIndex = sIdx ?: seriesCollection?.position
         return OpfResult(title, authors, date, pub, lang, c3Href ?: manifest[cId], seriesName, seriesIndex, tags)
