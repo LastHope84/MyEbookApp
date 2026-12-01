@@ -9,6 +9,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 - Series browsing: the menu lists every series with its book count, and opens the books in series order.
 - Tag and publisher browsing: the menu lists the tags and publishers in the library, with counts, and opens the matching books.
 - Bookmarks travel in backups and are restored with the library.
+- The OPAC SBN catalogue was returning nothing because the app read the wrong JSON field; Italian records, and the author and publisher that come with them, now appear.
 - Auto-fetch can now fill the series field when Open Library has one; it is the only catalogue that publishes series data, so it is always consulted.
 - EPUB3 collections are read properly: only collections typed "series" are treated as series, and each index follows its own collection through refines.
 

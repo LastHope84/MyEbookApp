@@ -156,7 +156,10 @@ object OnlineMetadataFetcher {
     private fun searchOpacSbn(term: String): List<OnlineBookCandidate> {
         val query = URLEncoder.encode(term, "UTF-8")
         val body = fetchText("https://opac.sbn.it/opacmobilegw/search.json?any=$query&type=0&start=0&rows=4", timeoutMs = 5_000) ?: return emptyList()
-        val records = JSONObject(body).optJSONArray("records") ?: return emptyList()
+        // The mobile gateway names this "briefRecords"; "records" is kept as a fallback
+        // in case the older name returns. Without it this source yielded nothing at all.
+        val parsed = JSONObject(body)
+        val records = parsed.optJSONArray("briefRecords") ?: parsed.optJSONArray("records") ?: return emptyList()
         val list = mutableListOf<OnlineBookCandidate>()
         for (i in 0 until records.length()) {
             val rec = records.optJSONObject(i) ?: continue
