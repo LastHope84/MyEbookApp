@@ -385,7 +385,6 @@ object BackupRestore {
             locatorJson = locator,
             pageIndex = page,
             label = optStringOrNull("label"),
-            note = optStringOrNull("note"),
             createdAt = optLong("createdAt", System.currentTimeMillis())
         )
     }
@@ -414,6 +413,7 @@ object BackupRestore {
             locatorJson = optStringOrNull("locatorJson"),
             pageIndex = page.takeIf { it >= 0 },
             label = optStringOrNull("label"),
+            note = optStringOrNull("note"),
             createdAt = optLong("createdAt", 0L)
         )
     }
