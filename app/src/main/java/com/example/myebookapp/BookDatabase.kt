@@ -54,6 +54,7 @@ data class CustomShelf(
 data class CustomShelfBook(val shelfId: Long, val bookId: Long)
 data class CustomShelfWithCount(val id: Long, val name: String, val bookCount: Int)
 data class InitialCount(val initial: String, val bookCount: Int)
+data class NameCount(val name: String, val bookCount: Int)
 
 // Both endpoints are real book IDs; deleting either endpoint deletes only this link.
 @Entity(tableName = "conversion_links", foreignKeys = [
@@ -72,6 +73,22 @@ data class QuoteEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val bookId: Long,
     val text: String,
+    val locatorJson: String? = null,
+    val pageIndex: Int? = null,
+    val label: String? = null,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+// A plain "come back to this" marker, independent of quotes: no text, just a
+// position. locatorJson reopens an EPUB bookmark, pageIndex a PDF or comic one.
+@Entity(
+    tableName = "bookmarks",
+    foreignKeys = [ForeignKey(entity = BookEntity::class, parentColumns = ["id"], childColumns = ["bookId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("bookId")]
+)
+data class BookmarkEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bookId: Long,
     val locatorJson: String? = null,
     val pageIndex: Int? = null,
     val label: String? = null,
@@ -314,6 +331,25 @@ interface BookDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreQuotes(quotes: List<QuoteEntity>)
     @Query("DELETE FROM quotes") suspend fun deleteAllQuotes()
 
+    // Browsing by series, publisher and tag: the library as a collection rather
+    // than a flat shelf.
+    @Query("SELECT series AS name, COUNT(*) AS bookCount FROM books WHERE series IS NOT NULL AND TRIM(series) != '' AND (:showConvertedOriginals OR NOT EXISTS (SELECT 1 FROM conversion_links cl WHERE cl.sourceBookId = books.id)) GROUP BY series ORDER BY series COLLATE NOCASE, series") suspend fun seriesCounts(showConvertedOriginals: Boolean = false): List<NameCount>
+    @Query("SELECT publisher AS name, COUNT(*) AS bookCount FROM books WHERE publisher IS NOT NULL AND TRIM(publisher) != '' AND (:showConvertedOriginals OR NOT EXISTS (SELECT 1 FROM conversion_links cl WHERE cl.sourceBookId = books.id)) GROUP BY publisher ORDER BY publisher COLLATE NOCASE, publisher") suspend fun publisherCounts(showConvertedOriginals: Boolean = false): List<NameCount>
+    @Query("SELECT * FROM books WHERE series = :series AND (:showConvertedOriginals OR NOT EXISTS (SELECT 1 FROM conversion_links cl WHERE cl.sourceBookId = books.id)) ORDER BY CASE WHEN seriesIndex IS NULL THEN 1 ELSE 0 END, seriesIndex ASC, title COLLATE NOCASE, id") suspend fun booksInSeries(series: String, showConvertedOriginals: Boolean = false): List<BookEntity>
+    @Query("SELECT * FROM books WHERE publisher = :publisher AND (:showConvertedOriginals OR NOT EXISTS (SELECT 1 FROM conversion_links cl WHERE cl.sourceBookId = books.id)) ORDER BY title COLLATE NOCASE, id") suspend fun booksByPublisher(publisher: String, showConvertedOriginals: Boolean = false): List<BookEntity>
+    // Tags are a stored string, so exact membership is decided in Kotlin rather
+    // than with a LIKE that would match substrings.
+    @Query("SELECT * FROM books WHERE tags IS NOT NULL AND TRIM(tags) != '' AND (:showConvertedOriginals OR NOT EXISTS (SELECT 1 FROM conversion_links cl WHERE cl.sourceBookId = books.id)) ORDER BY title COLLATE NOCASE, id") suspend fun booksWithTags(showConvertedOriginals: Boolean = false): List<BookEntity>
+
+    // Bookmarks belong to a library entry and are removed with it.
+    @Insert suspend fun insertBookmark(bookmark: BookmarkEntity): Long
+    @Query("SELECT * FROM bookmarks WHERE bookId = :bookId ORDER BY createdAt DESC, id DESC") fun observeBookmarks(bookId: Long): Flow<List<BookmarkEntity>>
+    @Query("SELECT COUNT(*) FROM bookmarks WHERE bookId = :bookId") fun observeBookmarkCount(bookId: Long): Flow<Int>
+    @Query("DELETE FROM bookmarks WHERE id = :id") suspend fun deleteBookmark(id: Long): Int
+    @Query("SELECT * FROM bookmarks ORDER BY id") suspend fun getAllBookmarksOnce(): List<BookmarkEntity>
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreBookmarks(bookmarks: List<BookmarkEntity>)
+    @Query("DELETE FROM bookmarks") suspend fun deleteAllBookmarks()
+
     // Removed books: tombstones keep folder scans from re-adding them.
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun markRemoved(entries: List<RemovedBook>)
     @Query("SELECT identity FROM removed_books") suspend fun getRemovedIdentities(): List<String>
@@ -328,7 +364,7 @@ interface BookDao {
     }
 }
 
-@Database(entities = [BookEntity::class, BookFtsEntity::class, CustomShelf::class, CustomShelfBook::class, ConversionLink::class, QuoteEntity::class, RemovedBook::class], version = 10, exportSchema = false)
+@Database(entities = [BookEntity::class, BookFtsEntity::class, CustomShelf::class, CustomShelfBook::class, ConversionLink::class, QuoteEntity::class, BookmarkEntity::class, RemovedBook::class], version = 11, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     companion object {
@@ -374,7 +410,11 @@ abstract class AppDatabase : RoomDatabase() {
             db.execSQL("CREATE TABLE IF NOT EXISTS `removed_books` (`uriString` TEXT NOT NULL, `identity` TEXT NOT NULL, `fileName` TEXT NOT NULL, `removedAt` INTEGER NOT NULL, PRIMARY KEY(`uriString`))")
             db.execSQL("CREATE INDEX IF NOT EXISTS `index_removed_books_identity` ON `removed_books` (`identity`)")
         } }
-        fun getInstance(context: Context): AppDatabase = INSTANCE ?: synchronized(this) { INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "my_ebook_library.db").addMigrations(M12, M23, M34, M45, M56, M67, M78, M89, M910).build().also { INSTANCE = it } }
+        internal val M1011 = object : Migration(10, 11) { override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `bookmarks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookId` INTEGER NOT NULL, `locatorJson` TEXT, `pageIndex` INTEGER, `label` TEXT, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`bookId`) REFERENCES `books`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_bookmarks_bookId` ON `bookmarks` (`bookId`)")
+        } }
+        fun getInstance(context: Context): AppDatabase = INSTANCE ?: synchronized(this) { INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "my_ebook_library.db").addMigrations(M12, M23, M34, M45, M56, M67, M78, M89, M910, M1011).build().also { INSTANCE = it } }
     }
 }
 fun toFtsQuery(raw: String): String? {

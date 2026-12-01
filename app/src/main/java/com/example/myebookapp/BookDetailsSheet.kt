@@ -35,7 +35,9 @@ fun BookDetailsBottomSheet(
     canDeleteFile: Boolean = false,
     onDeleteFile: () -> Unit = {},
     quoteCount: Int = 0,
-    onQuotes: () -> Unit = {}
+    onQuotes: () -> Unit = {},
+    bookmarkCount: Int = 0,
+    onBookmarks: () -> Unit = {}
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val sheetS = rememberModalBottomSheetState(true)
@@ -84,6 +86,9 @@ fun BookDetailsBottomSheet(
                     OutlinedButton(onClick = onQuotes, Modifier.weight(1f)) {
                         Text(if (quoteCount > 0) "Quotes ($quoteCount)" else "Quotes")
                     }
+                }
+                OutlinedButton(onClick = onBookmarks, Modifier.weight(1f)) {
+                    Text(if (bookmarkCount > 0) "Marks ($bookmarkCount)" else "Marks")
                 }
             }
             val canMarkRead = b.readingStatus != "FINISHED"

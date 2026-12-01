@@ -31,7 +31,7 @@ class RemovedBooksSchemaTest(unittest.TestCase):
 
     def test_migration_and_version(self):
         self.assertIn('RemovedBook::class', DB)
-        self.assertIn('version = 10', DB)
+        self.assertIn('version = 11', DB)
         self.assertIn('Migration(9, 10)', DB)
         self.assertIn('M910', DB)
         self.assertIn('CREATE INDEX IF NOT EXISTS `index_removed_books_identity`', DB)

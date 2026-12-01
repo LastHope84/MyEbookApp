@@ -285,6 +285,22 @@ class PageReaderActivity : FragmentActivity() {
         }
     }
 
+    private fun saveBookmark(pageIndex: Int) {
+        val stored = book ?: return
+        saveScope.launch {
+            dao.insertBookmark(
+                BookmarkEntity(
+                    bookId = stored.id,
+                    pageIndex = pageIndex,
+                    label = "Page ${pageIndex + 1}"
+                )
+            )
+            withContext(Dispatchers.Main) {
+                Toast.makeText(this@PageReaderActivity, "Bookmark saved", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private fun saveQuote(raw: String, pageIndex: Int) {
         val stored = book ?: return
         val text = QuoteText.normalize(raw) ?: return
@@ -360,6 +376,7 @@ private fun PageReaderScreen(
     var autoAdvance by remember { mutableStateOf(false) }
     var selectionSpeech by remember { mutableStateOf(false) }
     var showQuotes by remember { mutableStateOf(false) }
+    var showBookmarks by remember { mutableStateOf(false) }
 
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -538,6 +555,8 @@ private fun PageReaderScreen(
                 onBack = onBack,
                 onSearch = if (textSource != null) ({ showSearch = true }) else null,
                 onOpenQuotes = if (book != null) ({ showQuotes = true }) else null,
+                onAddBookmark = if (book != null) ({ saveBookmark(pagerState.currentPage) }) else null,
+                onOpenBookmarks = if (book != null) ({ showBookmarks = true }) else null,
                 speechState = if (canSpeak) speechState else null,
                 onToggleSpeech = if (canSpeak) ({ toggleSpeech() }) else null
             )
@@ -660,6 +679,21 @@ private fun PageReaderScreen(
                 dictWord = null
                 dictEntry = null
             }
+        )
+    }
+
+    if (showBookmarks && book != null) {
+        val marksDao = remember { AppDatabase.getInstance(context).bookDao() }
+        val marks by remember(book.id) { marksDao.observeBookmarks(book.id) }.collectAsState(initial = emptyList())
+        BookmarksBottomSheet(
+            book = book,
+            bookmarks = marks,
+            onOpen = { mark ->
+                showBookmarks = false
+                mark.pageIndex?.let { target -> scope.launch { pagerState.scrollToPage(target) } }
+            },
+            onDelete = { mark -> scope.launch(Dispatchers.IO) { marksDao.deleteBookmark(mark.id) } },
+            onDismiss = { showBookmarks = false }
         )
     }
 
@@ -788,7 +822,9 @@ private fun ReaderTopBar(
     onSearch: (() -> Unit)?,
     onOpenQuotes: (() -> Unit)?,
     speechState: TtsState?,
-    onToggleSpeech: (() -> Unit)?
+    onToggleSpeech: (() -> Unit)?,
+    onAddBookmark: (() -> Unit)? = null,
+    onOpenBookmarks: (() -> Unit)? = null
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Row(
@@ -815,17 +851,33 @@ private fun ReaderTopBar(
                 Icon(Icons.Filled.Search, contentDescription = "Find", tint = Color.White)
             }
         }
-        if (onOpenQuotes != null) {
+        if (onOpenQuotes != null || onAddBookmark != null || onOpenBookmarks != null) {
             Box {
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = Color.White)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text("Quotes") },
-                        leadingIcon = { Text("❝", style = MaterialTheme.typography.titleMedium) },
-                        onClick = { menuOpen = false; onOpenQuotes() }
-                    )
+                    if (onAddBookmark != null) {
+                        DropdownMenuItem(
+                            text = { Text("Add bookmark") },
+                            leadingIcon = { Text("🔖", style = MaterialTheme.typography.titleMedium) },
+                            onClick = { menuOpen = false; onAddBookmark() }
+                        )
+                    }
+                    if (onOpenBookmarks != null) {
+                        DropdownMenuItem(
+                            text = { Text("Bookmarks") },
+                            leadingIcon = { Text("☰", style = MaterialTheme.typography.titleMedium) },
+                            onClick = { menuOpen = false; onOpenBookmarks() }
+                        )
+                    }
+                    if (onOpenQuotes != null) {
+                        DropdownMenuItem(
+                            text = { Text("Quotes") },
+                            leadingIcon = { Text("❝", style = MaterialTheme.typography.titleMedium) },
+                            onClick = { menuOpen = false; onOpenQuotes() }
+                        )
+                    }
                 }
             }
         }

@@ -3,6 +3,13 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.22.0]
+### Added
+- Bookmarks: mark your place from the reader menu, in EPUB, PDF and comics. They are separate from quotes, listed per book, and reopen exactly where they were made.
+- Series browsing: the menu lists every series with its book count, and opens the books in series order.
+- Tag and publisher browsing: the menu lists the tags and publishers in the library, with counts, and opens the matching books.
+- Bookmarks travel in backups and are restored with the library.
+
 ## [1.21.0]
 ### Added
 - Backups record which offline translation language packs were installed, and the restore dialog says how many the backup expects.

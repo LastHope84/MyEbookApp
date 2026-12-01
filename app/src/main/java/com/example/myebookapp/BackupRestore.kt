@@ -75,6 +75,7 @@ object BackupRestore {
         val shelfBooks = dao.getAllShelfBooksOnce()
         val links = dao.getAllConversionLinksOnce()
         val quotes = dao.getAllQuotesOnce()
+        val bookmarks = dao.getAllBookmarksOnce()
         val removedBooks = dao.getRemovedBooks()
 
         val library = JSONObject().apply {
@@ -83,6 +84,7 @@ object BackupRestore {
             put("shelfBooks", JSONArray().apply { shelfBooks.forEach { put(it.toJson()) } })
             put("conversionLinks", JSONArray().apply { links.forEach { put(it.toJson()) } })
             put("quotes", JSONArray().apply { quotes.forEach { put(it.toJson()) } })
+            put("bookmarks", JSONArray().apply { bookmarks.forEach { put(it.toJson()) } })
             put("removedBooks", JSONArray().apply { removedBooks.forEach { put(it.toJson()) } })
         }
         val manifest = JSONObject().apply {
@@ -199,6 +201,9 @@ object BackupRestore {
             val quotes = library.optJSONArray("quotes").toObjects().mapNotNull { it.toQuote() }
                 .filter { it.bookId in bookIds }
                 .distinctBy { it.id }
+            val bookmarks = library.optJSONArray("bookmarks").toObjects().mapNotNull { it.toBookmark() }
+                .filter { it.bookId in bookIds }
+                .distinctBy { it.id }
 
             // Files first: if extraction fails, the old library stays intact.
             val bookFiles = extractFiles(context, uri, manifest.optBoolean("includeBooks", false))
@@ -209,6 +214,7 @@ object BackupRestore {
                 dao.deleteAllShelfBooks()
                 dao.deleteAllCustomShelves()
                 dao.deleteAllQuotes()
+                dao.deleteAllBookmarks()
                 dao.clearAllRemoved()
                 dao.deleteAllBooks()
                 if (shelves.isNotEmpty()) dao.restoreCustomShelves(shelves)
@@ -216,6 +222,7 @@ object BackupRestore {
                 if (links.isNotEmpty()) dao.restoreConversionLinks(links)
                 if (shelfBooks.isNotEmpty()) dao.restoreShelfBooks(shelfBooks)
                 if (quotes.isNotEmpty()) dao.restoreQuotes(quotes)
+                if (bookmarks.isNotEmpty()) dao.restoreBookmarks(bookmarks)
                 if (removed.isNotEmpty()) dao.restoreRemoved(removed)
             }
 
@@ -330,6 +337,33 @@ object BackupRestore {
         val source = optLong("sourceBookId", -1L)
         val output = optLong("outputBookId", -1L)
         return if (source > 0 && output > 0) ConversionLink(source, output) else null
+    }
+
+    private fun BookmarkEntity.toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("bookId", bookId)
+        put("locatorJson", locatorJson ?: JSONObject.NULL)
+        put("pageIndex", pageIndex ?: JSONObject.NULL)
+        put("label", label ?: JSONObject.NULL)
+        put("createdAt", createdAt)
+    }
+
+    private fun JSONObject.toBookmark(): BookmarkEntity? {
+        val id = optLong("id", -1L)
+        val bookId = optLong("bookId", -1L)
+        if (id <= 0 || bookId <= 0) return null
+        val locator = optStringOrNull("locatorJson")
+        val page = optInt("pageIndex", -1).takeIf { it >= 0 }
+        // A bookmark with neither a locator nor a page cannot be reopened.
+        if (locator == null && page == null) return null
+        return BookmarkEntity(
+            id = id,
+            bookId = bookId,
+            locatorJson = locator,
+            pageIndex = page,
+            label = optStringOrNull("label"),
+            createdAt = optLong("createdAt", System.currentTimeMillis())
+        )
     }
 
     private fun QuoteEntity.toJson(): JSONObject = JSONObject().apply {

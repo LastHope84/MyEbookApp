@@ -41,13 +41,14 @@ class VisibilityTests(unittest.TestCase):
         self.db.close()
 
     def add(self, id, fmt):
-        self.db.execute('INSERT INTO books(id,uriString,fileName,format,fileSize,title,author,publisher,lastOpenedAt,metadataExtracted,isFavorite,readingStatus) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
-                        (id, str(id), str(id), fmt, 100, 'shared title', 'author', 'publisher', id, 0, 1, 'READING'))
+        self.db.execute('INSERT INTO books(id,uriString,fileName,format,fileSize,title,author,publisher,lastOpenedAt,metadataExtracted,isFavorite,readingStatus,series,tags) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (id, str(id), str(id), fmt, 100, 'shared title', 'author', 'publisher', id, 0, 1, 'READING', 'shared series', 'tag one, tag two'))
         self.db.execute('INSERT INTO books_fts(rowid,author,publisher,title) VALUES(?,?,?,?)', (id, 'author', 'publisher', 'shared title'))
 
     def run_query(self, name, show=False, **kwargs):
         args = dict(showConvertedOriginals=int(show), q='shared*', status='READING',
-                    shelfId=1, sort='title', reverse=0, byAuthor=0)
+                    shelfId=1, sort='title', reverse=0, byAuthor=0,
+                    series='shared series', publisher='publisher')
         args.update(kwargs)
         sql = QUERIES[name]
         # Room expands list parameters before SQLite sees them; do the same here.
@@ -80,6 +81,15 @@ class VisibilityTests(unittest.TestCase):
                               'unshelvedPaged', 'searchUnshelvedPaged', 'getUnshelvedIds',
                               'searchUnshelvedIds'):
                     self.assertEqual([], hidden); self.assertEqual([], shown)
+                elif name in ('seriesCounts', 'publisherCounts'):
+                    # Grouped rows: the name column comes first, so compare the counts.
+                    expected = 'shared series' if name == 'seriesCounts' else 'publisher'
+                    self.assertEqual((expected, 2), (hidden[0][0], hidden[0][1]))
+                    self.assertEqual((expected, 3), (shown[0][0], shown[0][1]))
+                elif name in ('booksInSeries', 'booksByPublisher', 'booksWithTags'):
+                    # Book rows: the converted original (id 1) stays hidden unless revealed.
+                    self.assertNotIn(1, [r[0] for r in hidden])
+                    self.assertIn(1, [r[0] for r in shown])
                 elif name.startswith('initialCounts'):
                     # Column 0 is a first letter, not an id; compare group totals instead.
                     self.assertTrue(all(r[0] is not None for r in hidden))

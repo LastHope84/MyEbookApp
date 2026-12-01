@@ -184,6 +184,8 @@ fun ReaderMinimalTopBar(
     onToggleOrientation: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenQuotes: (() -> Unit)? = null,
+    onAddBookmark: (() -> Unit)? = null,
+    onOpenBookmarks: (() -> Unit)? = null,
     ttsState: TtsState = TtsState.IDLE,
     onToggleTts: () -> Unit = {}
 ) {
@@ -259,6 +261,20 @@ fun ReaderMinimalTopBar(
                             leadingIcon = { Icon(painterResource(R.drawable.ic_reader_rotate), contentDescription = null) },
                             onClick = { overflowOpen = false; onToggleOrientation() }
                         )
+                        if (onAddBookmark != null) {
+                            DropdownMenuItem(
+                                text = { Text("Add bookmark") },
+                                leadingIcon = { Text("🔖", style = MaterialTheme.typography.titleMedium) },
+                                onClick = { overflowOpen = false; onAddBookmark() }
+                            )
+                        }
+                        if (onOpenBookmarks != null) {
+                            DropdownMenuItem(
+                                text = { Text("Bookmarks") },
+                                leadingIcon = { Text("☰", style = MaterialTheme.typography.titleMedium) },
+                                onClick = { overflowOpen = false; onOpenBookmarks() }
+                            )
+                        }
                         if (onOpenQuotes != null) {
                             DropdownMenuItem(
                                 text = { Text("Quotes") },

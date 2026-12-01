@@ -148,6 +148,7 @@ class ReaderActivity : FragmentActivity() {
     private var showControls by mutableStateOf(true)
     private var showToc by mutableStateOf(false)
     private var showQuotes by mutableStateOf(false)
+    private var showBookmarks by mutableStateOf(false)
     private var showAppearance by mutableStateOf(false)
     private var showSearch by mutableStateOf(false)
     private var tocEntries by mutableStateOf<List<TocEntry>>(emptyList())
@@ -226,7 +227,7 @@ class ReaderActivity : FragmentActivity() {
                     mode = if (forceDark) AppThemeMode.DARK else AppThemeMode.LIGHT,
                     forceDark = forceDark
                 ) {
-                    val anySheetOpen = showToc || showAppearance || showSearch || showQuotes || dictWord != null
+                    val anySheetOpen = showToc || showAppearance || showSearch || showQuotes || showBookmarks || dictWord != null
 
                     LaunchedEffect(showControls, anySheetOpen, isLoading, errorMessage, interactionTick) {
                         applyImmersiveSystemBars()
@@ -272,6 +273,8 @@ class ReaderActivity : FragmentActivity() {
                                 showAppearance = true
                             },
                             onOpenQuotes = if (bookEntity != null) ({ interactionTick++; showQuotes = true }) else null,
+                            onAddBookmark = if (bookEntity != null) ({ addBookmark() }) else null,
+                            onOpenBookmarks = if (bookEntity != null) ({ interactionTick++; showBookmarks = true }) else null,
                             ttsState = ttsState,
                             onToggleTts = { toggleTts() }
                         )
@@ -296,6 +299,29 @@ class ReaderActivity : FragmentActivity() {
                             },
                             onDismiss = {
                                 showQuotes = false
+                                interactionTick++
+                            }
+                        )
+                    }
+
+                    if (showBookmarks && savedBook != null) {
+                        val bookmarks by remember(savedBook.id) {
+                            AppDatabase.getInstance(this@ReaderActivity).bookDao().observeBookmarks(savedBook.id)
+                        }.collectAsState(initial = emptyList())
+                        BookmarksBottomSheet(
+                            book = savedBook,
+                            bookmarks = bookmarks,
+                            onOpen = { bookmark ->
+                                showBookmarks = false
+                                jumpToBookmark(bookmark)
+                            },
+                            onDelete = { bookmark ->
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    AppDatabase.getInstance(this@ReaderActivity).bookDao().deleteBookmark(bookmark.id)
+                                }
+                            },
+                            onDismiss = {
+                                showBookmarks = false
                                 interactionTick++
                             }
                         )
@@ -777,6 +803,36 @@ class ReaderActivity : FragmentActivity() {
     private fun jumpToQuote(quote: QuoteEntity) {
         val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment ?: return
         val locator = quote.locatorJson?.let { json ->
+            runCatching { Locator.fromJSON(JSONObject(json)) }.getOrNull()
+        } ?: return
+        nav.go(locator)
+        showControls = false
+        applyImmersiveSystemBars()
+    }
+
+    /** A bookmark is the current position, labelled with the chapter it falls in. */
+    private fun addBookmark() {
+        val book = bookEntity ?: return
+        val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment ?: return
+        val locator = nav.currentLocator.value ?: return
+        val label = chapterTitle.takeIf { it.isNotBlank() }
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                AppDatabase.getInstance(applicationContext).bookDao().insertBookmark(
+                    BookmarkEntity(
+                        bookId = book.id,
+                        locatorJson = locator.toJSON().toString(),
+                        label = label
+                    )
+                )
+            }
+            android.widget.Toast.makeText(this@ReaderActivity, "Bookmark saved", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun jumpToBookmark(bookmark: BookmarkEntity) {
+        val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment ?: return
+        val locator = bookmark.locatorJson?.let { json ->
             runCatching { Locator.fromJSON(JSONObject(json)) }.getOrNull()
         } ?: return
         nav.go(locator)
