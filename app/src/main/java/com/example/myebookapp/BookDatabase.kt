@@ -353,6 +353,7 @@ interface BookDao {
     @Query("UPDATE quotes SET note = :note WHERE id = :id") suspend fun setQuoteNote(id: Long, note: String?): Int
     @Query("UPDATE quotes SET highlightColor = :color WHERE id = :id") suspend fun setQuoteColor(id: Long, color: String?): Int
     @Query("SELECT * FROM quotes ORDER BY id") suspend fun getAllQuotesOnce(): List<QuoteEntity>
+    @Query("SELECT * FROM quotes WHERE bookId = :bookId ORDER BY createdAt DESC, id DESC") suspend fun getQuotesForBookOnce(bookId: Long): List<QuoteEntity>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreQuotes(quotes: List<QuoteEntity>)
     @Query("DELETE FROM quotes") suspend fun deleteAllQuotes()
 

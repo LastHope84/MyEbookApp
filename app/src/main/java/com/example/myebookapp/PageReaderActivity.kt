@@ -346,7 +346,10 @@ class PageReaderActivity : FragmentActivity() {
                 JSONObject().put("page", pageIndex).put("start", startWord).put("end", endWord).toString()
             } else null
             val message = withContext(Dispatchers.IO) {
-                val existing = locator?.let { dao.findQuoteByLocator(stored.id, it) }
+                val existing = locator?.let { candidate ->
+                    dao.getQuotesForBookOnce(stored.id)
+                        .firstOrNull { QuoteIdentity.samePassage(it.locatorJson, candidate) }
+                }
                 if (existing != null) {
                     dao.setQuoteColor(existing.id, color ?: HighlightColor.YELLOW.name)
                     "Colour updated"

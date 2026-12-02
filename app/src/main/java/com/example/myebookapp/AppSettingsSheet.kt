@@ -323,6 +323,21 @@ fun AppSettingsBottomSheet(
                 },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) { Text("Clean Unused Covers") }
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val removed = QuoteCleanup.pruneDuplicates(context, AppDatabase.getInstance(context))
+                        withContext(Dispatchers.Main) {
+                            cacheClearedMsg = if (removed == 0) {
+                                "No duplicate quotes to remove."
+                            } else {
+                                "Removed $removed duplicate ${if (removed == 1) "quote" else "quotes"}."
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) { Text("Remove Duplicate Quotes") }
 
             // Full text search is opt-in: it costs real space, so it is built here on request.
             Spacer(Modifier.height(8.dp))

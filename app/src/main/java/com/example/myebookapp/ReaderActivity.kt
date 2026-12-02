@@ -950,7 +950,8 @@ class ReaderActivity : FragmentActivity() {
         lifecycleScope.launch {
             val message = withContext(Dispatchers.IO) {
                 val dao = AppDatabase.getInstance(this@ReaderActivity).bookDao()
-                val existing = dao.findQuoteByLocator(pending.bookId, pending.locatorJson)
+                val existing = dao.getQuotesForBookOnce(pending.bookId)
+                    .firstOrNull { QuoteIdentity.samePassage(it.locatorJson, pending.locatorJson) }
                 if (existing != null) {
                     dao.setQuoteColor(existing.id, color.name)
                     "Colour updated"
@@ -1028,7 +1029,8 @@ class ReaderActivity : FragmentActivity() {
                     text = text,
                     locatorJson = json,
                     label = locator.title?.takeIf { it.isNotBlank() } ?: chapterTitle.takeIf { it.isNotBlank() },
-                    alreadySaved = dao.findQuoteByLocator(book.id, json) != null
+                    alreadySaved = dao.getQuotesForBookOnce(book.id)
+                        .any { QuoteIdentity.samePassage(it.locatorJson, json) }
                 )
             }
             if (pending == null) {

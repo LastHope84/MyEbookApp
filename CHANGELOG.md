@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.26.2]
+### Fixed
+- Duplicate quotes were still possible: the same passage can produce a slightly different stored locator each time, so comparing the raw locator missed it. Passages are now matched by their chapter, their text and their approximate position.
+### Added
+- Settings, Library Maintenance, Remove Duplicate Quotes cleans up the copies earlier builds created, keeping the one with a note or a chosen colour.
+
 ## [1.26.1]
 ### Added
 - Choosing a colour happens straight after selecting a passage, before the quote is saved.
