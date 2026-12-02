@@ -4,9 +4,10 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.23.3** (Android 8.0 or later, arm64-v8a), confirmed on-device.
-1.23.3 removes the cursive typeface from the reader; 1.23.2 named the update
-download destination and pointed it at the GitHub release. 1.23.0 added reading statistics, notes on saved
+Stable release: **1.24.0** (Android 8.0 or later, arm64-v8a), confirmed on-device.
+1.24.0 shows a PDF's own page labels and draws saved PDF passages as highlights.
+1.23.4 brought the user guide up to date; 1.23.3 removed the cursive typeface;
+1.23.2 named the update download destination and pointed it at GitHub. 1.23.0 added reading statistics, notes on saved
 passages, and an on-demand full text index so the library can be searched inside
 the books themselves; the drawer groups series, tag and publisher browsing under
 "Browse by", and searching inside books is offered from the library search field.
