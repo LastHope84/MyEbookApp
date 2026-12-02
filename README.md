@@ -4,8 +4,10 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.26.1** (Android 8.0 or later, arm64-v8a), confirmed on-device.
-1.26.1 chooses the highlight colour while saving and stops duplicate quotes.
+Stable release: **1.26.2** (Android 8.0 or later, arm64-v8a), confirmed on-device.
+1.26.2 stops duplicate quotes properly, matching passages by chapter, text and
+position rather than by the raw locator, and can clean up copies made earlier.
+1.26.1 chose the highlight colour while saving.
 1.26.0 gave each saved passage its own highlight colour, in EPUBs and PDFs.
 1.25.0 drew saved EPUB passages in the page text, so quotes are visible where
 they were made. 1.24.0 showed a PDF's own page labels and drew saved PDF
