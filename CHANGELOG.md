@@ -1,7 +1,7 @@
 # Changelog
 
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
-`app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
+`version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
 ## [1.23.2]
 ### Changed
