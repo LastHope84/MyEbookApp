@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.23.3]
+### Changed
+- The Cursive typeface is gone from the reader's font list. A handwriting face was never a real reading option, and anyone who had it selected falls back to the default.
+
 ## [1.23.2]
 ### Changed
 - The update button now names where the download comes from ("Download from GitHub") instead of opening an unexplained link, and the update file points at the GitHub release rather than this project's own server.

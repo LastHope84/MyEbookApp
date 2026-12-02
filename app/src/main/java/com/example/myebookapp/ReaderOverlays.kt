@@ -67,8 +67,7 @@ enum class ReaderFontOption(val label: String, val family: FontFamily?) {
     OPEN_DYSLEXIC("Dyslexic", FontFamily.OPEN_DYSLEXIC),
     ACCESSIBLE_DFA("Accessible", FontFamily.ACCESSIBLE_DFA),
     DUOSPACE("Duospace", FontFamily.IA_WRITER_DUOSPACE),
-    MONO("Mono", FontFamily.MONOSPACE),
-    CURSIVE("Cursive", FontFamily.CURSIVE)
+    MONO("Mono", FontFamily.MONOSPACE)
 }
 
 enum class ReaderOrientationMode(val label: String, val androidMode: Int) {
@@ -741,7 +740,6 @@ private fun AppearancePreview(settings: ReaderSettings) {
         ReaderFontOption.SERIF -> ComposeFontFamily.Serif
         ReaderFontOption.SANS -> ComposeFontFamily.SansSerif
         ReaderFontOption.MONO -> ComposeFontFamily.Monospace
-        ReaderFontOption.CURSIVE -> ComposeFontFamily.Cursive
         // The reader engine ships these exact fonts as assets.
         ReaderFontOption.OPEN_DYSLEXIC -> ComposeFontFamily(
             Font("readium/fonts/OpenDyslexic-Regular.otf", context.assets)
