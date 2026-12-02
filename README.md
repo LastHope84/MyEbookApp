@@ -127,8 +127,11 @@ A release is published in three places, and all three must agree:
    - `MyEbookApp-latest.apk` — the build itself
    - `update.json` — what the app's "Check for updates" reads once a day:
      ```json
-     {"versionName":"1.20.1","versionCode":319,"url":"https://rhealyn.clodhost.com/downloads/MyEbookApp-latest.apk","builtAt":"2026-11-30T05:13:38Z"}
+     {"versionName":"1.23.2","versionCode":339,"url":"https://github.com/LastHope84/MyEbookApp/releases/download/v1.23.2/MyEbookApp-v1.23.2.apk","builtAt":"2026-12-01T21:00:00Z"}
      ```
+     `url` should point at the GitHub release asset, not this server: a download
+     from an unfamiliar domain is what a careful reader refuses. The server copy
+     is kept as a mirror for anyone who prefers it.
      `versionCode` must be higher than the installed one or the app will not
      offer the update. Both files must be readable by `www-data`.
 2. **GitHub** — `main` plus a `vX.Y.Z` tag on the commit that marks the release

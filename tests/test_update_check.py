@@ -23,9 +23,12 @@ class UpdateCheckTest(unittest.TestCase):
         self.assertIn('isUpdateCheckEnabled', MAIN)
         self.assertIn('24L * 60L * 60L * 1000L', MAIN)
 
-    def test_download_page_is_offered(self):
-        self.assertIn('Text("Open download page")', SETTINGS)
+    def test_download_page_is_offered_and_named(self):
+        # The button names where the file comes from: an unexplained APK link is
+        # exactly what a careful reader refuses to tap.
+        self.assertIn('Download from GitHub', SETTINGS)
         self.assertIn('Intent.ACTION_VIEW', SETTINGS)
+        self.assertIn('Uri.parse(download).host', SETTINGS)
 
 
 if __name__ == '__main__':

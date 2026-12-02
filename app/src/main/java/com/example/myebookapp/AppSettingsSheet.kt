@@ -427,6 +427,7 @@ fun AppSettingsBottomSheet(
                         )
                         val download = updateState.url
                         if (updateState.newer && download != null) {
+                            val host = runCatching { Uri.parse(download).host.orEmpty() }.getOrDefault("")
                             Button(
                                 onClick = {
                                     runCatching {
@@ -434,7 +435,24 @@ fun AppSettingsBottomSheet(
                                     }
                                 },
                                 modifier = Modifier.padding(top = 6.dp)
-                            ) { Text("Open download page") }
+                            ) {
+                                // Name the destination: an APK from an unfamiliar
+                                // domain is exactly what a careful reader refuses.
+                                Text(
+                                    when {
+                                        host.endsWith("github.com") -> "Download from GitHub"
+                                        host.isNotBlank() -> "Download from $host"
+                                        else -> "Open download page"
+                                    }
+                                )
+                            }
+                            if (host.isNotBlank()) {
+                                Text(
+                                    "The download opens on $host.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }

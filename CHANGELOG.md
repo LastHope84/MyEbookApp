@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `app/build.gradle.kts`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.23.2]
+### Changed
+- The update button now names where the download comes from ("Download from GitHub") instead of opening an unexplained link, and the update file points at the GitHub release rather than this project's own server.
+
 ## [1.23.1]
 ### Changed
 - No functional change. This release exists to exercise the in-app update check end to end: a device on 1.23.0 should see it offered, and open its download page.
