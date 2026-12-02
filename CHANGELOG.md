@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.26.1]
+### Added
+- Choosing a colour happens straight after selecting a passage, before the quote is saved.
+### Fixed
+- Saving the same passage twice no longer creates a duplicate quote; the existing one is reused, and picking a colour updates it.
+
 ## [1.26.0]
 ### Added
 - Highlight colours: each saved passage carries its own colour, chosen from a row of swatches in the Quotes sheet. Yellow, green, blue, pink and orange, drawn in both EPUBs and PDFs, and carried in backups.

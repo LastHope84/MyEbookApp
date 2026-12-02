@@ -347,6 +347,9 @@ interface BookDao {
     @Query("SELECT * FROM quotes WHERE bookId = :bookId ORDER BY createdAt DESC, id DESC") fun observeQuotes(bookId: Long): Flow<List<QuoteEntity>>
     @Query("SELECT COUNT(*) FROM quotes WHERE bookId = :bookId") fun observeQuoteCount(bookId: Long): Flow<Int>
     @Query("DELETE FROM quotes WHERE id = :id") suspend fun deleteQuote(id: Long): Int
+    // The locator is exact: the same passage keeps the same one, so this finds a repeat.
+    @Query("SELECT * FROM quotes WHERE bookId = :bookId AND locatorJson = :locator LIMIT 1")
+    suspend fun findQuoteByLocator(bookId: Long, locator: String): QuoteEntity?
     @Query("UPDATE quotes SET note = :note WHERE id = :id") suspend fun setQuoteNote(id: Long, note: String?): Int
     @Query("UPDATE quotes SET highlightColor = :color WHERE id = :id") suspend fun setQuoteColor(id: Long, color: String?): Int
     @Query("SELECT * FROM quotes ORDER BY id") suspend fun getAllQuotesOnce(): List<QuoteEntity>

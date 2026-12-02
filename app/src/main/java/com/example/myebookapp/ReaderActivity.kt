@@ -160,6 +160,14 @@ class ReaderActivity : FragmentActivity() {
     // Drives the corner indicator: a bookmark you cannot see is one you forget.
     private var currentLoc by mutableStateOf<Locator?>(null)
     // Reading statistics: one row per sitting, closed when the reader pauses.
+    private data class PendingQuote(
+        val bookId: Long,
+        val text: String,
+        val locatorJson: String,
+        val label: String?,
+        val alreadySaved: Boolean
+    )
+    private var pendingQuote by mutableStateOf<PendingQuote?>(null)
     private var readingSessionId: Long? = null
     private var readingSessionStart = 0L
     private var bookmarks by mutableStateOf<List<BookmarkEntity>>(emptyList())
@@ -325,6 +333,14 @@ class ReaderActivity : FragmentActivity() {
                                     AppDatabase.getInstance(this@ReaderActivity).bookDao().setQuoteColor(quote.id, color)
                                 }
                             }
+                        )
+                    }
+
+                    pendingQuote?.let { pending ->
+                        HighlightColorDialog(
+                            alreadySaved = pending.alreadySaved,
+                            onPick = { color -> applyPendingQuote(pending, color) },
+                            onDismiss = { pendingQuote = null }
                         )
                     }
 
@@ -929,6 +945,32 @@ class ReaderActivity : FragmentActivity() {
         }
     }
 
+    private fun applyPendingQuote(pending: PendingQuote, color: HighlightColor) {
+        pendingQuote = null
+        lifecycleScope.launch {
+            val message = withContext(Dispatchers.IO) {
+                val dao = AppDatabase.getInstance(this@ReaderActivity).bookDao()
+                val existing = dao.findQuoteByLocator(pending.bookId, pending.locatorJson)
+                if (existing != null) {
+                    dao.setQuoteColor(existing.id, color.name)
+                    "Colour updated"
+                } else {
+                    dao.insertQuote(
+                        QuoteEntity(
+                            bookId = pending.bookId,
+                            text = pending.text,
+                            locatorJson = pending.locatorJson,
+                            label = pending.label,
+                            highlightColor = color.name
+                        )
+                    )
+                    "Quote saved"
+                }
+            }
+            android.widget.Toast.makeText(this@ReaderActivity, message, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     /** A bookmark is the current position, labelled with the chapter it falls in. */
     private fun addBookmark() {
         val book = bookEntity ?: return
@@ -977,25 +1019,27 @@ class ReaderActivity : FragmentActivity() {
                 return@launch
             }
             nav?.clearSelection()
-            val saved = withContext(Dispatchers.IO) {
+            val json = locator.toJSON().toString()
+            val pending = withContext(Dispatchers.IO) {
                 val dao = AppDatabase.getInstance(this@ReaderActivity).bookDao()
-                val book = currentBookUriString?.let { dao.getByUri(it) } ?: return@withContext false
-                dao.insertQuote(
-                    QuoteEntity(
-                        bookId = book.id,
-                        text = text,
-                        locatorJson = locator.toJSON().toString(),
-                        label = locator.title?.takeIf { it.isNotBlank() }
-                            ?: chapterTitle.takeIf { it.isNotBlank() }
-                    )
+                val book = currentBookUriString?.let { dao.getByUri(it) } ?: return@withContext null
+                PendingQuote(
+                    bookId = book.id,
+                    text = text,
+                    locatorJson = json,
+                    label = locator.title?.takeIf { it.isNotBlank() } ?: chapterTitle.takeIf { it.isNotBlank() },
+                    alreadySaved = dao.findQuoteByLocator(book.id, json) != null
                 )
-                true
             }
-            android.widget.Toast.makeText(
-                this@ReaderActivity,
-                if (saved) "Quote saved" else "This book is not in the library anymore.",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
+            if (pending == null) {
+                android.widget.Toast.makeText(
+                    this@ReaderActivity,
+                    "This book is not in the library anymore.",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                return@launch
+            }
+            pendingQuote = pending
         }
     }
 

@@ -183,7 +183,7 @@ class PageReaderActivity : FragmentActivity() {
                                 currentPage = it
                                 savePage(it)
                             },
-                            onSaveQuote = { text, page, start, end -> saveQuote(text, page, start, end) },
+                            onSaveQuote = { text, page, start, end, color -> saveQuote(text, page, start, end, color) },
                             onSaveBookmark = { page -> saveBookmark(page) },
                             onBack = { finish() }
                         )
@@ -332,24 +332,41 @@ class PageReaderActivity : FragmentActivity() {
         }
     }
 
-    private fun saveQuote(raw: String, pageIndex: Int, startWord: Int = -1, endWord: Int = -1) {
+    private fun saveQuote(
+        raw: String,
+        pageIndex: Int,
+        startWord: Int = -1,
+        endWord: Int = -1,
+        color: String? = null
+    ) {
         val stored = book ?: return
         val text = QuoteText.normalize(raw) ?: return
         saveScope.launch {
-            dao.insertQuote(
-                QuoteEntity(
-                    bookId = stored.id,
-                    text = text,
-                    pageIndex = pageIndex,
-                    label = "Page ${pageIndex + 1}",
-                    // Word indices let the reader draw the passage back onto the page.
-                    locatorJson = if (startWord >= 0 && endWord >= startWord) {
-                        JSONObject().put("page", pageIndex).put("start", startWord).put("end", endWord).toString()
-                    } else null
-                )
-            )
+            val locator = if (startWord >= 0 && endWord >= startWord) {
+                JSONObject().put("page", pageIndex).put("start", startWord).put("end", endWord).toString()
+            } else null
+            val message = withContext(Dispatchers.IO) {
+                val existing = locator?.let { dao.findQuoteByLocator(stored.id, it) }
+                if (existing != null) {
+                    dao.setQuoteColor(existing.id, color ?: HighlightColor.YELLOW.name)
+                    "Colour updated"
+                } else {
+                    dao.insertQuote(
+                        QuoteEntity(
+                            bookId = stored.id,
+                            text = text,
+                            pageIndex = pageIndex,
+                            label = "Page ${pageIndex + 1}",
+                            // Word indices let the reader draw the passage back onto the page.
+                            locatorJson = locator,
+                            highlightColor = color ?: HighlightColor.YELLOW.name
+                        )
+                    )
+                    "Quote saved"
+                }
+            }
             withContext(Dispatchers.Main) {
-                Toast.makeText(this@PageReaderActivity, "Quote saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@PageReaderActivity, message, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -388,6 +405,8 @@ private fun quoteHighlight(quote: QuoteEntity): PdfHighlight? {
     return PdfHighlight(page, start..end, HighlightColor.tintOf(quote.highlightColor))
 }
 
+private data class PendingPdfQuote(val text: String, val page: Int, val startWord: Int, val endWord: Int)
+
 private data class PdfSelection(
     val pageIndex: Int,
     val startWord: Int,
@@ -415,7 +434,7 @@ private fun PageReaderScreen(
     book: BookEntity?,
     onRtlChange: (Boolean) -> Unit,
     onPageSettled: (Int) -> Unit,
-    onSaveQuote: (String, Int, Int, Int) -> Unit,
+    onSaveQuote: (String, Int, Int, Int, String?) -> Unit,
     onSaveBookmark: (Int) -> Unit,
     onBack: () -> Unit
 ) {
@@ -435,6 +454,7 @@ private fun PageReaderScreen(
     var showQuotes by remember { mutableStateOf(false) }
     var showBookmarks by remember { mutableStateOf(false) }
     var pageLabel by remember { mutableStateOf<String?>(null) }
+    var pendingQuote by remember { mutableStateOf<PendingPdfQuote?>(null) }
     val pageQuotes by remember(book?.id) {
         AppDatabase.getInstance(context).bookDao().observeQuotes(book?.id ?: -1L)
     }.collectAsState(initial = emptyList())
@@ -689,8 +709,15 @@ private fun PageReaderScreen(
                         }
                     },
                     onQuote = {
-                        onSaveQuote(selected.text, selected.pageIndex, selected.startWord, selected.endWord)
+                        val chosen = selected
                         selection = null
+                        // Ask for the colour first: the same passage never becomes two quotes.
+                        pendingQuote = PendingPdfQuote(
+                            text = chosen.text,
+                            page = chosen.pageIndex,
+                            startWord = chosen.startWord,
+                            endWord = chosen.endWord
+                        )
                     },
                     onSentence = {
                         val text = currentText
@@ -749,6 +776,17 @@ private fun PageReaderScreen(
                 dictWord = null
                 dictEntry = null
             }
+        )
+    }
+
+    pendingQuote?.let { pending ->
+        HighlightColorDialog(
+            alreadySaved = false,
+            onPick = { color ->
+                pendingQuote = null
+                onSaveQuote(pending.text, pending.page, pending.startWord, pending.endWord, color.name)
+            },
+            onDismiss = { pendingQuote = null }
         )
     }
 
