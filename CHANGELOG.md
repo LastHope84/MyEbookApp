@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.23.4]
+### Changed
+- The user guide, in the app and in docs/USER_GUIDE.md, now covers bookmarks, notes on passages, series/tag/publisher browsing, search inside books and reading statistics, and no longer says updates come from this project's own server.
+
 ## [1.23.3]
 ### Changed
 - The Cursive typeface is gone from the reader's font list. A handwriting face was never a real reading option, and anyone who had it selected falls back to the default.

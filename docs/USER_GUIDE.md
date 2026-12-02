@@ -29,7 +29,13 @@ Type at least 2 letters in Search in the menu, then choose a shelf. Search appli
 With 100 or more books on a shelf in Title or Author order, an A–Z rail appears at the right edge. Tap or drag a letter to jump there; a bubble beside your finger shows the letter and how many books start with it. # jumps to numbers and symbols, and a letter with no books jumps to where it would begin. Accented titles are grouped under their base letter, such as É under E, but they appear after Z in the list. The rail is hidden during search, on Recent, and while selecting books. With TalkBack, swipe to the Alphabet index and use its jump actions.
 
 ### Menu sections
-The library menu groups shelves into collapsible sections. Tap Reading status, Formats & collections or Custom shelves to expand or collapse them. All Books, Recent and Favorites stay visible above the sections.
+The library menu groups shelves into collapsible sections. Tap Reading status, Browse by, Formats & collections or Custom shelves to expand or collapse them. All Books, Recent and Favorites stay visible above the sections. Settings and User Guide stay at the bottom.
+
+### Browse by series, tag or publisher
+Open the library menu and expand Browse by. Series lists every series in the library with its book count, and opening one shows its books in series order, with the index beside the author. Tags and Publishers do the same for those fields. Series, tags and publishers come from the book's own metadata; when a book lacks them, edit the book's information to fill them in. Converted originals are hidden here like everywhere else.
+
+### Search inside books
+Searching the library matches titles, authors, publishers, series and tags. To search the words inside the books themselves, build the text index first: Settings, Library Maintenance, Build Text Index. It reads every EPUB and PDF once, which takes a few minutes and uses storage, and reports the resulting database size. After that, type in the library search field and tap Search inside books for "…" under it. Results show the matching passage with the book it came from; tap one to open that book. Delete Index removes the index and frees the space without touching your books.
 
 ## Shelves and book details
 
@@ -63,13 +69,19 @@ Long-press a cover to enter selection mode; tap covers to select or deselect the
 Tap a book, then Read Book or Continue. The reader stores your position and progress for a library book; Continue returns to the saved position when available. EPUB layout and navigation depend on the book.
 
 ### Reader controls
-Tap the reading area to show or hide the controls. They also hide automatically after a few seconds. The top bar has Back, Find, read-aloud and Aa, and a ⋮ menu with Table of contents, Rotate and Quotes. Rotate switches quickly between portrait and landscape. The bottom bar has previous/next arrows, a position slider, page/position and percentage. Drag the slider to jump when the book supplies positions.
+Tap the reading area to show or hide the controls. They also hide automatically after a few seconds. The top bar has Back, Find, read-aloud and Aa, and a ⋮ menu with Table of contents, Rotate, Add bookmark, Bookmarks and Quotes. Rotate switches quickly between portrait and landscape. The bottom bar has previous/next arrows, a position slider, page/position and percentage. Drag the slider to jump when the book supplies positions.
 
 ### Chapters and search
 Tap TOC and choose an entry to jump there. If the book has no table of contents, the app offers reading-order sections instead. Tap Find, enter a word or name, tap Find and select a result. Results depend on the book's searchable text.
 
 ### Save quotes
 Select a passage and choose Save quote in the selection menu. The app keeps the text, its chapter and the date. Tap ❝ in the reader top bar to open the book's saved quotes without leaving it. Open the book's details and tap Quotes to read, copy, share, reopen or delete saved passages. Reopening a quote returns to the place it came from. Quotes are included in backups and are removed with the book's library entry.
+
+### Notes on passages
+In the Quotes sheet, tap Add note beside a passage to write your own note; tap Edit note to change it and save an empty note to remove it. The note is shown under the passage. Notes travel in backups with the quotes. Notes are kept in the app only: the book file is never modified.
+
+### Bookmarks
+A bookmark marks a place rather than a passage. In an EPUB, tap the bookmark in the top-right corner: the ribbon is faint while the page is unmarked and solid once you have bookmarked it, and tapping it again removes the bookmark. You can also use Add bookmark and Bookmarks in the ⋮ menu, and Marks in the book's details. In PDFs and comics a bookmark stores the page; use the ⋮ menu there, since the corner is used for page turning. Bookmarks are listed per book, open at their exact place, and travel in backups.
 
 ### Dictionary
 Select a word in the book and choose Define in the selection menu. The app looks it up online, preferring Italian or English according to the book language. Search / Translate in Browser opens Wiktionary. Availability and definitions depend on the online sources.
@@ -163,8 +175,11 @@ In the library menu, open Settings, enter your Send to Kindle email and tap Save
 ### Appearance
 Open the library menu and tap Settings. Choose the app theme mode and accent; the accent row scrolls sideways. AMOLED Pitch-Black applies to dark app UI. Tap Done to close Settings.
 
+### Reading statistics
+Settings, Library Maintenance, Reading Statistics shows how long you have read in total and over the last seven days, how many books you have opened, and the books you have spent longest in. Time is counted only while a book is open, and sessions shorter than half a minute are ignored. These numbers stay on the device, and they travel in backups.
+
 ### Other settings
-Save your Kindle email here. Check for new books on open scans your folders when you open the app, at most once a day. Reopen Last Book on Launch opens the last book you were reading when the app starts. Check for updates asks this project's server once a day whether a newer build exists and offers its download page; switch it off to stop the request. Clean Duplicates removes duplicate library entries that have the same file name and size, keeping the one with the most recent activity; no ebook files are deleted. Removed books lists the entries you removed from the library so you can restore them.
+Save your Kindle email here. Check for new books on open scans your folders when you open the app, at most once a day. Reopen Last Book on Launch opens the last book you were reading when the app starts. Check for updates asks this project's server once a day whether a newer build exists; when one does, the button names where the download comes from, which is the project's GitHub releases page. Switch it off to stop the request. Clean Duplicates removes duplicate library entries that have the same file name and size, keeping the one with the most recent activity; no ebook files are deleted. Removed books lists the entries you removed from the library so you can restore them.
 
 ### Storage
 The storage summary shows app covers, converted EPUBs and temporary cache. Clear Temp Cache removes temporary working, share and reader copies, not the original source ebooks or the app's converted EPUB folder. Avoid clearing it while an attachment is still being used by another app.
@@ -172,7 +187,7 @@ The storage summary shows app covers, converted EPUBs and temporary cache. Clear
 ## Storage, safety and troubleshooting
 
 ### What is stored
-The app keeps library records, metadata edits, favorites, reading statuses, progress and preferences on this device. Folder books remain in their original locations; access depends on Android's folder permission. Files added with Add File or opened from another app are copied into app storage and also saved in Downloads/MyEbookApp; the app's working copy is lost if the app is uninstalled or its data is cleared, while the Downloads copy stays. Back up your original files separately, and use Back up in Settings to save library edits, shelves, progress and settings.
+The app keeps library records, metadata edits, favorites, reading statuses, progress and preferences on this device. Folder books remain in their original locations; access depends on Android's folder permission. Files added with Add File or opened from another app are copied into app storage and also saved in Downloads/MyEbookApp; the app's working copy is lost if the app is uninstalled or its data is cleared, while the Downloads copy stays. Back up your original files separately, and use Back up in Settings to save library edits, shelves, progress, quotes, notes, bookmarks, reading time and settings.
 
 ### Backup and restore
 In Settings, Back up saves library entries, reading progress, favorites, shelves, covers and settings to a .zip file you choose. Include book files stored in the app to also save imported and converted books; books in your own folders are not copied. Restore replaces the library on this device after confirmation and never touches source files in your folders. A backup made by an earlier copy of the app, even with a different package name, restores its imported books and covers because the app rewrites its own file paths. On a new phone, re-add your folders so folder books can open again. The backup contains your Kindle email and library details, so keep it somewhere safe.
