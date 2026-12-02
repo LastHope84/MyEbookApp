@@ -120,6 +120,9 @@ Many printed PDFs name their own pages, so the page printed on the paper ("A98",
 ### Select text
 Press and hold a word to select it. The action bar offers Copy, Define, Sentence, Quote, Translate (when offline translation is enabled) and Speak; tap Sentence to expand the selection to the whole sentence. Tap elsewhere to clear the selection. Selection works while the page is not zoomed.
 
+### Saved passages on the page
+A passage saved with Quote is drawn on the page as a soft yellow highlight, so you can see where your quotes are. The highlight is stored with the quote, travels in backups, and disappears if you delete the quote. Quotes saved before version 1.24 have no highlight, since the app did not record where they started and ended.
+
 ### Find and listen
 Tap the search icon in the top bar to search the whole PDF. Results show the page and a short snippet; tap one to jump there, and matches are highlighted on the page. Tap the play icon to read the current page aloud; the current sentence is highlighted and the reader advances to the next page automatically. Tap again to pause. A selected passage can also be spoken from the action bar.
 

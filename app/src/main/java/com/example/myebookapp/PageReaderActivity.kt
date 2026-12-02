@@ -183,7 +183,7 @@ class PageReaderActivity : FragmentActivity() {
                                 currentPage = it
                                 savePage(it)
                             },
-                            onSaveQuote = { text, page -> saveQuote(text, page) },
+                            onSaveQuote = { text, page, start, end -> saveQuote(text, page, start, end) },
                             onSaveBookmark = { page -> saveBookmark(page) },
                             onBack = { finish() }
                         )
@@ -332,7 +332,7 @@ class PageReaderActivity : FragmentActivity() {
         }
     }
 
-    private fun saveQuote(raw: String, pageIndex: Int) {
+    private fun saveQuote(raw: String, pageIndex: Int, startWord: Int = -1, endWord: Int = -1) {
         val stored = book ?: return
         val text = QuoteText.normalize(raw) ?: return
         saveScope.launch {
@@ -341,7 +341,11 @@ class PageReaderActivity : FragmentActivity() {
                     bookId = stored.id,
                     text = text,
                     pageIndex = pageIndex,
-                    label = "Page ${pageIndex + 1}"
+                    label = "Page ${pageIndex + 1}",
+                    // Word indices let the reader draw the passage back onto the page.
+                    locatorJson = if (startWord >= 0 && endWord >= startWord) {
+                        JSONObject().put("page", pageIndex).put("start", startWord).put("end", endWord).toString()
+                    } else null
                 )
             )
             withContext(Dispatchers.Main) {
@@ -367,6 +371,18 @@ class PageReaderActivity : FragmentActivity() {
         loader?.clear()
         super.onDestroy()
     }
+}
+
+/** A saved quote's word range, when it was made from a text selection. */
+private fun quoteHighlight(quote: QuoteEntity): Pair<Int, IntRange>? {
+    val raw = quote.locatorJson ?: return null
+    val json = runCatching { JSONObject(raw) }.getOrNull() ?: return null
+    if (!json.has("start") || !json.has("end")) return null
+    val page = json.optInt("page", quote.pageIndex ?: -1)
+    val start = json.optInt("start", -1)
+    val end = json.optInt("end", -1)
+    if (page < 0 || start < 0 || end < start) return null
+    return page to (start..end)
 }
 
 private data class PdfSelection(
@@ -396,7 +412,7 @@ private fun PageReaderScreen(
     book: BookEntity?,
     onRtlChange: (Boolean) -> Unit,
     onPageSettled: (Int) -> Unit,
-    onSaveQuote: (String, Int) -> Unit,
+    onSaveQuote: (String, Int, Int, Int) -> Unit,
     onSaveBookmark: (Int) -> Unit,
     onBack: () -> Unit
 ) {
@@ -416,6 +432,12 @@ private fun PageReaderScreen(
     var showQuotes by remember { mutableStateOf(false) }
     var showBookmarks by remember { mutableStateOf(false) }
     var pageLabel by remember { mutableStateOf<String?>(null) }
+    val pageQuotes by remember(book?.id) {
+        AppDatabase.getInstance(context).bookDao().observeQuotes(book?.id ?: -1L)
+    }.collectAsState(initial = emptyList())
+    val highlightsByPage = remember(pageQuotes) {
+        pageQuotes.mapNotNull { quoteHighlight(it) }.groupBy({ it.first }, { it.second })
+    }
 
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -573,6 +595,7 @@ private fun PageReaderScreen(
                 selection = selection?.takeIf { it.pageIndex == index },
                 speechRange = if (pagerState.currentPage == index) speechRange else null,
                 searchRanges = if (pagerState.currentPage == index) searchRanges[index].orEmpty() else emptyList(),
+                highlights = highlightsByPage[index].orEmpty(),
                 onSelection = { selection = it },
                 onZoomChanged = { isZoomed -> if (pagerState.currentPage == index) zoomed = isZoomed },
                 onTap = { fraction ->
@@ -663,7 +686,7 @@ private fun PageReaderScreen(
                         }
                     },
                     onQuote = {
-                        onSaveQuote(selected.text, selected.pageIndex)
+                        onSaveQuote(selected.text, selected.pageIndex, selected.startWord, selected.endWord)
                         selection = null
                     },
                     onSentence = {
@@ -1031,6 +1054,7 @@ private fun DocumentPage(
     selection: PdfSelection?,
     speechRange: IntRange?,
     searchRanges: List<IntRange>,
+    highlights: List<IntRange> = emptyList(),
     onSelection: (PdfSelection?) -> Unit,
     onZoomChanged: (Boolean) -> Unit,
     onTap: (Float) -> Unit
@@ -1224,6 +1248,8 @@ private fun DocumentPage(
                             )
                         }
                     }
+                    // Saved passages sit under the live overlays so a selection still wins.
+                    highlights.forEach { drawRange(it, Color(0x66FFD54F)) }
                     searchRanges.forEach { drawRange(it, Color(0x55FF9800)) }
                     speechRange?.let { drawRange(it, Color(0x66FFEB3B)) }
                     selection?.let { drawRange(it.startWord..it.endWord, Color(0x663B82F6)) }

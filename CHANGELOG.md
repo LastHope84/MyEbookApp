@@ -6,6 +6,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 ## [1.24.0]
 ### Added
 - PDF page labels: when a PDF names its own pages ("A98", "xii"), the reader shows that label beside the page count, so it matches the printed page.
+- Saved PDF passages are now drawn on the page as highlights, so a quote you kept is visible where you read it. Quotes saved before this version keep their text and page but have no range to draw.
 
 ## [1.23.4]
 ### Changed
