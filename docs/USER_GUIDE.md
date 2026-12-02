@@ -112,7 +112,10 @@ Share sends the original comic file. Comics are not sent to Kindle from this app
 PDF files are added by the folder scanner or opened from another app. Tap a PDF, then Read PDF or Continue. Pages open full screen, one at a time. Swipe left or right, or tap the left and right edges, to turn pages; tap the middle to show or hide the controls.
 
 ### Controls and zoom
-The top bar shows Back, the title and the current page out of the total, with Find and read-aloud icons when the PDF has text, and a ⋮ menu holding Quotes. The bottom bar has a page slider and the Left to right / Right to left switch. Pinch to zoom, drag to move around a zoomed page, and double-tap to zoom in or back out.
+The top bar shows Back, the title and the current page out of the total, with Find and read-aloud icons when the PDF has text, and a ⋮ menu holding Add bookmark, Bookmarks and Quotes. The bottom bar has a page slider and the Left to right / Right to left switch. Pinch to zoom, drag to move around a zoomed page, and double-tap to zoom in or back out.
+
+### Page labels
+Many printed PDFs name their own pages, so the page printed on the paper ("A98", "xii", "12") can differ from the reader's page count. When the file carries those labels, the bottom bar shows both, for example "A98 · 94 / 400". PDFs without labels show the plain page number, as before.
 
 ### Select text
 Press and hold a word to select it. The action bar offers Copy, Define, Sentence, Quote, Translate (when offline translation is enabled) and Speak; tap Sentence to expand the selection to the whole sentence. Tap elsewhere to clear the selection. Selection works while the page is not zoomed.

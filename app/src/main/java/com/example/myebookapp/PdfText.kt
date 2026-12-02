@@ -6,6 +6,7 @@ import android.util.LruCache
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPageLabels
 import com.tom_roush.pdfbox.text.PDFTextStripper
 import com.tom_roush.pdfbox.text.TextPosition
 import kotlinx.coroutines.CancellationException
@@ -129,6 +130,16 @@ class PdfTextSource private constructor(
     val pageCount: Int
 ) : Closeable {
     private val cache = LruCache<Int, PdfPageText>(16)
+
+    // A PDF can name its own pages: front matter in roman numerals, an appendix
+    // as "A98". Absent or unreadable labels simply mean plain page numbers.
+    private val pageLabels: PDPageLabels? = runCatching { document.documentCatalog?.pageLabels }.getOrNull()
+
+    /** The book's own label for this page, when it declares one. */
+    suspend fun label(index: Int): String? = withContext(dispatcher) {
+        if (index !in 0 until pageCount || pageLabels == null) return@withContext null
+        runCatching { pageLabels?.getLabel(index) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+    }
 
     suspend fun page(index: Int): PdfPageText? = withContext(dispatcher) {
         if (index !in 0 until pageCount) return@withContext null

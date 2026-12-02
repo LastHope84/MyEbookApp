@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.24.0]
+### Added
+- PDF page labels: when a PDF names its own pages ("A98", "xii"), the reader shows that label beside the page count, so it matches the printed page.
+
 ## [1.23.4]
 ### Changed
 - The user guide, in the app and in docs/USER_GUIDE.md, now covers bookmarks, notes on passages, series/tag/publisher browsing, search inside books and reading statistics, and no longer says updates come from this project's own server.

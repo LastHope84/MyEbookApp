@@ -415,6 +415,7 @@ private fun PageReaderScreen(
     var selectionSpeech by remember { mutableStateOf(false) }
     var showQuotes by remember { mutableStateOf(false) }
     var showBookmarks by remember { mutableStateOf(false) }
+    var pageLabel by remember { mutableStateOf<String?>(null) }
 
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -459,6 +460,10 @@ private fun PageReaderScreen(
             speech.release()
             searchJob?.cancel()
         }
+    }
+
+    LaunchedEffect(pagerState.currentPage, textSource) {
+        pageLabel = textSource?.label(pagerState.currentPage)
     }
 
     LaunchedEffect(pagerState.currentPage, textSource) {
@@ -609,6 +614,7 @@ private fun PageReaderScreen(
             ReaderBottomBar(
                 page = pagerState.currentPage,
                 total = pageCount,
+                pageLabel = pageLabel,
                 rtl = rtl,
                 onSeek = { scope.launch { pagerState.scrollToPage(it) } },
                 onToggleRtl = {
@@ -952,6 +958,7 @@ private fun ReaderTopBar(
 private fun ReaderBottomBar(
     page: Int,
     total: Int,
+    pageLabel: String? = null,
     rtl: Boolean,
     onSeek: (Int) -> Unit,
     onToggleRtl: () -> Unit
@@ -1004,8 +1011,10 @@ private fun ReaderBottomBar(
                 Text(if (rtl) "Right to left" else "Left to right", color = Color.White)
             }
             Spacer(Modifier.weight(1f))
+            val number = shown.roundToInt().coerceIn(0, (total - 1).coerceAtLeast(0)) + 1
             Text(
-                "${shown.roundToInt().coerceIn(0, (total - 1).coerceAtLeast(0)) + 1} / $total",
+                // The book's own label first, since that is what the printed page says.
+                if (pageLabel != null) "$pageLabel  ·  $number / $total" else "$number / $total",
                 color = Color.White.copy(alpha = 0.8f),
                 style = MaterialTheme.typography.labelLarge
             )
