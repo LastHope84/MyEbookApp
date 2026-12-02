@@ -398,6 +398,7 @@ object BackupRestore {
         put("label", label ?: JSONObject.NULL)
         put("createdAt", createdAt)
         put("note", note ?: JSONObject.NULL)
+        put("highlightColor", highlightColor ?: JSONObject.NULL)
     }
 
     private fun JSONObject.toQuote(): QuoteEntity? {
@@ -414,6 +415,7 @@ object BackupRestore {
             pageIndex = page.takeIf { it >= 0 },
             label = optStringOrNull("label"),
             note = optStringOrNull("note"),
+            highlightColor = optStringOrNull("highlightColor"),
             createdAt = optLong("createdAt", 0L)
         )
     }

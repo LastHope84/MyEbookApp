@@ -38,7 +38,7 @@ class QuotesSchemaTest(unittest.TestCase):
     def test_migration_creates_every_entity_column(self):
         self.assertEqual(
             ENTITY_COLUMNS,
-            ['id', 'bookId', 'text', 'locatorJson', 'pageIndex', 'label', 'createdAt', 'note']
+            ['id', 'bookId', 'text', 'locatorJson', 'pageIndex', 'label', 'createdAt', 'note', 'highlightColor']
         )
         for column in ENTITY_COLUMNS:
             # A column may arrive with the table or in a later ALTER TABLE.

@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.26.0]
+### Added
+- Highlight colours: each saved passage carries its own colour, chosen from a row of swatches in the Quotes sheet. Yellow, green, blue, pink and orange, drawn in both EPUBs and PDFs, and carried in backups.
+
 ## [1.25.0]
 ### Added
 - Saved EPUB passages are now drawn in the page text, using Readium decorations. The highlight comes from the position recorded when the quote was made, so a quote whose stored position is not precise enough simply draws nothing rather than the wrong place.

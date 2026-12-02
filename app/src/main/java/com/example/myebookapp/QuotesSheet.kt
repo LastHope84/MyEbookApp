@@ -5,7 +5,15 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,7 +51,8 @@ fun QuotesBottomSheet(
     onOpen: (QuoteEntity) -> Unit,
     onDelete: (QuoteEntity) -> Unit,
     onDismiss: () -> Unit,
-    onSetNote: (QuoteEntity, String?) -> Unit = { _, _ -> }
+    onSetNote: (QuoteEntity, String?) -> Unit = { _, _ -> },
+    onSetColor: (QuoteEntity, String?) -> Unit = { _, _ -> }
 ) {
     val ctx = LocalContext.current
     val sheetS = rememberModalBottomSheetState(true)
@@ -87,6 +96,27 @@ fun QuotesBottomSheet(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 6.dp)
                             )
+                        }
+                        // One row of swatches per passage, so each keeps its own colour.
+                        Row(
+                            Modifier.padding(top = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            HighlightColor.entries.forEach { option ->
+                                val chosen = HighlightColor.from(quote.highlightColor) == option
+                                Box(
+                                    Modifier.size(22.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(option.tint))
+                                        .border(
+                                            width = if (chosen) 2.dp else 1.dp,
+                                            color = if (chosen) MaterialTheme.colorScheme.onSurface
+                                                    else Color.Gray.copy(alpha = 0.4f),
+                                            shape = CircleShape
+                                        )
+                                        .clickable { onSetColor(quote, option.name) }
+                                )
+                            }
                         }
                         quote.note?.takeIf { it.isNotBlank() }?.let { note ->
                             Text(

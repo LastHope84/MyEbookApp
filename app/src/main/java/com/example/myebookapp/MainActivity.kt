@@ -1218,7 +1218,8 @@ quotesBook?.let { qb ->
         onOpen = { q -> quotesBook = null; openInReader(ctx, qb, q) },
         onDelete = { q -> scp.launch(Dispatchers.IO) { dao.deleteQuote(q.id) } },
         onDismiss = { quotesBook = null },
-        onSetNote = { q, note -> scp.launch(Dispatchers.IO) { dao.setQuoteNote(q.id, note) } }
+        onSetNote = { q, note -> scp.launch(Dispatchers.IO) { dao.setQuoteNote(q.id, note) } },
+        onSetColor = { q, color -> scp.launch(Dispatchers.IO) { dao.setQuoteColor(q.id, color) } }
     )
 }
 if (showTextSearch) {

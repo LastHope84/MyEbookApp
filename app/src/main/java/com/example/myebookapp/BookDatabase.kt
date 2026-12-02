@@ -78,7 +78,9 @@ data class QuoteEntity(
     val label: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     /** A thought of your own attached to the passage; null when there is none. */
-    val note: String? = null
+    val note: String? = null,
+    /** Highlight colour name; null means the default yellow. */
+    val highlightColor: String? = null
 )
 
 // A plain "come back to this" marker, independent of quotes: no text, just a
@@ -346,6 +348,7 @@ interface BookDao {
     @Query("SELECT COUNT(*) FROM quotes WHERE bookId = :bookId") fun observeQuoteCount(bookId: Long): Flow<Int>
     @Query("DELETE FROM quotes WHERE id = :id") suspend fun deleteQuote(id: Long): Int
     @Query("UPDATE quotes SET note = :note WHERE id = :id") suspend fun setQuoteNote(id: Long, note: String?): Int
+    @Query("UPDATE quotes SET highlightColor = :color WHERE id = :id") suspend fun setQuoteColor(id: Long, color: String?): Int
     @Query("SELECT * FROM quotes ORDER BY id") suspend fun getAllQuotesOnce(): List<QuoteEntity>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreQuotes(quotes: List<QuoteEntity>)
     @Query("DELETE FROM quotes") suspend fun deleteAllQuotes()
@@ -397,7 +400,7 @@ interface BookDao {
     }
 }
 
-@Database(entities = [BookEntity::class, BookFtsEntity::class, CustomShelf::class, CustomShelfBook::class, ConversionLink::class, QuoteEntity::class, BookmarkEntity::class, ReadingSessionEntity::class, RemovedBook::class], version = 13, exportSchema = false)
+@Database(entities = [BookEntity::class, BookFtsEntity::class, CustomShelf::class, CustomShelfBook::class, ConversionLink::class, QuoteEntity::class, BookmarkEntity::class, ReadingSessionEntity::class, RemovedBook::class], version = 14, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     companion object {
@@ -455,7 +458,10 @@ abstract class AppDatabase : RoomDatabase() {
         internal val M1213 = object : Migration(12, 13) { override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE quotes ADD COLUMN note TEXT")
         } }
-        fun getInstance(context: Context): AppDatabase = INSTANCE ?: synchronized(this) { INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "my_ebook_library.db").addMigrations(M12, M23, M34, M45, M56, M67, M78, M89, M910, M1011, M1112, M1213).build().also { INSTANCE = it } }
+        internal val M1314 = object : Migration(13, 14) { override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE quotes ADD COLUMN highlightColor TEXT")
+        } }
+        fun getInstance(context: Context): AppDatabase = INSTANCE ?: synchronized(this) { INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "my_ebook_library.db").addMigrations(M12, M23, M34, M45, M56, M67, M78, M89, M910, M1011, M1112, M1213, M1314).build().also { INSTANCE = it } }
     }
 }
 fun toFtsQuery(raw: String): String? {

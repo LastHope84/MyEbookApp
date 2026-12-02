@@ -319,6 +319,11 @@ class ReaderActivity : FragmentActivity() {
                                 lifecycleScope.launch(Dispatchers.IO) {
                                     AppDatabase.getInstance(this@ReaderActivity).bookDao().setQuoteNote(quote.id, note)
                                 }
+                            },
+                            onSetColor = { quote, color ->
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    AppDatabase.getInstance(this@ReaderActivity).bookDao().setQuoteColor(quote.id, color)
+                                }
                             }
                         )
                     }
@@ -780,7 +785,7 @@ class ReaderActivity : FragmentActivity() {
                                     Decoration(
                                         id = "quote-${quote.id}",
                                         locator = locator,
-                                        style = Decoration.Style.Highlight(tint = 0x66FFD54F)
+                                        style = Decoration.Style.Highlight(tint = HighlightColor.tintOf(quote.highlightColor))
                                     )
                                 }
                                 runCatching { decorable.applyDecorations(decorations, "quotes") }

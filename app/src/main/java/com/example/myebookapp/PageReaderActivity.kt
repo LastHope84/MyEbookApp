@@ -373,8 +373,11 @@ class PageReaderActivity : FragmentActivity() {
     }
 }
 
+/** Where a saved PDF passage sits on the page, and the colour it asked for. */
+private data class PdfHighlight(val page: Int, val range: IntRange, val tint: Int)
+
 /** A saved quote's word range, when it was made from a text selection. */
-private fun quoteHighlight(quote: QuoteEntity): Pair<Int, IntRange>? {
+private fun quoteHighlight(quote: QuoteEntity): PdfHighlight? {
     val raw = quote.locatorJson ?: return null
     val json = runCatching { JSONObject(raw) }.getOrNull() ?: return null
     if (!json.has("start") || !json.has("end")) return null
@@ -382,7 +385,7 @@ private fun quoteHighlight(quote: QuoteEntity): Pair<Int, IntRange>? {
     val start = json.optInt("start", -1)
     val end = json.optInt("end", -1)
     if (page < 0 || start < 0 || end < start) return null
-    return page to (start..end)
+    return PdfHighlight(page, start..end, HighlightColor.tintOf(quote.highlightColor))
 }
 
 private data class PdfSelection(
@@ -436,7 +439,7 @@ private fun PageReaderScreen(
         AppDatabase.getInstance(context).bookDao().observeQuotes(book?.id ?: -1L)
     }.collectAsState(initial = emptyList())
     val highlightsByPage = remember(pageQuotes) {
-        pageQuotes.mapNotNull { quoteHighlight(it) }.groupBy({ it.first }, { it.second })
+        pageQuotes.mapNotNull { quoteHighlight(it) }.groupBy({ it.page }, { it })
     }
 
     var showSearch by remember { mutableStateOf(false) }
@@ -776,7 +779,8 @@ private fun PageReaderScreen(
             },
             onDelete = { quote -> scope.launch(Dispatchers.IO) { dao.deleteQuote(quote.id) } },
             onDismiss = { showQuotes = false },
-            onSetNote = { quote, note -> scope.launch(Dispatchers.IO) { dao.setQuoteNote(quote.id, note) } }
+            onSetNote = { quote, note -> scope.launch(Dispatchers.IO) { dao.setQuoteNote(quote.id, note) } },
+            onSetColor = { quote, color -> scope.launch(Dispatchers.IO) { dao.setQuoteColor(quote.id, color) } }
         )
     }
 }
@@ -1054,7 +1058,7 @@ private fun DocumentPage(
     selection: PdfSelection?,
     speechRange: IntRange?,
     searchRanges: List<IntRange>,
-    highlights: List<IntRange> = emptyList(),
+    highlights: List<PdfHighlight> = emptyList(),
     onSelection: (PdfSelection?) -> Unit,
     onZoomChanged: (Boolean) -> Unit,
     onTap: (Float) -> Unit
@@ -1249,7 +1253,7 @@ private fun DocumentPage(
                         }
                     }
                     // Saved passages sit under the live overlays so a selection still wins.
-                    highlights.forEach { drawRange(it, Color(0x66FFD54F)) }
+                    highlights.forEach { drawRange(it.range, Color(it.tint)) }
                     searchRanges.forEach { drawRange(it, Color(0x55FF9800)) }
                     speechRange?.let { drawRange(it, Color(0x66FFEB3B)) }
                     selection?.let { drawRange(it.startWord..it.endWord, Color(0x663B82F6)) }
