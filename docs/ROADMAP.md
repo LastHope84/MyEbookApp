@@ -47,6 +47,14 @@ A widget cannot host actual reading: widgets are static layouts, with no
 pagination or text rendering. "Mini reader in a widget" is not a smaller
 version of the reader, it is not possible.
 
+## When the app settles: weekly update checks
+
+The daily check is deliberate while the app is changing every day. Once it is
+quiet, move it to weekly: `24L * 60L * 60L * 1000L` in `MainActivity` becomes
+`7L * 24L * 60L * 60L * 1000L`. Worth remembering the trade-off — a weekly
+check also means a bad release can sit on a device for a week, so it should
+only happen once releases are rare and well rested.
+
 ## Still open from before
 
 - Bulk series assignment, for books whose series metadata is absent or was a
