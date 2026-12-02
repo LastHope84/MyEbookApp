@@ -46,6 +46,8 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import org.readium.r2.navigator.DecorableNavigator
+import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.navigator.epub.css.Color as ReadiumColor
@@ -763,6 +765,28 @@ class ReaderActivity : FragmentActivity() {
                             return true
                         }
                     })
+
+                    // Saved quotes are drawn in the page text through Readium's
+                    // decorations. A quote whose stored locator has no precise range
+                    // simply draws nothing, which is the safe failure.
+                    (this as? DecorableNavigator)?.let { decorable ->
+                        val decorationDao = AppDatabase.getInstance(this@ReaderActivity).bookDao()
+                        lifecycleScope.launch {
+                            decorationDao.observeQuotes(bookEntity?.id ?: -1L).collect { savedQuotes ->
+                                val decorations = savedQuotes.mapNotNull { quote ->
+                                    val locator = quote.locatorJson
+                                        ?.let { json -> runCatching { Locator.fromJSON(JSONObject(json)) }.getOrNull() }
+                                        ?: return@mapNotNull null
+                                    Decoration(
+                                        id = "quote-${quote.id}",
+                                        locator = locator,
+                                        style = Decoration.Style.Highlight(tint = 0x66FFD54F)
+                                    )
+                                }
+                                runCatching { decorable.applyDecorations(decorations, "quotes") }
+                            }
+                        }
+                    }
 
                     // Seed the indicator before the first page change arrives.
                     currentLoc = currentLocator.value

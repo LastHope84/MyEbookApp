@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.25.0]
+### Added
+- Saved EPUB passages are now drawn in the page text, using Readium decorations. The highlight comes from the position recorded when the quote was made, so a quote whose stored position is not precise enough simply draws nothing rather than the wrong place.
+
 ## [1.24.0]
 ### Added
 - PDF page labels: when a PDF names its own pages ("A98", "xii"), the reader shows that label beside the page count, so it matches the printed page.
