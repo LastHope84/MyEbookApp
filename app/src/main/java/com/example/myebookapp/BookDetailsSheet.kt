@@ -79,17 +79,26 @@ fun BookDetailsBottomSheet(
             } else if (convertible) {
                 Button(onClick = onC, Modifier.fillMaxWidth()) { Text("Convert ${b.format} to EPUB") }
             }
+            // One line per button, always. A label that wraps puts a lone "s" on
+            // a second line and makes that button taller than its neighbours.
+            // Counts are only shown when three or fewer buttons share the row,
+            // since four of them leave no room for "(12)".
+            val actionCount = listOf(!isPaged, true, b.format == "EPUB" || b.format == "PDF", true)
+                .count { it }
+            val showCounts = actionCount <= 3
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
-                if (!isPaged) OutlinedButton(onClick = onE, Modifier.weight(1f)) { Text("Edit") }
-                OutlinedButton(onClick = onS, Modifier.weight(1f)) { Text("Share") }
+                if (!isPaged) DetailsAction("Edit", onE)
+                DetailsAction("Share", onS)
                 if (b.format == "EPUB" || b.format == "PDF") {
-                    OutlinedButton(onClick = onQuotes, Modifier.weight(1f)) {
-                        Text(if (quoteCount > 0) "Highlights ($quoteCount)" else "Highlights")
-                    }
+                    DetailsAction(
+                        if (showCounts && quoteCount > 0) "Highlights ($quoteCount)" else "Highlights",
+                        onQuotes
+                    )
                 }
-                OutlinedButton(onClick = onBookmarks, Modifier.weight(1f)) {
-                    Text(if (bookmarkCount > 0) "Marks ($bookmarkCount)" else "Marks")
-                }
+                DetailsAction(
+                    if (showCounts && bookmarkCount > 0) "Marks ($bookmarkCount)" else "Marks",
+                    onBookmarks
+                )
             }
             val canMarkRead = b.readingStatus != "FINISHED"
             val canSendToKindle = b.format == "EPUB"
@@ -208,6 +217,27 @@ private fun FavoriteHeart(
             contentDescription = if (isFavorite) "Remove from Favorites" else "Add to Favorites",
             tint = if (isFavorite) Color(0xFFE11D48) else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(24.dp).scale(scale)
+        )
+    }
+}
+
+/**
+ * An action in the details row: equal share of the width, on one line whatever
+ * the system font size, with an ellipsis rather than a broken word.
+ */
+@Composable
+private fun RowScope.DetailsAction(label: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.weight(1f),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+    ) {
+        Text(
+            label,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelLarge
         )
     }
 }

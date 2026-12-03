@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.29.1]
+### Fixed
+- The Highlights button in a book's details wrapped its label, leaving a lone "s" on a second line and making the button taller than Share and Marks. Each action is now a single line at any system font size, and the counts are shown only when the row has room for them.
+
 ## [1.29.0]
 ### Added
 - Stretch a PDF selection: long press a word, then drag in either direction and the selection grows word by word from where it started, with a round handle at each end to show it can be moved. Before this, a long press took exactly one word and there was no way to take a phrase.
