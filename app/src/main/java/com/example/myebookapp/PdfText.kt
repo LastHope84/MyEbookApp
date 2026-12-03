@@ -251,7 +251,12 @@ class PdfTextSource private constructor(
         val rotated = words.map { rotate(it, rotation, baseWidth, baseHeight) }
         val displayWidth = if (rotation == 90 || rotation == 270) baseHeight else baseWidth
         val displayHeight = if (rotation == 90 || rotation == 270) baseWidth else baseHeight
-        return PdfPageText(displayWidth, displayHeight, rotated)
+        // PDFBox sorts a page by height and then by width, which reads a
+        // two-column page row by row: the end of the left column is followed by
+        // the start of the right one at the same height. Selections and quotes
+        // work on word order, so a phrase in the left column picked up stray
+        // words from the right. Put the words back into reading order first.
+        return PdfPageText(displayWidth, displayHeight, orderByColumns(rotated, displayWidth))
     }
 
     /**
@@ -480,4 +485,59 @@ class PdfTextSource private constructor(
             return cachedDocumentCopy(context, uriString, size, modified, "pdfs", "pdf")
         }
     }
+}
+
+/**
+ * Reorders a page's words so a two- or three-column layout reads one column at a
+ * time, top to bottom, instead of row by row across the whole page.
+ *
+ * Columns are found from the words themselves: a column gutter is a vertical
+ * band that no ordinary word crosses. Wide words — a title spanning both
+ * columns, a figure caption — are ignored while looking for gutters and are then
+ * placed by their left edge, which keeps a spanning title at the top of the
+ * first column. Anything ambiguous leaves the page exactly as it was.
+ */
+internal fun orderByColumns(words: List<PdfWord>, pageWidth: Float): List<PdfWord> {
+    if (words.size < 12 || pageWidth <= 0f) return words
+    val bins = 200
+    val binWidth = pageWidth / bins
+    val narrow = words.filter { it.width < pageWidth * 0.3f }
+    if (narrow.size < 10) return words
+
+    val crossings = IntArray(bins)
+    for (word in narrow) {
+        val first = (word.x / binWidth).toInt().coerceIn(0, bins - 1)
+        val last = ((word.x + word.width) / binWidth).toInt().coerceIn(0, bins - 1)
+        for (bin in first..last) crossings[bin]++
+    }
+
+    // A gutter may be crossed by the odd word without stopping being a gutter.
+    val tolerance = max(1, (narrow.size * 0.01f).toInt())
+    val minimumGutter = max(4, (bins * 0.02f).toInt())
+    val gutters = mutableListOf<IntRange>()
+    var start = -1
+    for (bin in 0..bins) {
+        val empty = bin < bins && crossings[bin] <= tolerance
+        if (empty && start < 0) start = bin
+        if (!empty && start >= 0) {
+            // A gutter touching the page edge is a margin, not a column break.
+            if (start > 0 && bin < bins && bin - start >= minimumGutter) gutters.add(start until bin)
+            start = -1
+        }
+    }
+    if (gutters.isEmpty() || gutters.size > 3) return words
+
+    val boundaries = gutters.map { (it.first + it.last) / 2f * binWidth }
+    fun columnOf(word: PdfWord): Int = boundaries.count { word.x > it }
+    val columnCount = boundaries.size + 1
+    val ordered = words.sortedWith(
+        compareBy<PdfWord> { columnOf(it) }.thenBy { it.y }.thenBy { it.x }
+    )
+    // Every column has to hold a real share of the text, or this was a figure or
+    // an indent rather than a column layout.
+    val sizes = IntArray(columnCount)
+    for (word in ordered) sizes[columnOf(word)]++
+    val smallest = sizes.min()
+    if (smallest < (words.size * 0.12f).toInt().coerceAtLeast(1)) return words
+    return ordered
 }

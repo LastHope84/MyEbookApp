@@ -4,7 +4,9 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.29.1** (Android 8.0 or later, arm64-v8a).
+Stable release: **1.29.2** (Android 8.0 or later, arm64-v8a).
+1.29.2 puts the words of a two-column PDF back into reading order, so a
+selection no longer jumps into the other column.
 1.29.1 fixes the action row in a book's details, where the Highlights label
 wrapped and stretched its button.
 1.29.0 lets a PDF selection be stretched: long press a word, then drag, and the

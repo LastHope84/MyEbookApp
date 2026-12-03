@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.29.2]
+### Fixed
+- Highlights in a two-column PDF jumped into the other column. PDFBox sorts a page by height and then width, so the page arrives row by row — the end of the left column is followed by the start of the right one at the same height — and a selection is a range of words in that order. Words are now put back into reading order, one column at a time, before anything uses them. Column gutters are found from the words themselves; a title spanning both columns is ignored while looking and is placed by its left edge, so it still comes first. A page where no clean gutter exists is left exactly as it was.
+
 ## [1.29.1]
 ### Fixed
 - The Highlights button in a book's details wrapped its label, leaving a lone "s" on a second line and making the button taller than Share and Marks. Each action is now a single line at any system font size, and the counts are shown only when the row has room for them.
