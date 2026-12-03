@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.28.3]
+### Fixed
+- PDF word selection, properly this time. The report from the device showed a 6.32-high line with every gap between 0.01 and 0.15: the file's spaces are real glyphs carrying their own width, so the gaps between words are almost zero and no threshold could ever find them. PDFBox never splits on a space character either, only on its own gap guess, which is why the whole line arrived as one word. The reader now splits on the space glyphs themselves, exactly, including the non-breaking spaces Java does not count as whitespace, and only falls back to measuring gaps when a run has no space glyphs at all.
+### Changed
+- The installed version is shown at the bottom of the side menu, where it is looked for, instead of at the end of Settings.
+
 ## [1.28.2]
 ### Fixed
 - PDF word selection on a file whose text layer draws whole lines and spaces its letters widely: the gap ladder stopped at a threshold above those word gaps, so a line still arrived as one selection. Every threshold from a twelfth of the text height down to a fortieth is now tried, widest first, and the first one whose pieces look like words is kept.

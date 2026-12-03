@@ -4,8 +4,11 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.28.2** (Android 8.0 or later, arm64-v8a).
-1.28.2 widens the threshold ladder for PDF word splitting, for files whose lines
+Stable release: **1.28.3** (Android 8.0 or later, arm64-v8a).
+1.28.3 makes PDF word selection exact: when a line's spaces are real glyphs,
+the reader splits on them instead of measuring the gaps between words, which in
+such files are almost zero. The installed version now sits at the bottom of the
+side menu. 1.28.2 widened the threshold ladder for PDF word splitting, for files whose lines
 are drawn whole and whose letters are spaced widely enough that the earlier
 thresholds sat above the word gaps; it also logs the gap measurements when a
 long press still catches more than a word. 1.28.1 fixed files whose font

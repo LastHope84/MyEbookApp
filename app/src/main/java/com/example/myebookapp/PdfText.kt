@@ -271,7 +271,52 @@ class PdfTextSource private constructor(
      * and the next candidate is tried. A run that never splits sensibly is left
      * whole, which is what the reader saw before any of this existed.
      */
+    /**
+     * Splits on the space glyphs themselves, which is exact and needs no
+     * threshold. PDFBox only ever separates words by guessing at gaps — a space
+     * character is simply appended to the current word — so when a line's spaces
+     * are real glyphs carrying their own width, the guessed gaps are almost zero
+     * and nothing separates. The glyph is right there in the run, so use it.
+     */
+    private fun splitOnSpaceGlyphs(positions: List<TextPosition>): List<List<TextPosition>> {
+        val pieces = mutableListOf<List<TextPosition>>()
+        var current = mutableListOf<TextPosition>()
+        for (position in positions) {
+            if (isSpaceGlyph(position)) {
+                if (current.isNotEmpty()) pieces.add(current)
+                current = mutableListOf()
+            } else {
+                current.add(position)
+            }
+        }
+        if (current.isNotEmpty()) pieces.add(current)
+        return if (pieces.isEmpty()) listOf(positions) else pieces
+    }
+
+    /**
+     * A glyph that only exists to separate words. Non-breaking spaces matter most
+     * here: Java does not treat them as whitespace, and neither the stripper nor
+     * this app would otherwise notice them.
+     */
+    private fun isSpaceGlyph(position: TextPosition): Boolean {
+        val text = position.unicode
+        if (text.isEmpty()) return false
+        return text.all { char ->
+            char == ' ' || char == '\u00A0' || char == '\u2007' || char == '\u202F' ||
+                char == '\u2009' || char == '\u200A' || char == '\u200B' ||
+                char == '\u2028' || char == '\u2029' || char == '\t' || char == '\n'
+        }
+    }
+
     private fun splitOnVisualGaps(positions: List<TextPosition>): List<List<TextPosition>> {
+        if (positions.size < 2) return listOf(positions)
+        // Space glyphs first: exact, and they survive any threshold.
+        val bySpace = splitOnSpaceGlyphs(positions)
+        if (bySpace.size > 1) return bySpace.flatMap { piece -> splitOnGuessedGaps(piece) }
+        return splitOnGuessedGaps(positions)
+    }
+
+    private fun splitOnGuessedGaps(positions: List<TextPosition>): List<List<TextPosition>> {
         if (positions.size < 2) return listOf(positions)
         // Unmapped glyphs would come back as replacement or null characters; the
         // stripper's own text is the trustworthy source then, so do not split.

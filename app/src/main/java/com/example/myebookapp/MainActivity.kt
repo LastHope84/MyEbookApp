@@ -803,6 +803,17 @@ NavigationDrawerItem(label={Text("Manage folders")}, selected=false, onClick={sc
 if (folders.isNotEmpty()) NavigationDrawerItem(label={Text("Rescan Folders")}, selected=false, onClick={scp.launch{drw.close()}; requestScan("rescan")})
 NavigationDrawerItem(label={Text("Settings")}, selected=false, onClick={scp.launch{drw.close()}; showSet=true})
 NavigationDrawerItem(label={Text("User Guide")}, selected=false, onClick={scp.launch { drw.close(); guideTopic = null; showGuide=true }})
+// The installed version belongs here rather than buried at the end of Settings:
+// it is the first thing asked for when something misbehaves.
+Spacer(Modifier.height(12.dp))
+val versionName = remember {
+    runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull()
+}
+Text(
+    "Version ${versionName ?: "unknown"}",
+    style = MaterialTheme.typography.labelSmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant
+)
 }
 }
 }) {

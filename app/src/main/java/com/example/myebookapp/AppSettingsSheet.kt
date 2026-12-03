@@ -551,19 +551,8 @@ fun AppSettingsBottomSheet(
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            val versionName = runCatching {
-                context.packageManager.getPackageInfo(context.packageName, 0).versionName
-            }.getOrNull()
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Version $versionName",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.weight(1f))
+            // The version itself lives at the bottom of the side menu now.
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onCredits) { Text("Credits") }
             }
         }

@@ -16,6 +16,7 @@ SRC = (Path(__file__).resolve().parents[1]
 
 HEIGHT = 10.0     # a 10pt face: heightDir in points
 ADVANCE = 5.0     # glyph advance
+SPACE_CHARS = {' ', '\u00a0', '\u2007', '\u202f', '\u2009', '\u200a', '\u200b', '\t'}
 
 
 def run_of(word_lengths, letter_gap=0.0, word_gap=2.5):
@@ -30,6 +31,21 @@ def run_of(word_lengths, letter_gap=0.0, word_gap=2.5):
             xs.append(x)
             x += ADVANCE
     return xs
+
+
+def split_on_spaces(glyphs):
+    """glyphs: list of (character, x). Mirrors splitOnSpaceGlyphs."""
+    pieces, current = [], []
+    for char, x in glyphs:
+        if char and all(c in SPACE_CHARS for c in char):
+            if current:
+                pieces.append(current)
+            current = []
+        else:
+            current.append((char, x))
+    if current:
+        pieces.append(current)
+    return pieces or [glyphs]
 
 
 def is_word_gap(previous, nxt, threshold, height=HEIGHT):
@@ -128,6 +144,41 @@ class SplitterTest(unittest.TestCase):
         self.assertEqual(len(split_into_words(xs)), 1)
 
 
+class SpaceGlyphTest(unittest.TestCase):
+    """A space can be a glyph with its own width, leaving almost no gap at all."""
+
+    def _glyphs(self, words):
+        # Tightly set: letters almost touch, and each word separator is a glyph
+        # with a full advance, exactly as the reported file looked.
+        glyphs, x = [], 0.0
+        for index, word in enumerate(words):
+            if index:
+                glyphs.append(('\u00a0', x))
+                x += ADVANCE
+            for char in word:
+                glyphs.append((char, x))
+                x += ADVANCE + 0.05
+        return glyphs
+
+    def test_a_non_breaking_space_splits_the_line(self):
+        pieces = split_on_spaces(self._glyphs(['stuzzicadenti', 'o', 'su', 'carta']))
+        self.assertEqual([''.join(c for c, _ in piece) for piece in pieces],
+                         ['stuzzicadenti', 'o', 'su', 'carta'])
+
+    def test_the_gap_alone_would_have_missed_it(self):
+        # Consecutive glyphs are 0.05 apart whether or not a word boundary sits
+        # between them, so no threshold in the ladder fires: the gap says nothing
+        # and only the space glyph knows where the words are.
+        xs = [x for _, x in self._glyphs(['due', 'parole'])]
+        gaps = [round(b - a - ADVANCE, 6) for a, b in zip(xs, xs[1:])]
+        self.assertTrue(all(0 <= gap <= 0.05 for gap in gaps), gaps)
+        self.assertLess(max(gaps), HEIGHT * 0.025)
+
+    def test_ordinary_spaces_are_split_too(self):
+        pieces = split_on_spaces([('a', 0.0), (' ', 5.0), ('b', 10.0)])
+        self.assertEqual(len(pieces), 2)
+
+
 class SplitterContractTest(unittest.TestCase):
     READER = (Path(__file__).resolve().parents[1]
               / 'app/src/main/java/com/example/myebookapp/PageReaderActivity.kt').read_text()
@@ -146,6 +197,20 @@ class SplitterContractTest(unittest.TestCase):
     def test_letter_splitting_is_rejected(self):
         self.assertIn('private fun looksLikeWords', SRC)
         self.assertRegex(SRC, r'single \* 2 > runs\.size')
+
+    def test_space_glyphs_are_split_before_any_threshold(self):
+        self.assertIn('private fun splitOnSpaceGlyphs', SRC)
+        self.assertIn('val bySpace = splitOnSpaceGlyphs(positions)', SRC)
+        # A non-breaking space is not whitespace to Java, so it must be listed.
+        glyph_rule = SRC[SRC.index('private fun isSpaceGlyph'):SRC.index('private fun splitOnVisualGaps')]
+        self.assertIn("'\\u00A0'", glyph_rule)
+
+    def test_the_version_is_shown_in_the_drawer_not_in_settings(self):
+        root = Path(__file__).resolve().parents[1] / 'app/src/main/java/com/example/myebookapp'
+        self.assertIn('Version ${versionName',
+                      (root / 'MainActivity.kt').read_text())
+        self.assertNotIn('"Version $versionName"',
+                         (root / 'AppSettingsSheet.kt').read_text())
 
     def test_a_long_selection_is_reported_for_diagnosis(self):
         self.assertIn('fun gapReport', SRC)
