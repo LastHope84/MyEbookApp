@@ -642,7 +642,7 @@ class ReaderActivity : FragmentActivity() {
                 val selectionCallback = object : ActionMode.Callback {
                     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
                         menu.add(0, MENU_DEFINE_ID, 0, "Define")
-                        menu.add(0, MENU_QUOTE_ID, 1, "Save quote")
+                        menu.add(0, MENU_QUOTE_ID, 1, "Highlight")
                         if (ThemePrefs.isOfflineTranslationEnabled(this@ReaderActivity) && TranslationRuntime.isAvailable()) {
                             menu.add(0, MENU_TRANSLATE_ID, 2, "Translate offline")
                         }
@@ -965,7 +965,7 @@ class ReaderActivity : FragmentActivity() {
                             highlightColor = color.name
                         )
                     )
-                    "Quote saved"
+                    "Highlight saved"
                 }
             }
             android.widget.Toast.makeText(this@ReaderActivity, message, android.widget.Toast.LENGTH_SHORT).show()

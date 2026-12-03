@@ -34,20 +34,20 @@ class ReaderMenuTest(unittest.TestCase):
     def test_epub_top_bar_moves_secondary_actions_into_a_menu(self):
         self.assertIn('Icons.Filled.MoreVert', OVERLAYS)
         self.assertIn('DropdownMenu(expanded = overflowOpen', OVERLAYS)
-        for entry in ('"Table of contents"', '"Rotate"', '"Quotes"'):
+        for entry in ('"Table of contents"', '"Rotate"', '"Highlights"'):
             self.assertIn(entry, OVERLAYS)
         self.assertNotIn('Icons.Filled.Refresh', OVERLAYS)
 
     def test_pdf_top_bar_puts_quotes_in_its_menu(self):
         self.assertIn('Icons.Filled.MoreVert', PAGE)
         self.assertIn('DropdownMenu(expanded = menuOpen', PAGE)
-        self.assertIn('Text("Quotes")', PAGE)
+        self.assertIn('Text("Highlights")', PAGE)
 
 
 class DetailsSheetTest(unittest.TestCase):
     def test_details_sheet_is_compact(self):
         self.assertNotIn('Choose a shelf if you like', DETAILS)
-        self.assertIn('"Quotes ($quoteCount)"', DETAILS)
+        self.assertIn('"Highlights ($quoteCount)"', DETAILS)
         self.assertIn('val canMarkRead = b.readingStatus != "FINISHED"', DETAILS)
 
 
@@ -103,6 +103,28 @@ class LauncherIconTest(unittest.TestCase):
         self.assertTrue(fg.is_file(), 'the artwork layer is a bitmap now')
         self.assertIn('#FFFFFF', mono)
         self.assertIn('#323637', bg)
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+class PdfSelectionTest(unittest.TestCase):
+    """A long press picks one word; a drag has to be able to widen it."""
+
+    def test_a_selection_carries_the_word_it_started_from(self):
+        self.assertIn('val anchor: Int = startWord', PAGE)
+
+    def test_dragging_stretches_the_range_from_the_anchor(self):
+        self.assertIn('detectDragGestures', PAGE)
+        self.assertIn('min(current.anchor, target)', PAGE)
+        self.assertIn('max(current.anchor, target)', PAGE)
+
+    def test_dragging_does_nothing_when_there_is_no_selection(self):
+        self.assertIn('if (current == null || current.pageIndex != index || scale > 1.01f)', PAGE)
+
+    def test_the_ends_of_a_selection_are_drawn_as_handles(self):
+        self.assertIn('Handles at both ends', PAGE)
+        self.assertEqual(PAGE.count('drawCircle('), 2)
 
 
 if __name__ == '__main__':

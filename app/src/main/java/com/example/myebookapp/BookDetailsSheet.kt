@@ -84,7 +84,7 @@ fun BookDetailsBottomSheet(
                 OutlinedButton(onClick = onS, Modifier.weight(1f)) { Text("Share") }
                 if (b.format == "EPUB" || b.format == "PDF") {
                     OutlinedButton(onClick = onQuotes, Modifier.weight(1f)) {
-                        Text(if (quoteCount > 0) "Quotes ($quoteCount)" else "Quotes")
+                        Text(if (quoteCount > 0) "Highlights ($quoteCount)" else "Highlights")
                     }
                 }
                 OutlinedButton(onClick = onBookmarks, Modifier.weight(1f)) {

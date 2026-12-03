@@ -87,14 +87,14 @@ class QuotesSchemaTest(unittest.TestCase):
 
 class QuotesWiringTest(unittest.TestCase):
     def test_epub_reader_saves_a_quote_and_reopens_it(self):
-        self.assertIn('"Save quote"', READER)
+        self.assertIn('"Highlight"', READER)
         self.assertIn('saveSelectionQuote', READER)
         self.assertIn('locator.toJSON().toString()', READER)
         self.assertIn('"quote_locator"', READER)
         self.assertIn('"quote_locator"', COMPONENTS)
 
     def test_pdf_reader_saves_a_quote_and_reopens_it(self):
-        self.assertIn('Text("Quote")', PAGE_READER)
+        self.assertIn('Text("Highlight")', PAGE_READER)
         self.assertIn('onSaveQuote', PAGE_READER)
         self.assertIn('"book_page"', PAGE_READER)
         self.assertIn('"book_page"', COMPONENTS)
@@ -103,7 +103,7 @@ class QuotesWiringTest(unittest.TestCase):
         for label in ('"Copy"', '"Share"', '"Open"', '"Delete"'):
             self.assertIn(label, SHEET)
         self.assertIn('onOpen', SHEET)
-        self.assertIn('Quotes (', (SRC / 'BookDetailsSheet.kt').read_text())
+        self.assertIn('Highlights (', (SRC / 'BookDetailsSheet.kt').read_text())
 
     def test_quotes_travel_in_backups(self):
         self.assertIn('getAllQuotesOnce', BACKUP)
@@ -114,8 +114,8 @@ class QuotesWiringTest(unittest.TestCase):
 
     def test_guides_mention_saved_quotes(self):
         for text in (GUIDE, DOC):
-            self.assertIn('Save quote', text)
-            self.assertIn('Quotes', text)
+            self.assertIn('Highlight', text)
+            self.assertIn('saved highlights', text)
 
 
 if __name__ == '__main__':

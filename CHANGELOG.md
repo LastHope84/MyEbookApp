@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.29.0]
+### Added
+- Stretch a PDF selection: long press a word, then drag in either direction and the selection grows word by word from where it started, with a round handle at each end to show it can be moved. Before this, a long press took exactly one word and there was no way to take a phrase.
+### Changed
+- The save action is called **Highlight** throughout, instead of Quote in the PDF action bar and Save quote in the EPUB menu. The list is **Highlights**, and the maintenance action is **Remove Duplicate Highlights**. Nothing about how passages are stored or backed up changed.
+
 ## [1.28.3]
 ### Fixed
 - PDF word selection, properly this time. The report from the device showed a 6.32-high line with every gap between 0.01 and 0.15: the file's spaces are real glyphs carrying their own width, so the gaps between words are almost zero and no threshold could ever find them. PDFBox never splits on a space character either, only on its own gap guess, which is why the whole line arrived as one word. The reader now splits on the space glyphs themselves, exactly, including the non-breaking spaces Java does not count as whitespace, and only falls back to measuring gaps when a run has no space glyphs at all.

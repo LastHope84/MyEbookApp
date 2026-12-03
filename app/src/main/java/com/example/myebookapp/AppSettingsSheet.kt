@@ -396,7 +396,7 @@ fun AppSettingsBottomSheet(
                     }
                 },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-            ) { Text("Remove Duplicate Quotes") }
+            ) { Text("Remove Duplicate Highlights") }
 
             // Full text search is opt-in: it costs real space, so it is built here on request.
             Spacer(Modifier.height(8.dp))

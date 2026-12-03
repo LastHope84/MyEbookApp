@@ -21,6 +21,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -365,7 +366,7 @@ class PageReaderActivity : FragmentActivity() {
                             highlightColor = color ?: HighlightColor.YELLOW.name
                         )
                     )
-                    "Quote saved"
+                    "Highlight saved"
                 }
             }
             withContext(Dispatchers.Main) {
@@ -414,7 +415,9 @@ private data class PdfSelection(
     val pageIndex: Int,
     val startWord: Int,
     val endWord: Int,
-    val text: String
+    val text: String,
+    /** The word that was long-pressed. A drag stretches the range from here. */
+    val anchor: Int = startWord
 )
 
 private data class PdfSearchResult(val page: Int, val snippet: String)
@@ -746,7 +749,8 @@ private fun PageReaderScreen(
                                 selected.pageIndex,
                                 range.first,
                                 range.last,
-                                text.textForRange(range)
+                                text.textForRange(range),
+                                anchor = range.first
                             )
                         }
                     },
@@ -865,7 +869,7 @@ private fun SelectionActions(
             TextButton(onClick = onCopy) { Text("Copy") }
             TextButton(onClick = onDefine) { Text("Define") }
             TextButton(onClick = onSentence) { Text("Sentence") }
-            TextButton(onClick = onQuote) { Text("Quote") }
+            TextButton(onClick = onQuote) { Text("Highlight") }
             if (canTranslate) TextButton(onClick = onTranslate) { Text("Translate") }
             TextButton(onClick = onSpeak) { Text("Speak") }
             TextButton(onClick = onDismiss) { Text("×") }
@@ -1002,7 +1006,7 @@ private fun ReaderTopBar(
                     }
                     if (onOpenQuotes != null) {
                         DropdownMenuItem(
-                            text = { Text("Quotes") },
+                            text = { Text("Highlights") },
                             leadingIcon = { Text("❝", style = MaterialTheme.typography.titleMedium) },
                             onClick = { menuOpen = false; onOpenQuotes() }
                         )
@@ -1326,6 +1330,31 @@ private fun DocumentPage(
                     }
                 )
             }
+            // Stretching a selection. Only active while a selection exists and
+            // the page is not zoomed, so a normal drag still does nothing.
+            .pointerInput(index, pageText) {
+                detectDragGestures(
+                    onDrag = drag@{ change, _ ->
+                        val current = selectionState
+                        if (current == null || current.pageIndex != index || scale > 1.01f) {
+                            return@drag
+                        }
+                        val target = wordAt(change.position) ?: return@drag
+                        val start = min(current.anchor, target)
+                        val end = max(current.anchor, target)
+                        if (start != current.startWord || end != current.endWord) {
+                            onSelectionState(
+                                current.copy(
+                                    startWord = start,
+                                    endWord = end,
+                                    text = pageText?.textForRange(start..end).orEmpty()
+                                )
+                            )
+                        }
+                        change.consume()
+                    }
+                )
+            }
             .pointerInput(index) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
@@ -1400,6 +1429,31 @@ private fun DocumentPage(
                     searchRanges.forEach { drawRange(it, Color(0x55FF9800)) }
                     speechRange?.let { drawRange(it, Color(0x66FFEB3B)) }
                     selection?.let { drawRange(it.startWord..it.endWord, Color(0x663B82F6)) }
+                    // Handles at both ends: without them nothing suggests the
+                    // selection can be dragged wider.
+                    selection?.let { selected ->
+                        val first = selected.startWord.coerceIn(0, text.words.lastIndex)
+                        val last = selected.endWord.coerceIn(first, text.words.lastIndex)
+                        val startWord = text.words[first]
+                        val endWord = text.words[last]
+                        val radius = (startWord.height * fit * 0.45f).coerceIn(6f, 22f)
+                        drawCircle(
+                            color = Color(0xFF3B82F6),
+                            radius = radius,
+                            center = Offset(
+                                dx + startWord.x * fit,
+                                dy + (startWord.y + startWord.height) * fit + radius * 0.6f
+                            )
+                        )
+                        drawCircle(
+                            color = Color(0xFF3B82F6),
+                            radius = radius,
+                            center = Offset(
+                                dx + (endWord.x + endWord.width) * fit,
+                                dy + (endWord.y + endWord.height) * fit + radius * 0.6f
+                            )
+                        )
+                    }
                 }
             }
         }

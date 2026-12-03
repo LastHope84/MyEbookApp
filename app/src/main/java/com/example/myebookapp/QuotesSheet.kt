@@ -67,9 +67,9 @@ fun QuotesBottomSheet(
             Text(book.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 when (quotes.size) {
-                    0 -> "No saved quotes yet"
-                    1 -> "1 saved quote"
-                    else -> "${quotes.size} saved quotes"
+                    0 -> "No saved highlights yet"
+                    1 -> "1 saved highlight"
+                    else -> "${quotes.size} saved highlights"
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -77,7 +77,7 @@ fun QuotesBottomSheet(
             Spacer(Modifier.height(12.dp))
             if (quotes.isEmpty()) {
                 Text(
-                    "While reading, select a passage and choose Save quote in an EPUB or Quote in a PDF. Saved passages are listed here.",
+                    "While reading, select a passage and choose Highlight in an EPUB or a PDF. Saved passages are listed here.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -172,7 +172,7 @@ fun QuotesBottomSheet(
     pendingDelete?.let { quote ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete this quote?") },
+            title = { Text("Delete this highlight?") },
             text = { Text("The passage stays in the book; only the saved copy is removed.") },
             confirmButton = {
                 TextButton(onClick = {
@@ -194,8 +194,8 @@ private fun quoteShareText(book: BookEntity, quote: QuoteEntity): String {
 
 private fun copyQuote(ctx: Context, book: BookEntity, quote: QuoteEntity) {
     val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-    clipboard?.setPrimaryClip(ClipData.newPlainText("Quote", quoteShareText(book, quote)))
-    Toast.makeText(ctx, "Quote copied", Toast.LENGTH_SHORT).show()
+    clipboard?.setPrimaryClip(ClipData.newPlainText("Highlight", quoteShareText(book, quote)))
+    Toast.makeText(ctx, "Highlight copied", Toast.LENGTH_SHORT).show()
 }
 
 private fun shareQuote(ctx: Context, book: BookEntity, quote: QuoteEntity) {
@@ -203,5 +203,5 @@ private fun shareQuote(ctx: Context, book: BookEntity, quote: QuoteEntity) {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, quoteShareText(book, quote))
     }
-    ctx.startActivity(Intent.createChooser(intent, "Share quote"))
+    ctx.startActivity(Intent.createChooser(intent, "Share highlight"))
 }

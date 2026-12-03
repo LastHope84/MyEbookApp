@@ -276,7 +276,7 @@ fun ReaderMinimalTopBar(
                         }
                         if (onOpenQuotes != null) {
                             DropdownMenuItem(
-                                text = { Text("Quotes") },
+                                text = { Text("Highlights") },
                                 leadingIcon = { Text("❝", style = MaterialTheme.typography.titleMedium) },
                                 onClick = { overflowOpen = false; onOpenQuotes() }
                             )

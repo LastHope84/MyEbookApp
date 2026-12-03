@@ -4,7 +4,10 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.28.3** (Android 8.0 or later, arm64-v8a).
+Stable release: **1.29.0** (Android 8.0 or later, arm64-v8a).
+1.29.0 lets a PDF selection be stretched: long press a word, then drag, and the
+range grows from there with a handle at each end. Saving a passage is now
+called **Highlight** rather than Quote, with the list following suit.
 1.28.3 makes PDF word selection exact: when a line's spaces are real glyphs,
 the reader splits on them instead of measuring the gaps between words, which in
 such files are almost zero. The installed version now sits at the bottom of the
@@ -81,9 +84,10 @@ Every release is listed in [CHANGELOG.md](CHANGELOG.md).
   table of contents, in-book search, rotation, and appearance controls for
   theme, font, size, spacing and margins. The OpenDyslexic, Accessible DfA and
   iA Writer Duospace fonts are included.
-- **Save quotes**: select a passage in an EPUB or PDF and keep it with its
-  chapter and date. Open the book's details to read, copy, share, reopen or
-  delete saved quotes; quotes travel in backups.
+- **Highlights**: select a passage in an EPUB or PDF and keep it with its
+  chapter, date and colour. In a PDF, drag after the long press to stretch the
+  selection over several words. Open the book's details to read, copy, share,
+  reopen or delete saved passages; highlights travel in backups.
 - **Read aloud** with the phone's text-to-speech engine, including a media
   notification with Play/Pause/Stop and page following while the voice reads.
 - **CBZ and CBR comics**: page swiping, tap zones, pinch and double-tap zoom

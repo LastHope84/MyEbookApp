@@ -83,7 +83,7 @@ fun BookmarksBottomSheet(
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text("Delete bookmark?") },
-            text = { Text("This bookmark will be removed. Quotes and your reading position are not affected.") },
+            text = { Text("This bookmark will be removed. Highlights and your reading position are not affected.") },
             confirmButton = {
                 TextButton(onClick = {
                     pendingDelete = null
