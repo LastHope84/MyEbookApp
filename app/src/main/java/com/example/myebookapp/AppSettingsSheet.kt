@@ -64,6 +64,9 @@ fun AppSettingsBottomSheet(
     var translationEnabled by remember { mutableStateOf(ThemePrefs.isOfflineTranslationEnabled(context)) }
     var autoScan by remember { mutableStateOf(ThemePrefs.isAutoScanOnOpen(context)) }
     var autoOpen by remember { mutableStateOf(autoOpenLastBook) }
+    var pdfMetadata by remember { mutableStateOf(ThemePrefs.isPdfMetadataEnabled(context)) }
+    var pdfRefreshStatus by remember { mutableStateOf<String?>(null) }
+    var pdfRefreshing by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         storageSummary = withContext(Dispatchers.IO) { computeStorageSummary(context) }
@@ -228,6 +231,62 @@ fun AppSettingsBottomSheet(
             }
 
             if (TranslationAvailability.isAvailable) TranslationPackSettings(enabled = translationEnabled)
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            SectionLabel("PDF details")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Use PDF titles", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Read the title and author a PDF carries inside the file, instead of naming it after the file. Values that look like a file name or a program's placeholder are ignored. Off by default; books you edit by hand are never overwritten.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = pdfMetadata,
+                    onCheckedChange = {
+                        ThemePrefs.savePdfMetadataEnabled(context, it)
+                        pdfMetadata = ThemePrefs.isPdfMetadataEnabled(context)
+                        pdfRefreshStatus = null
+                    }
+                )
+            }
+            if (pdfMetadata) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        pdfRefreshing = true
+                        pdfRefreshStatus = "Reading PDFs…"
+                        scope.launch(Dispatchers.IO) {
+                            val applied = runCatching { PdfParser.refreshLibrary(context) }.getOrDefault(0)
+                            withContext(Dispatchers.Main) {
+                                pdfRefreshing = false
+                                pdfRefreshStatus = when {
+                                    applied == 0 -> "No PDF carried a usable title or author."
+                                    applied == 1 -> "1 value read from the PDFs."
+                                    else -> "$applied values read from the PDFs."
+                                }
+                            }
+                        }
+                    },
+                    enabled = !pdfRefreshing,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Re-read PDFs already in the library") }
+                pdfRefreshStatus?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    "Books whose details you edited by hand are left alone.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Converted EPUB folder")

@@ -63,6 +63,7 @@ object ThemePrefs {
     private const val KEY_COMIC_RTL = "comic_right_to_left"
     private const val KEY_UPDATE_CHECK = "update_check_enabled"
     private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
+    private const val KEY_PDF_METADATA = "pdf_metadata_enabled"
 
     fun getMode(context: Context): AppThemeMode {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -110,6 +111,15 @@ object ThemePrefs {
     fun saveSort(context: Context, sort: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(KEY_SORT, sort).apply()
+    }
+
+    /** Off by default: reading a PDF's own title and author is a guess, so it is opt-in. */
+    fun isPdfMetadataEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_PDF_METADATA, false)
+
+    fun savePdfMetadataEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_PDF_METADATA, enabled).apply()
     }
 
     fun isUpdateCheckEnabled(context: Context): Boolean =

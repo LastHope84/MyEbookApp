@@ -3,6 +3,11 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.28.0]
+### Added
+- **Use PDF titles** (Settings, off by default): read the title and author a PDF carries in its own document information, so `9788834901234.pdf` can appear as the book it actually is. Values that are only a file name, a `Documento1`-style placeholder or a program's name are ignored, and a field with nothing usable keeps the file name. Books whose details you edited by hand are never overwritten.
+- **Re-read PDFs already in the library** applies it to PDFs already imported, without waiting for a new import.
+
 ## [1.27.0]
 ### Added
 - Go to page in the PDF reader: tap the page counter in the bottom bar and type a page number, or the label the book prints (`A98`, `xii`), to jump straight there instead of dragging the slider through a long book.

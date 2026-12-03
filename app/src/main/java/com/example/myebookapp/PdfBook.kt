@@ -135,7 +135,12 @@ class PdfPageSource private constructor(
 }
 
 object PdfParser {
-    /** PDF metadata is not exposed by PdfRenderer; use the file name and page 1 as the cover. */
+    /**
+     * PdfRenderer exposes no metadata, so the cover comes from page 1 and the
+     * title from the file name. When the reader turns on "Use PDF titles" the
+     * file's own /Info and XMP fields are tried first, and anything that does not
+     * survive [PdfMetadata.clean] falls back to the file name exactly as before.
+     */
     suspend fun parse(
         context: Context,
         uriString: String,
@@ -143,12 +148,16 @@ object PdfParser {
         fileSize: Long,
         lastModified: Long
     ): EpubMetadata {
+        val fileTitle = fileName.substringBeforeLast('.').ifBlank { "Untitled PDF" }
+        val details = if (ThemePrefs.isPdfMetadataEnabled(context)) {
+            PdfMetadata.read(context, uriString, fileName, fileSize, lastModified)
+        } else null
         val source = PdfPageSource.open(context, uriString, fileSize, lastModified)
         return try {
             EpubMetadata(
                 fileName = fileName,
-                title = fileName.substringBeforeLast('.').ifBlank { "Untitled PDF" },
-                author = "Unknown",
+                title = details?.title ?: fileTitle,
+                author = details?.author ?: "Unknown",
                 publishingDate = "Unknown",
                 publisher = "Unknown",
                 language = "Unknown",
@@ -160,5 +169,31 @@ object PdfParser {
         } finally {
             source.close()
         }
+    }
+
+    /**
+     * Re-reads the title and author of every PDF already in the library, for books
+     * the reader has not edited by hand. Returns how many values were applied, so
+     * the caller can say what happened rather than leaving a silent button.
+     */
+    suspend fun refreshLibrary(
+        context: Context,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> }
+    ): Int {
+        val dao = AppDatabase.getInstance(context).bookDao()
+        val books = dao.getPdfBooksOnce()
+        var applied = 0
+        books.forEachIndexed { index, book ->
+            onProgress(index, books.size)
+            val details = PdfMetadata.read(
+                context, book.uriString, book.fileName, book.fileSize, book.lastModified
+            )
+            if (details != null) {
+                details.title?.let { if (dao.setPdfTitle(book.id, it) > 0) applied++ }
+                details.author?.let { if (dao.setPdfAuthor(book.id, it) > 0) applied++ }
+            }
+        }
+        onProgress(books.size, books.size)
+        return applied
     }
 }

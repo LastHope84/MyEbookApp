@@ -4,8 +4,11 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.27.0** (Android 8.0 or later, arm64-v8a).
-1.27.0 adds **Go to page** to the PDF reader, reached by tapping the page
+Stable release: **1.28.0** (Android 8.0 or later, arm64-v8a).
+1.28.0 adds **Use PDF titles**, an opt-in setting that reads a PDF's own title
+and author instead of naming it after the file, with a re-read action for PDFs
+already imported and a filter that ignores values which are only a file name or
+a program's placeholder. 1.27.0 adds **Go to page** to the PDF reader, reached by tapping the page
 counter, which accepts a page number or the book's own label (`A98`, `xii`);
 and fixes PDF word selection in files that store a whole line as one run with
 no spaces, where a long press selected the line instead of a word and a
@@ -82,6 +85,8 @@ Every release is listed in [CHANGELOG.md](CHANGELOG.md).
   text layer through PDFBox for copy, dictionary lookup, offline translation,
   read-aloud and whole-document search. Scanned PDFs without a text layer keep
   the page controls and hide the text actions.
+- **PDF titles** (off by default): read the title and author a PDF carries in
+  its own metadata, filtered against file names and placeholder values.
 - **Offline translation** (arm64 build): install language packs from Settings
   and translate selected text or a whole EPUB. The original book is kept and a
   translated copy is added.
@@ -257,6 +262,8 @@ tests/                      Python source-level regression tests
 - Some EPUBs may not open correctly, and conversion quality depends on the
   source file.
 - PDF text features need a PDF with a real text layer.
+- A PDF's own title and author are only as good as whoever made the file, which
+  is why reading them is a setting rather than the default.
 - Offline translation is only in the arm64 build and needs downloaded language
   packs.
 - Restore replaces the library on the device. Books added after the backup are

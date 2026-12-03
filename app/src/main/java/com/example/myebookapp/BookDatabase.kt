@@ -306,6 +306,10 @@ interface BookDao {
     @Query("SELECT COALESCE(SUBSTR(CASE WHEN :byAuthor = 1 THEN books.author ELSE books.title END, 1, 1), '') COLLATE NOCASE AS initial, COUNT(*) AS bookCount FROM books WHERE books.format NOT IN ('EPUB', 'CBZ', 'CBR', 'PDF') AND (:showConvertedOriginals OR NOT EXISTS (SELECT 1 FROM conversion_links cl WHERE cl.sourceBookId = books.id)) GROUP BY COALESCE(SUBSTR(CASE WHEN :byAuthor = 1 THEN books.author ELSE books.title END, 1, 1), '') COLLATE NOCASE ORDER BY COALESCE(SUBSTR(CASE WHEN :byAuthor = 1 THEN books.author ELSE books.title END, 1, 1), '') COLLATE NOCASE ASC") suspend fun initialCountsToConvert(byAuthor: Boolean, showConvertedOriginals: Boolean = false): List<InitialCount>
     @Query("UPDATE books SET title=:t, author=:a, publishingDate=:d, publisher=:p, language=:l, coverPath=COALESCE(:c, coverPath), series=:s, seriesIndex=:si, tags=:tags, metadataExtracted=1 WHERE id=:id")
     suspend fun updateExtractedMetadata(id: Long, t: String, a: String, d: String, p: String, l: String, c: String?, s: String?, si: Double?, tags: String?)
+    @Query("SELECT * FROM books WHERE format = 'PDF' ORDER BY id ASC") suspend fun getPdfBooksOnce(): List<BookEntity>
+    @Query("UPDATE books SET title = :title WHERE id = :id AND metadataEdited = 0") suspend fun setPdfTitle(id: Long, title: String): Int
+    @Query("UPDATE books SET author = :author WHERE id = :id AND metadataEdited = 0") suspend fun setPdfAuthor(id: Long, author: String): Int
+
     @Query("UPDATE books SET title=:t, author=:a, publishingDate=:d, publisher=:p, language=:l, coverPath=COALESCE(:c, coverPath), series=:s, seriesIndex=:si, tags=:tags, metadataExtracted=1 WHERE id=:id AND metadataExtracted=0")
     suspend fun updatePendingMetadata(id: Long, t: String, a: String, d: String, p: String, l: String, c: String?, s: String?, si: Double?, tags: String?): Int
     @Transaction suspend fun updateExtractedMetadataBatch(items: List<ExtractedBookMeta>) { for (i in items) updatePendingMetadata(i.id, i.title, i.author, i.publishingDate, i.publisher, i.language, i.coverPath, i.series, i.seriesIndex, i.tags) }

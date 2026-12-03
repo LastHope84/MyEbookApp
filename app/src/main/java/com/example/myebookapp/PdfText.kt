@@ -329,7 +329,7 @@ class PdfTextSource private constructor(
             }
         }
 
-        private fun textFile(
+        internal fun textFile(
             context: Context,
             uriString: String,
             fileSize: Long,
