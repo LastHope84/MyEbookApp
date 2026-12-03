@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.28.1]
+### Fixed
+- PDF word selection still caught whole phrases on some files. The split measured gaps against the font's declared space width, and a PDF may declare any width for it — or none, which PDFBox replaces with half a character — so the bar sat above a real word gap and nothing split. The threshold is now a fraction of the text height, with two narrower fallbacks for tightly justified text, and a run that would break into single letters is left whole instead.
+
 ## [1.28.0]
 ### Added
 - **Use PDF titles** (Settings, off by default): read the title and author a PDF carries in its own document information, so `9788834901234.pdf` can appear as the book it actually is. Values that are only a file name, a `Documento1`-style placeholder or a program's name are ignored, and a field with nothing usable keeps the file name. Books whose details you edited by hand are never overwritten.

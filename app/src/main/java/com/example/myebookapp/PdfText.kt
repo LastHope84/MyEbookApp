@@ -193,13 +193,22 @@ class PdfTextSource private constructor(
 
             /**
              * The split is only worth doing if the glyphs spell what PDFBox said
-             * they did. When they disagree (odd encodings, unmapped glyphs), the
-             * stripper's own text is the more reliable source.
+             * they did. An exact match is not required: ligatures and soft
+             * hyphens come back spelled differently, and refusing those would
+             * throw away a good split. Unmapped glyphs — which would surface as
+             * replacement or null characters — still send us back to the
+             * stripper's own text.
              */
             fun glyphsAgreeWithText(pieces: List<List<TextPosition>>, value: String): Boolean {
                 val glyphText = pieces.joinToString("") { run -> run.joinToString("") { it.unicode } }
-                fun key(input: String) = input.filterNot { it.isWhitespace() }
-                return key(glyphText) == key(value)
+                if (glyphText.any { it == '\uFFFD' || it == '\u0000' }) return false
+                fun key(input: String) = input.filterNot { it.isWhitespace() || it == '\u00AD' }
+                val glyphKey = key(glyphText)
+                val textKey = key(value)
+                if (glyphKey.isEmpty() || textKey.isEmpty()) return false
+                if (glyphKey == textKey) return true
+                val ratio = glyphKey.length.toFloat() / textKey.length
+                return ratio in 0.8f..1.25f
             }
 
             fun addWord(value: String, textPositions: List<TextPosition>) {
@@ -244,18 +253,45 @@ class PdfTextSource private constructor(
 
     /**
      * Splits one PDFBox "word" into the words actually on the page, using the
-     * gaps between glyphs rather than space characters. A gap has to be wide
-     * enough to hold a space before it counts, so kerning inside a word does not
-     * break it up; a jump backwards or down to the next line does.
+     * gaps between glyphs rather than space characters.
+     *
+     * The width of a space is deliberately not used. A font in a PDF may declare
+     * any width at all for its space glyph, and a file declaring a wide one — or
+     * none, which PDFBox then replaces with half a character — sets the bar above
+     * a real word gap, so nothing splits and a phrase arrives as a single word.
+     * The threshold is a fraction of the text height instead: a space is roughly a
+     * quarter of it, kerning well under a tenth.
+     *
+     * Tightly justified text can squeeze a space below that, so two narrower
+     * thresholds are tried in turn. Each candidate is checked against the result:
+     * if it breaks the run into single letters, it was letter spacing, not words,
+     * and the next candidate is tried. A run that never splits sensibly is left
+     * whole, which is what the reader saw before any of this existed.
      */
     private fun splitOnVisualGaps(positions: List<TextPosition>): List<List<TextPosition>> {
         if (positions.size < 2) return listOf(positions)
+        val height = medianHeight(positions)
+        if (height <= 0f) return listOf(positions)
+        val candidates = listOf(adaptiveThreshold(positions, height), height * 0.09f, height * 0.06f)
+        for (threshold in candidates) {
+            val runs = splitAt(positions, threshold)
+            if (runs.size < 2) continue
+            // A piece of one character is a letter, not a word. Single-letter
+            // words do occur, so a minority of them is fine; a majority means
+            // the threshold cut between letters and this candidate is wrong.
+            val single = runs.count { run -> run.sumOf { it.unicode.length } <= 1 }
+            if (single * 2 <= runs.size) return runs
+        }
+        return listOf(positions)
+    }
+
+    private fun splitAt(positions: List<TextPosition>, threshold: Float): List<List<TextPosition>> {
         val runs = mutableListOf<List<TextPosition>>()
         var current = mutableListOf<TextPosition>()
         var previous: TextPosition? = null
         for (position in positions) {
             val prev = previous
-            if (prev != null && isWordGap(prev, position)) {
+            if (prev != null && isWordGap(prev, position, threshold)) {
                 if (current.isNotEmpty()) runs.add(current)
                 current = mutableListOf()
             }
@@ -266,14 +302,43 @@ class PdfTextSource private constructor(
         return runs
     }
 
-    private fun isWordGap(prev: TextPosition, next: TextPosition): Boolean {
+    private fun medianHeight(positions: List<TextPosition>): Float {
+        val heights = positions.map { it.heightDir }.filter { it > 0f }.sorted()
+        if (heights.isEmpty()) return 0f
+        return heights[heights.size / 2]
+    }
+
+    /**
+     * Looks for the clear jump between the gaps inside words and the gaps between
+     * them. Word spaces are several times wider than anything inside a word, so
+     * the widest ratio in the sorted gaps marks the boundary.
+     */
+    private fun adaptiveThreshold(positions: List<TextPosition>, height: Float): Float {
+        val fallback = height * 0.12f
+        val gaps = positions.zipWithNext { previous, next ->
+            next.xDirAdj - (previous.xDirAdj + previous.widthDirAdj)
+        }.filter { it > height * 0.02f }.sorted()
+        if (gaps.size < 4) return fallback
+        var bestRatio = 0f
+        var at = -1
+        for (index in 1 until gaps.size) {
+            val ratio = gaps[index] / gaps[index - 1]
+            if (ratio > bestRatio) {
+                bestRatio = ratio
+                at = index
+            }
+        }
+        if (at < 2 || gaps.size - at < 2 || bestRatio < 1.8f) return fallback
+        return (gaps[at - 1] + gaps[at]) / 2f
+    }
+
+    private fun isWordGap(prev: TextPosition, next: TextPosition, threshold: Float): Boolean {
         val height = prev.heightDir.takeIf { it > 0f } ?: return false
         // A wrapped or repositioned line starts well away from where the last
         // glyph ended; that is always a break, never a space inside a word.
         val gap = next.xDirAdj - (prev.xDirAdj + prev.widthDirAdj)
-        val space = prev.widthOfSpace.takeIf { it.isFinite() && it > 0f } ?: (height * 0.3f)
-        if (gap > space * 0.55f) return true
-        if (gap < -space * 2f) return true
+        if (gap < -height * 0.6f) return true
+        if (gap > threshold) return true
         // Same line but the baseline moved by more than a fraction of the text
         // height: superscripts and subscripts stay, a new line does not.
         return kotlin.math.abs(next.yDirAdj - prev.yDirAdj) > height * 0.5f

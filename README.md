@@ -4,7 +4,10 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.28.0** (Android 8.0 or later, arm64-v8a).
+Stable release: **1.28.1** (Android 8.0 or later, arm64-v8a).
+1.28.1 fixes PDF word selection in files whose font declares a wide, or no,
+space width: the split now measures gaps against the text height rather than
+the declared space, so a long press selects a word instead of a phrase.
 1.28.0 adds **Use PDF titles**, an opt-in setting that reads a PDF's own title
 and author instead of naming it after the file, with a re-read action for PDFs
 already imported and a filter that ignores values which are only a file name or
