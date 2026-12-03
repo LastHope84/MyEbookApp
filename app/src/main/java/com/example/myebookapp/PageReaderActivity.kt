@@ -456,6 +456,7 @@ private fun PageReaderScreen(
     var selectionSpeech by remember { mutableStateOf(false) }
     var showQuotes by remember { mutableStateOf(false) }
     var showBookmarks by remember { mutableStateOf(false) }
+    var showPagePicker by remember { mutableStateOf(false) }
     var pageLabel by remember { mutableStateOf<String?>(null) }
     var pendingQuote by remember { mutableStateOf<PendingPdfQuote?>(null) }
     val pageQuotes by remember(book?.id) {
@@ -666,11 +667,26 @@ private fun PageReaderScreen(
                 pageLabel = pageLabel,
                 rtl = rtl,
                 onSeek = { scope.launch { pagerState.scrollToPage(it) } },
+                onOpenPicker = { showPagePicker = true },
                 onToggleRtl = {
                     rtl = !rtl
                     onRtlChange(rtl)
                     zoomed = false
                 }
+            )
+        }
+
+        if (showPagePicker) {
+            PagePickerDialog(
+                current = pagerState.currentPage,
+                total = pageCount,
+                resolveLabel = { input -> textSource?.pageForLabel(input) },
+                onGo = { target ->
+                    showPagePicker = false
+                    selection = null
+                    scope.launch { pagerState.scrollToPage(target) }
+                },
+                onDismiss = { showPagePicker = false }
             )
         }
 
@@ -1029,6 +1045,7 @@ private fun ReaderBottomBar(
     pageLabel: String? = null,
     rtl: Boolean,
     onSeek: (Int) -> Unit,
+    onOpenPicker: () -> Unit = {},
     onToggleRtl: () -> Unit
 ) {
     var dragging by remember { mutableStateOf(false) }
@@ -1080,14 +1097,93 @@ private fun ReaderBottomBar(
             }
             Spacer(Modifier.weight(1f))
             val number = shown.roundToInt().coerceIn(0, (total - 1).coerceAtLeast(0)) + 1
-            Text(
-                // The book's own label first, since that is what the printed page says.
-                if (pageLabel != null) "$pageLabel  ·  $number / $total" else "$number / $total",
-                color = Color.White.copy(alpha = 0.8f),
-                style = MaterialTheme.typography.labelLarge
-            )
+            TextButton(onClick = onOpenPicker) {
+                Text(
+                    // The book's own label first, since that is what the printed page says.
+                    if (pageLabel != null) "$pageLabel  ·  $number / $total" else "$number / $total",
+                    color = Color.White.copy(alpha = 0.8f),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
         }
     }
+}
+
+/**
+ * Jump straight to a page. The slider is fine for a short book but useless in a
+ * nine-hundred-page one, so the page counter itself opens this. It accepts the
+ * page number or the book's own label, because that is what the printed page
+ * says: typing "xii" or "A98" lands on the page carrying that label.
+ */
+@Composable
+private fun PagePickerDialog(
+    current: Int,
+    total: Int,
+    resolveLabel: suspend (String) -> Int?,
+    onGo: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var input by remember { mutableStateOf((current + 1).toString()) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val lastPage = total.coerceAtLeast(1)
+
+    fun submit() {
+        val typed = input.trim()
+        if (typed.isEmpty()) {
+            error = "Type a page number."
+            return
+        }
+        val asNumber = typed.toIntOrNull()
+        if (asNumber != null) {
+            if (asNumber in 1..lastPage) {
+                onGo(asNumber - 1)
+            } else {
+                error = "This book has pages 1 to $lastPage."
+            }
+            return
+        }
+        busy = true
+        error = null
+        scope.launch {
+            val target = resolveLabel(typed)
+            busy = false
+            if (target == null) {
+                error = "No page labelled \"$typed\" in this book."
+            } else {
+                onGo(target)
+            }
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Go to page") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = {
+                        input = it
+                        error = null
+                    },
+                    singleLine = true,
+                    isError = error != null,
+                    label = { Text("Page number or label") },
+                    supportingText = {
+                        Text(error ?: "This book has $lastPage pages.")
+                    }
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { submit() }, enabled = !busy) {
+                Text(if (busy) "Looking…" else "Go")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
 }
 
 @Composable

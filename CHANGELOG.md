@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.27.0]
+### Added
+- Go to page in the PDF reader: tap the page counter in the bottom bar and type a page number, or the label the book prints (`A98`, `xii`), to jump straight there instead of dragging the slider through a long book.
+### Fixed
+- PDF word selection on files that store a whole line as a single run with no space characters: those lines came back as one enormous "word", so a long press selected the line instead of the word under your finger, and saving a single word was impossible. Runs are now split again by the gaps between letters, checked against the text the file itself reports.
+
 ## [1.26.2]
 ### Fixed
 - Duplicate quotes were still possible: the same passage can produce a slightly different stored locator each time, so comparing the raw locator missed it. Passages are now matched by their chapter, their text and their approximate position.

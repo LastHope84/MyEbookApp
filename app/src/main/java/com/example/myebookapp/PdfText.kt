@@ -138,6 +138,16 @@ class PdfTextSource private constructor(
         document.documentCatalog?.pageLabels?.labelsByPageIndices
     }.getOrNull()
 
+    /** Reverse lookup, so typing "A98" in the page picker lands on the right page. */
+    suspend fun pageForLabel(label: String): Int? = withContext(dispatcher) {
+        val wanted = label.trim()
+        if (wanted.isEmpty()) return@withContext null
+        runCatching {
+            document.documentCatalog?.pageLabels?.pageIndicesByLabels
+                ?.entries?.firstOrNull { it.key.equals(wanted, ignoreCase = true) }?.value
+        }.getOrNull()
+    }
+
     /** The book's own label for this page, when it declares one. */
     suspend fun label(index: Int): String? = withContext(dispatcher) {
         pageLabels?.getOrNull(index)?.trim()?.takeIf { it.isNotEmpty() }
@@ -161,6 +171,38 @@ class PdfTextSource private constructor(
             override fun writeString(text: String, textPositions: List<TextPosition>) {
                 val value = text.trim()
                 if (value.isEmpty() || textPositions.isEmpty()) return
+
+                // Plenty of PDFs draw a line as one run with no space characters
+                // at all: the words are separated only by small gaps. PDFBox then
+                // reports the whole line as a single "word", which made a long
+                // press select a line instead of the word under the finger. Split
+                // the run again wherever the gap is wide enough to be a space.
+                val pieces = splitOnVisualGaps(textPositions)
+                var added = 0
+                if (pieces.size > 1 && glyphsAgreeWithText(pieces, value)) {
+                    for (run in pieces) {
+                        val runText = run.joinToString("") { it.unicode }.trim()
+                        if (runText.isEmpty()) continue
+                        addWord(runText, run)
+                        added++
+                    }
+                }
+                // Otherwise keep PDFBox's own text as one word, as before.
+                if (added == 0) addWord(value, textPositions)
+            }
+
+            /**
+             * The split is only worth doing if the glyphs spell what PDFBox said
+             * they did. When they disagree (odd encodings, unmapped glyphs), the
+             * stripper's own text is the more reliable source.
+             */
+            fun glyphsAgreeWithText(pieces: List<List<TextPosition>>, value: String): Boolean {
+                val glyphText = pieces.joinToString("") { run -> run.joinToString("") { it.unicode } }
+                fun key(input: String) = input.filterNot { it.isWhitespace() }
+                return key(glyphText) == key(value)
+            }
+
+            fun addWord(value: String, textPositions: List<TextPosition>) {
                 var left = Float.MAX_VALUE
                 var top = Float.MAX_VALUE
                 var right = -Float.MAX_VALUE
@@ -198,6 +240,43 @@ class PdfTextSource private constructor(
         val displayWidth = if (rotation == 90 || rotation == 270) baseHeight else baseWidth
         val displayHeight = if (rotation == 90 || rotation == 270) baseWidth else baseHeight
         return PdfPageText(displayWidth, displayHeight, rotated)
+    }
+
+    /**
+     * Splits one PDFBox "word" into the words actually on the page, using the
+     * gaps between glyphs rather than space characters. A gap has to be wide
+     * enough to hold a space before it counts, so kerning inside a word does not
+     * break it up; a jump backwards or down to the next line does.
+     */
+    private fun splitOnVisualGaps(positions: List<TextPosition>): List<List<TextPosition>> {
+        if (positions.size < 2) return listOf(positions)
+        val runs = mutableListOf<List<TextPosition>>()
+        var current = mutableListOf<TextPosition>()
+        var previous: TextPosition? = null
+        for (position in positions) {
+            val prev = previous
+            if (prev != null && isWordGap(prev, position)) {
+                if (current.isNotEmpty()) runs.add(current)
+                current = mutableListOf()
+            }
+            current.add(position)
+            previous = position
+        }
+        if (current.isNotEmpty()) runs.add(current)
+        return runs
+    }
+
+    private fun isWordGap(prev: TextPosition, next: TextPosition): Boolean {
+        val height = prev.heightDir.takeIf { it > 0f } ?: return false
+        // A wrapped or repositioned line starts well away from where the last
+        // glyph ended; that is always a break, never a space inside a word.
+        val gap = next.xDirAdj - (prev.xDirAdj + prev.widthDirAdj)
+        val space = prev.widthOfSpace.takeIf { it.isFinite() && it > 0f } ?: (height * 0.3f)
+        if (gap > space * 0.55f) return true
+        if (gap < -space * 2f) return true
+        // Same line but the baseline moved by more than a fraction of the text
+        // height: superscripts and subscripts stay, a new line does not.
+        return kotlin.math.abs(next.yDirAdj - prev.yDirAdj) > height * 0.5f
     }
 
     private fun rotate(word: PdfWord, rotation: Int, pageWidth: Float, pageHeight: Float): PdfWord =
