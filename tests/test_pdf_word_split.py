@@ -67,16 +67,23 @@ def adaptive_threshold(xs, height=HEIGHT):
     return (gaps[at - 1] + gaps[at]) / 2
 
 
+def looks_like_words(runs):
+    lengths = sorted(len(run) for run in runs)
+    single = sum(1 for length in lengths if length <= 1)
+    if single * 2 > len(runs):
+        return False
+    return lengths[len(lengths) // 2] >= 2
+
+
 def split_into_words(xs):
     if len(xs) < 2:
         return [xs]
-    candidates = [adaptive_threshold(xs), HEIGHT * 0.09, HEIGHT * 0.06]
+    candidates = [adaptive_threshold(xs)] + [HEIGHT * f for f in (0.09, 0.07, 0.05, 0.035, 0.025)]
     for threshold in candidates:
         runs = split_at(xs, threshold)
         if len(runs) < 2:
             continue
-        single = sum(1 for run in runs if len(run) == 1)
-        if single * 2 <= len(runs):
+        if looks_like_words(runs):
             return runs
     return [xs]
 
@@ -109,19 +116,40 @@ class SplitterTest(unittest.TestCase):
         xs = run_of([12, 11])
         self.assertEqual(len(split_into_words(xs)), 2)
 
+    def test_a_tightly_set_file_with_wide_letters_still_splits_at_words(self):
+        # Kerning of 0.02 and word gaps of 0.05 of the height: both below every
+        # fixed threshold but clearly different from each other. The narrowest
+        # thresholds cut letters, so the word-gap split has to be the one kept.
+        xs = run_of([7, 4, 9], letter_gap=0.2, word_gap=0.5)
+        self.assertEqual([len(piece) for piece in split_into_words(xs)], [7, 4, 9])
+
+    def test_a_widely_tracked_line_is_left_whole(self):
+        xs = run_of([10], letter_gap=0.7)
+        self.assertEqual(len(split_into_words(xs)), 1)
+
 
 class SplitterContractTest(unittest.TestCase):
+    READER = (Path(__file__).resolve().parents[1]
+              / 'app/src/main/java/com/example/myebookapp/PageReaderActivity.kt').read_text()
+
     def test_the_split_no_longer_depends_on_the_declared_space_width(self):
         splitter = SRC[SRC.index('private fun splitOnVisualGaps'):SRC.index('private fun splitAt')]
         self.assertNotIn('widthOfSpace', splitter,
                          'a font may declare any space width; the threshold must not use it')
 
-    def test_narrower_thresholds_are_tried_in_turn(self):
-        self.assertIn('height * 0.09f', SRC)
-        self.assertIn('height * 0.06f', SRC)
+    def test_every_candidate_is_tried_from_widest_to_narrowest(self):
+        ladder = re.search(r'val candidates = listOf\((.*?)\n        \)', SRC, re.S).group(1)
+        values = [float(v) for v in re.findall(r'height \* ([0-9.]+)f', ladder)]
+        self.assertGreaterEqual(len(values), 4, 'a single narrow threshold is not enough')
+        self.assertEqual(values, sorted(values, reverse=True))
 
     def test_letter_splitting_is_rejected(self):
-        self.assertRegex(SRC, r'single \* 2 <= runs\.size')
+        self.assertIn('private fun looksLikeWords', SRC)
+        self.assertRegex(SRC, r'single \* 2 > runs\.size')
+
+    def test_a_long_selection_is_reported_for_diagnosis(self):
+        self.assertIn('fun gapReport', SRC)
+        self.assertIn('long selection:', self.READER)
 
 
 if __name__ == '__main__':

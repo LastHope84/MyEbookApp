@@ -1265,6 +1265,12 @@ private fun DocumentPage(
         val text = pageText ?: return false
         val word = wordAt(position) ?: return false
         onSelectionState(PdfSelection(index, word, word, text.textForRange(word..word)))
+        // A "word" this long is the failure this feature is here to prevent.
+        // Record what the file's text layer looked like, so a report from the
+        // device carries the numbers instead of a description.
+        text.words.getOrNull(word)?.debug?.let {
+            LibraryScanner.logEvent(context, "PDF page ${index + 1} long selection: $it")
+        }
         return true
     }
 

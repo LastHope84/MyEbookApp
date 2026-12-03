@@ -25,7 +25,9 @@ data class PdfWord(
     val x: Float,
     val y: Float,
     val width: Float,
-    val height: Float
+    val height: Float,
+    /** Gap measurements for a suspiciously long "word"; written to the activity log. */
+    val debug: String? = null
 )
 
 data class PdfMatch(val range: IntRange, val snippet: String)
@@ -179,7 +181,7 @@ class PdfTextSource private constructor(
                 // the run again wherever the gap is wide enough to be a space.
                 val pieces = splitOnVisualGaps(textPositions)
                 var added = 0
-                if (pieces.size > 1 && glyphsAgreeWithText(pieces, value)) {
+                if (pieces.size > 1) {
                     for (run in pieces) {
                         val runText = run.joinToString("") { it.unicode }.trim()
                         if (runText.isEmpty()) continue
@@ -189,26 +191,6 @@ class PdfTextSource private constructor(
                 }
                 // Otherwise keep PDFBox's own text as one word, as before.
                 if (added == 0) addWord(value, textPositions)
-            }
-
-            /**
-             * The split is only worth doing if the glyphs spell what PDFBox said
-             * they did. An exact match is not required: ligatures and soft
-             * hyphens come back spelled differently, and refusing those would
-             * throw away a good split. Unmapped glyphs — which would surface as
-             * replacement or null characters — still send us back to the
-             * stripper's own text.
-             */
-            fun glyphsAgreeWithText(pieces: List<List<TextPosition>>, value: String): Boolean {
-                val glyphText = pieces.joinToString("") { run -> run.joinToString("") { it.unicode } }
-                if (glyphText.any { it == '\uFFFD' || it == '\u0000' }) return false
-                fun key(input: String) = input.filterNot { it.isWhitespace() || it == '\u00AD' }
-                val glyphKey = key(glyphText)
-                val textKey = key(value)
-                if (glyphKey.isEmpty() || textKey.isEmpty()) return false
-                if (glyphKey == textKey) return true
-                val ratio = glyphKey.length.toFloat() / textKey.length
-                return ratio in 0.8f..1.25f
             }
 
             fun addWord(value: String, textPositions: List<TextPosition>) {
@@ -235,9 +217,30 @@ class PdfTextSource private constructor(
                         x = left,
                         y = top,
                         width = (right - left).coerceAtLeast(1f),
-                        height = (bottom - top).coerceAtLeast(1f)
+                        height = (bottom - top).coerceAtLeast(1f),
+                        debug = if (value.length > 25) gapReport(textPositions) else null
                     )
                 )
+            }
+
+            /**
+             * What the gaps in this run actually look like. A selection that still
+             * swallows a phrase can then be reported from the device instead of
+             * guessed at: the numbers say whether the split was never attempted or
+             * was rejected for producing letters.
+             */
+            fun gapReport(positions: List<TextPosition>): String {
+                val heights = positions.map { it.heightDir }.filter { it > 0f }.sorted()
+                val height = heights.getOrNull(heights.size / 2) ?: 0f
+                val gaps = positions.zipWithNext { a, b -> b.xDirAdj - (a.xDirAdj + a.widthDirAdj) }
+                    .filter { it > 0f && it.isFinite() }
+                    .sorted()
+                if (gaps.isEmpty() || height <= 0f) return "chars=${positions.size} height=$height gaps=none"
+                val min = gaps.first()
+                val median = gaps[gaps.size / 2]
+                val max = gaps.last()
+                return "chars=${positions.size} height=%.2f gaps=%.2f/%.2f/%.2f n=%d"
+                    .format(height, min, median, max, gaps.size)
             }
         }
         stripper.sortByPosition = true
@@ -270,19 +273,42 @@ class PdfTextSource private constructor(
      */
     private fun splitOnVisualGaps(positions: List<TextPosition>): List<List<TextPosition>> {
         if (positions.size < 2) return listOf(positions)
+        // Unmapped glyphs would come back as replacement or null characters; the
+        // stripper's own text is the trustworthy source then, so do not split.
+        if (positions.any { it.unicode.any { c -> c == '\uFFFD' || c == '\u0000' } }) {
+            return listOf(positions)
+        }
         val height = medianHeight(positions)
         if (height <= 0f) return listOf(positions)
-        val candidates = listOf(adaptiveThreshold(positions, height), height * 0.09f, height * 0.06f)
+        // Widest first: the most conservative threshold that still yields words
+        // wins, so a file whose letters are widely spaced is not chopped up
+        // before a narrower threshold has a chance to separate only its words.
+        val candidates = listOf(
+            adaptiveThreshold(positions, height),
+            height * 0.09f,
+            height * 0.07f,
+            height * 0.05f,
+            height * 0.035f,
+            height * 0.025f
+        )
         for (threshold in candidates) {
             val runs = splitAt(positions, threshold)
             if (runs.size < 2) continue
-            // A piece of one character is a letter, not a word. Single-letter
-            // words do occur, so a minority of them is fine; a majority means
-            // the threshold cut between letters and this candidate is wrong.
-            val single = runs.count { run -> run.sumOf { it.unicode.length } <= 1 }
-            if (single * 2 <= runs.size) return runs
+            if (looksLikeWords(runs)) return runs
         }
         return listOf(positions)
+    }
+
+    /**
+     * Whether a candidate split produced words rather than letters. A majority of
+     * single-character pieces means the threshold cut inside words; a median
+     * piece of one character says the same thing when there are few pieces.
+     */
+    private fun looksLikeWords(runs: List<List<TextPosition>>): Boolean {
+        val lengths = runs.map { run -> run.sumOf { it.unicode.length } }.sorted()
+        val single = lengths.count { it <= 1 }
+        if (single * 2 > runs.size) return false
+        return lengths[lengths.size / 2] >= 2
     }
 
     private fun splitAt(positions: List<TextPosition>, threshold: Float): List<List<TextPosition>> {

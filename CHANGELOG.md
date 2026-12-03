@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.28.2]
+### Fixed
+- PDF word selection on a file whose text layer draws whole lines and spaces its letters widely: the gap ladder stopped at a threshold above those word gaps, so a line still arrived as one selection. Every threshold from a twelfth of the text height down to a fortieth is now tried, widest first, and the first one whose pieces look like words is kept.
+### Added
+- If a long press still selects more than a word, the gap measurements for that run are written to the Activity Log, so a problem like this can be reported from the device without sharing the book.
+
 ## [1.28.1]
 ### Fixed
 - PDF word selection still caught whole phrases on some files. The split measured gaps against the font's declared space width, and a PDF may declare any width for it — or none, which PDFBox replaces with half a character — so the bar sat above a real word gap and nothing split. The threshold is now a fraction of the text height, with two narrower fallbacks for tightly justified text, and a run that would break into single letters is left whole instead.
