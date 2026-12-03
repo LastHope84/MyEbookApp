@@ -7,7 +7,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 ### Added
 - Go to page in the PDF reader: tap the page counter in the bottom bar and type a page number, or the label the book prints (`A98`, `xii`), to jump straight there instead of dragging the slider through a long book.
 ### Fixed
-- PDF word selection on files that store a whole line as a single run with no space characters: those lines came back as one enormous "word", so a long press selected the line instead of the word under your finger, and saving a single word was impossible. Runs are now split again by the gaps between letters, checked against the text the file itself reports.
+- PDF word selection on files that store a whole line as a single run with no space characters. PDFBox already guesses where the missing spaces go, comparing the gap between letters with the font's space width, but on some tightly spaced files that guess fails and the whole line arrives as one enormous "word": a long press then selected the line instead of the word under your finger, and a single-word quote was impossible. A second, stricter pass now splits those runs by the gaps between letters, and is a no-op wherever PDFBox already got it right; it only applies when the glyphs spell what the file reports, so odd encodings keep the old behaviour.
 
 ## [1.26.2]
 ### Fixed
