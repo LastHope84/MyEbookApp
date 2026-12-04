@@ -473,6 +473,8 @@ check(count == 1) { "Book is no longer in the library." }
 if (changeCover && previousExportCover != null && previousExportCover != exportCover) {
     runCatching { java.io.File(previousExportCover).delete() }
 }
+dao.getByUri(b.uriString)
+}
 // The corrections belong in the book as well as on the shelf, so the file
 // itself is updated instead of waiting for an export. Placeholders are
 // refused inside this writer: the book keeps its own values for anything
@@ -482,8 +484,6 @@ val inFile = if (b.format == "EPUB") {
         runCatching { EpubMetadataEditor.writeMetadataToEpub(ctx, Uri.parse(b.uriString), r) }.getOrNull()
     }
 } else null
-dao.getByUri(b.uriString)
-}
 edtB = null
 selB = updated
 val message = when {
