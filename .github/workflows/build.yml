@@ -114,7 +114,10 @@ jobs:
       - name: Publish latest build
         # Experimental builds (a different applicationId) must never overwrite
         # the stable release asset.
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.APP_ID == 'io.github.LastHope1984.myebookapp'
+        # Only a release tag promotes the download everyone is pointed at. A
+        # build from main may be experimental, and it must never replace the
+        # stable asset, nor the update the app offers.
+        if: startsWith(github.ref, 'refs/tags/v') && env.APP_ID == 'io.github.LastHope1984.myebookapp'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
