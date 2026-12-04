@@ -182,6 +182,7 @@ class ReaderActivity : FragmentActivity() {
     private var cachedSelectionText: String = ""
     private var cachedSelectionHref: String? = null
     private var readerFileUri: Uri? = null
+    private var showChapters by mutableStateOf(false)
     private var tocEntries by mutableStateOf<List<TocEntry>>(emptyList())
 
     private var currentPosition by mutableIntStateOf(0)
@@ -307,6 +308,7 @@ class ReaderActivity : FragmentActivity() {
                             onOpenQuotes = if (bookEntity != null) ({ interactionTick++; showQuotes = true }) else null,
                             // Only a reflowable EPUB has text the app can rewrite;
                             // a PDF's words live inside a rendered page.
+                            onOpenChapters = if (bookEntity?.format == "EPUB") ({ interactionTick++; showChapters = true }) else null,
                             onFixText = if (bookEntity?.format == "EPUB") ({
                                 interactionTick++
                                 textFixFind = ""
@@ -352,6 +354,16 @@ class ReaderActivity : FragmentActivity() {
                                     AppDatabase.getInstance(this@ReaderActivity).bookDao().setQuoteColor(quote.id, color)
                                 }
                             }
+                        )
+                    }
+
+                    if (showChapters && readerFileUri != null) {
+                        val chapters = remember(showChapters) {
+                            runCatching { EpubChapters.list(this@ReaderActivity, readerFileUri!!) }.getOrDefault(emptyList())
+                        }
+                        ChaptersSheet(
+                            chapters = chapters,
+                            onDismiss = { showChapters = false; interactionTick++ }
                         )
                     }
 

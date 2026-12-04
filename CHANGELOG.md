@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.0]
+### Added (first step, read-only)
+- **Chapters** in the reader menu: the book's spine in reading order, each document with the title its own table of contents gives it, and marked when it is not in the contents at all. This is how a stray advertising page gives itself away before anything is allowed to change it. Reordering and removal come next; nothing in this build modifies the book.
+
 ## [1.30.3]
 ### Note
 - In-book text correction, added across 1.30.0 to 1.30.3, is now the stable release.

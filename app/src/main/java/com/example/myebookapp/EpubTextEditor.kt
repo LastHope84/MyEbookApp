@@ -229,7 +229,7 @@ object EpubTextEditor {
         return documents.distinct()
     }
 
-    private fun resolve(base: String, href: String): String {
+    internal fun resolve(base: String, href: String): String {
         if (href.startsWith("/")) return href.trimStart('/')
         val parts = (if (base.isBlank()) emptyList() else base.split('/')) + href.split('/')
         val stack = mutableListOf<String>()
