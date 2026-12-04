@@ -196,8 +196,8 @@ class EditorContractTest(unittest.TestCase):
         prefs = (SRC / 'AppTheme.kt').read_text()
         self.assertIn('getBoolean(KEY_ADVANCED_EDITING, false)', prefs)
         settings = (SRC / 'AppSettingsSheet.kt').read_text()
-        self.assertIn('Advanced book editing', settings)
-        self.assertIn('Edit books themselves', settings)
+        self.assertIn('Book editor', settings)
+        self.assertIn('Enable book editor', settings)
 
     def test_the_selection_menu_follows_the_switch(self):
         self.assertIn('if (ThemePrefs.isAdvancedBookEditingEnabled(this@ReaderActivity))', READER)

@@ -234,17 +234,17 @@ fun AppSettingsBottomSheet(
             if (TranslationAvailability.isAvailable) TranslationPackSettings(enabled = translationEnabled)
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            SectionLabel("Advanced book editing")
+            SectionLabel("Book editor")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Edit books themselves", style = MaterialTheme.typography.bodyLarge)
+                    Text("Enable book editor", style = MaterialTheme.typography.bodyLarge)
                     Text(
                         "Adds Fix text and Chapters to the reader menu: correct words inside an EPUB, " +
-                            "and remove or reorder its chapters. These change the book file itself, with no undo, " +
+                            "and remove or reorder its chapters. This changes the book file itself, with no undo, " +
                             "so back up first. Off unless you ask for it.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

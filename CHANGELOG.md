@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.6]
+### Changed (experimental build)
+- The switch is called **Enable book editor**, under a **Book editor** heading, instead of "Edit books themselves" under "Advanced book editing". Same behaviour, plainer words.
+
 ## [1.31.5]
 ### Added (experimental build)
 - **Advanced book editing** is now a module rather than a permanent menu: Settings, Advanced book editing reveals **Fix text** and **Chapters** in the reader, and hides them again when switched off. It is off by default, because these tools rewrite the book file itself and most readers will never want them. The setting explains what it exposes and that there is no undo.
