@@ -183,6 +183,8 @@ class ReaderActivity : FragmentActivity() {
     private var cachedSelectionHref: String? = null
     private var readerFileUri: Uri? = null
     private var showChapters by mutableStateOf(false)
+    // Off unless the reader asked for it in Settings.
+    private var advancedEditing by mutableStateOf(false)
     private var tocEntries by mutableStateOf<List<TocEntry>>(emptyList())
 
     private var currentPosition by mutableIntStateOf(0)
@@ -214,6 +216,7 @@ class ReaderActivity : FragmentActivity() {
         readerFileUri = bookUri
 
         appThemeMode = ThemePrefs.getMode(this)
+        advancedEditing = ThemePrefs.isAdvancedBookEditingEnabled(this)
         settings = ReaderSettingsStore.load(this)
         containerId = View.generateViewId()
 
@@ -308,8 +311,11 @@ class ReaderActivity : FragmentActivity() {
                             onOpenQuotes = if (bookEntity != null) ({ interactionTick++; showQuotes = true }) else null,
                             // Only a reflowable EPUB has text the app can rewrite;
                             // a PDF's words live inside a rendered page.
-                            onOpenChapters = if (bookEntity?.format == "EPUB") ({ interactionTick++; showChapters = true }) else null,
-                            onFixText = if (bookEntity?.format == "EPUB") ({
+                            onOpenChapters = if (bookEntity?.format == "EPUB" && advancedEditing) ({
+                                interactionTick++
+                                showChapters = true
+                            }) else null,
+                            onFixText = if (bookEntity?.format == "EPUB" && advancedEditing) ({
                                 interactionTick++
                                 textFixFind = ""
                                 textFixWholeBook = true
@@ -744,7 +750,9 @@ class ReaderActivity : FragmentActivity() {
                         }
                         menu.add(0, MENU_DEFINE_ID, 0, "Define")
                         menu.add(0, MENU_QUOTE_ID, 1, "Highlight")
-                        menu.add(0, MENU_FIX_TEXT_ID, 3, "Fix text…")
+                        if (ThemePrefs.isAdvancedBookEditingEnabled(this@ReaderActivity)) {
+                            menu.add(0, MENU_FIX_TEXT_ID, 3, "Fix text…")
+                        }
                         if (ThemePrefs.isOfflineTranslationEnabled(this@ReaderActivity) && TranslationRuntime.isAvailable()) {
                             menu.add(0, MENU_TRANSLATE_ID, 2, "Translate offline")
                         }

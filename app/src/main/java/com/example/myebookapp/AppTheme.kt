@@ -64,6 +64,7 @@ object ThemePrefs {
     private const val KEY_UPDATE_CHECK = "update_check_enabled"
     private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
     private const val KEY_PDF_METADATA = "pdf_metadata_enabled"
+    private const val KEY_ADVANCED_EDITING = "advanced_book_editing"
 
     fun getMode(context: Context): AppThemeMode {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -111,6 +112,19 @@ object ThemePrefs {
     fun saveSort(context: Context, sort: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(KEY_SORT, sort).apply()
+    }
+
+    /**
+     * Editing the book itself — its words, its chapters, its stylesheet — is a
+     * tool most readers never want, so it stays out of the way until asked for.
+     */
+    fun isAdvancedBookEditingEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_ADVANCED_EDITING, false)
+
+    fun saveAdvancedBookEditingEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_ADVANCED_EDITING, enabled).apply()
     }
 
     /** Off by default: reading a PDF's own title and author is a guess, so it is opt-in. */

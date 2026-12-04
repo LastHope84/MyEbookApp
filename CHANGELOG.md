@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.5]
+### Added (experimental build)
+- **Advanced book editing** is now a module rather than a permanent menu: Settings, Advanced book editing reveals **Fix text** and **Chapters** in the reader, and hides them again when switched off. It is off by default, because these tools rewrite the book file itself and most readers will never want them. The setting explains what it exposes and that there is no undo.
+
 ## [1.31.4]
 ### Added (experimental build)
 - Edits made in a book's details are written **into the EPUB file** when you save, instead of only living on the shelf and needing an export to reach the file: title, author, date, publisher, language, series and the cover. The app says which happened — "Saved in the app and inside the book" — and a read-only file is reported rather than implied.

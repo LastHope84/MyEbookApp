@@ -192,13 +192,23 @@ class EditorContractTest(unittest.TestCase):
         self.assertIn('private fun reopenAfterEdit()', READER)
         self.assertIn('Intent(this, ReaderActivity::class.java).apply { putExtra("book_uri", uri) }', READER)
 
+    def test_the_tools_stay_hidden_until_asked_for(self):
+        prefs = (SRC / 'AppTheme.kt').read_text()
+        self.assertIn('getBoolean(KEY_ADVANCED_EDITING, false)', prefs)
+        settings = (SRC / 'AppSettingsSheet.kt').read_text()
+        self.assertIn('Advanced book editing', settings)
+        self.assertIn('Edit books themselves', settings)
+
+    def test_the_selection_menu_follows_the_switch(self):
+        self.assertIn('if (ThemePrefs.isAdvancedBookEditingEnabled(this@ReaderActivity))', READER)
+
     def test_the_feature_is_marked_experimental(self):
         overlays = (SRC / 'ReaderOverlays.kt').read_text()
         self.assertIn('Fix text in this book (experimental)', overlays)
         self.assertIn('Experimental. Only the words change', DIALOG)
 
     def test_it_is_offered_for_epub_only(self):
-        self.assertIn('onFixText = if (bookEntity?.format == "EPUB")', READER)
+        self.assertIn('onFixText = if (bookEntity?.format == "EPUB" && advancedEditing)', READER)
 
     def test_the_stored_text_index_is_dropped_after_an_edit(self):
         self.assertIn('TextIndex.invalidate(this@ReaderActivity, fixBook.id)', READER)

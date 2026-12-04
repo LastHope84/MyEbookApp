@@ -64,6 +64,7 @@ fun AppSettingsBottomSheet(
     var translationEnabled by remember { mutableStateOf(ThemePrefs.isOfflineTranslationEnabled(context)) }
     var autoScan by remember { mutableStateOf(ThemePrefs.isAutoScanOnOpen(context)) }
     var autoOpen by remember { mutableStateOf(autoOpenLastBook) }
+    var advancedEditing by remember { mutableStateOf(ThemePrefs.isAdvancedBookEditingEnabled(context)) }
     var pdfMetadata by remember { mutableStateOf(ThemePrefs.isPdfMetadataEnabled(context)) }
     var pdfRefreshStatus by remember { mutableStateOf<String?>(null) }
     var pdfRefreshing by remember { mutableStateOf(false) }
@@ -231,6 +232,32 @@ fun AppSettingsBottomSheet(
             }
 
             if (TranslationAvailability.isAvailable) TranslationPackSettings(enabled = translationEnabled)
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            SectionLabel("Advanced book editing")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Edit books themselves", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Adds Fix text and Chapters to the reader menu: correct words inside an EPUB, " +
+                            "and remove or reorder its chapters. These change the book file itself, with no undo, " +
+                            "so back up first. Off unless you ask for it.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = advancedEditing,
+                    onCheckedChange = {
+                        ThemePrefs.saveAdvancedBookEditingEnabled(context, it)
+                        advancedEditing = ThemePrefs.isAdvancedBookEditingEnabled(context)
+                    }
+                )
+            }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("PDF details")
