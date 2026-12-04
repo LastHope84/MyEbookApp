@@ -128,9 +128,13 @@ class EditorContractTest(unittest.TestCase):
         self.assertIn('if (needle == replaceWith) return Outcome(message = "The two texts are the same.")', EDITOR)
 
     def test_the_mimetype_entry_stays_stored_and_first(self):
-        entry = EDITOR[EDITOR.index('private fun repack'):EDITOR.index('private fun writeBack')]
+        archive = (SRC / 'EpubArchive.kt').read_text()
+        entry = archive[archive.index('fun repack'):archive.index('fun writeBack')]
         self.assertIn('ZipEntry.STORED', entry)
         self.assertLess(entry.index('mimetype'), entry.index('for (original in src.entries())'))
+        # Both editors go through it, so the rule cannot drift between them.
+        self.assertIn('EpubArchive.repack', EDITOR)
+        self.assertIn('EpubArchive.repack', (SRC / 'EpubChapters.kt').read_text())
 
     def test_html_named_entities_are_decoded_before_giving_up(self):
         self.assertIn('decodeNamedEntities', EDITOR)

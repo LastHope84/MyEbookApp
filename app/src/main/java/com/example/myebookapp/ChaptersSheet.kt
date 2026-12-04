@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -16,10 +17,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 /**
  * The book's structure as the reader will meet it: every document in the spine,
@@ -31,8 +38,14 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun ChaptersSheet(
     chapters: List<EpubChapters.Chapter>,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onRemove: (suspend (EpubChapters.Chapter) -> EpubChapters.Removal)? = null,
+    onReopen: (() -> Unit)? = null
 ) {
+    val scope = rememberCoroutineScope()
+    var pendingRemoval by remember { mutableStateOf<EpubChapters.Chapter?>(null) }
+    var working by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<EpubChapters.Removal?>(null) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
@@ -81,16 +94,63 @@ internal fun ChaptersSheet(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
+                            if (onRemove != null) {
+                                TextButton(
+                                    onClick = { pendingRemoval = chapter },
+                                    enabled = !working
+                                ) { Text("Remove") }
+                            }
                         }
                     }
                 }
             }
+            result?.let { outcome ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    outcome.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (outcome.succeeded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                )
+                if (outcome.succeeded && onReopen != null) {
+                    TextButton(onClick = { onReopen() }) { Text("Reopen the book") }
+                }
+            }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Moving and removing chapters is coming next; nothing here changes the book yet.",
+                if (onRemove == null) "This version can look, not change."
+                else "Removing a document deletes its file from the book. There is no undo: a backup is the way back.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+
+    pendingRemoval?.let { chapter ->
+        AlertDialog(
+            onDismissRequest = { if (!working) pendingRemoval = null },
+            title = { Text("Remove this chapter?") },
+            text = {
+                Text(
+                    "\"${chapter.title}\" will be deleted from the book: its entry in the reading order, " +
+                        "its entry in the package, and the file itself. Its contents entry goes too. " +
+                        "This cannot be undone, and the stylesheets or images it used stay behind unused."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !working,
+                    onClick = {
+                        working = true
+                        scope.launch {
+                            val outcome = onRemove?.invoke(chapter)
+                            working = false
+                            pendingRemoval = null
+                            if (outcome != null) result = outcome
+                        }
+                    }
+                ) { Text(if (working) "Removing…" else "Remove") }
+            },
+            dismissButton = { TextButton(onClick = { pendingRemoval = null }) { Text("Keep it") } }
+        )
     }
 }

@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.1]
+### Added (experimental build)
+- **Remove a chapter.** In the Chapters panel each document has a Remove action, confirmed by a dialog that names it. Removal takes everything together: the spine entry (reading order), the manifest entry, the file inside the book, and its entry in the table of contents — because any one left behind breaks something. A book with a single document is refused rather than emptied. Stylesheets or images the chapter used are left in place, unused, rather than guessed at; there is no undo, so a backup is the way back.
+### Changed (experimental build)
+- The EPUB writing code now lives in one place (`EpubArchive`) shared by text correction and chapter removal, so the mimetype rule and the read-only behaviour cannot drift apart.
+
 ## [1.31.0]
 ### Added (first step, read-only)
 - **Chapters** in the reader menu: the book's spine in reading order, each document with the title its own table of contents gives it, and marked when it is not in the contents at all. This is how a stray advertising page gives itself away before anything is allowed to change it. Reordering and removal come next; nothing in this build modifies the book.

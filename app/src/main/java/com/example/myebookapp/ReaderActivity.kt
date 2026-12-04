@@ -361,9 +361,23 @@ class ReaderActivity : FragmentActivity() {
                         val chapters = remember(showChapters) {
                             runCatching { EpubChapters.list(this@ReaderActivity, readerFileUri!!) }.getOrDefault(emptyList())
                         }
+                        var chaptersVersion by remember { mutableStateOf(0) }
+                        val shown = remember(showChapters, chaptersVersion) {
+                            if (chaptersVersion == 0) chapters
+                            else runCatching { EpubChapters.list(this@ReaderActivity, readerFileUri!!) }
+                                .getOrDefault(emptyList())
+                        }
                         ChaptersSheet(
-                            chapters = chapters,
-                            onDismiss = { showChapters = false; interactionTick++ }
+                            chapters = shown,
+                            onDismiss = { showChapters = false; interactionTick++ },
+                            onRemove = { chapter ->
+                                val removal = withContext(Dispatchers.IO) {
+                                    EpubChapters.remove(this@ReaderActivity, readerFileUri!!, chapter.position)
+                                }
+                                if (removal.succeeded) chaptersVersion++
+                                removal
+                            },
+                            onReopen = { reopenAfterEdit() }
                         )
                     }
 

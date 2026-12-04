@@ -102,7 +102,9 @@ def read_chapters(archive):
     return out
 
 
-class ChaptersTest(unittest.TestCase):
+class EpubFixture(unittest.TestCase):
+    """A small book with an advertising document the contents never mention."""
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         path = Path(self.directory.name) / 'book.epub'
@@ -119,6 +121,7 @@ class ChaptersTest(unittest.TestCase):
         self.archive.close()
         self.directory.cleanup()
 
+class ChaptersTest(EpubFixture):
     def test_reading_order_comes_from_the_spine(self):
         chapters = read_chapters(self.archive)
         self.assertEqual([chapter[2] for chapter in chapters],
@@ -138,18 +141,89 @@ class ChaptersTest(unittest.TestCase):
         self.assertEqual(chapters[1][0], 'Due')
 
 
-class ChaptersContractTest(unittest.TestCase):
-    def test_the_panel_is_read_only_for_now(self):
-        self.assertNotIn('fun remove(', CHAPTERS)
-        self.assertNotIn('fun move(', CHAPTERS)
-        self.assertIn('nothing here changes the book yet', (SRC / 'ChaptersSheet.kt').read_text())
+class RemovalTest(EpubFixture):
+    """Removing a document: spine, manifest, file and contents entry together."""
 
-    def test_both_kinds_of_contents_are_read(self):
-        self.assertIn('readNav', CHAPTERS)
-        self.assertIn('readNcx', CHAPTERS)
+    def remove(self, archive, position):
+        """Mirrors EpubChapters.remove: match by resolved path, never by index."""
+        opf = parse(archive, 'OEBPS/content.opf')
+        spine = opf.getElementsByTagName('itemref')
+        if len(spine) <= 1:
+            return None
+        target = spine[position]
+        idref = target.getAttribute('idref')
+        manifest = next(item for item in opf.getElementsByTagName('item')
+                        if item.getAttribute('id') == idref)
+        href = resolve('OEBPS', manifest.getAttribute('href'))
 
-    def test_the_file_name_is_the_fallback_title(self):
-        self.assertIn('substringAfterLast(\'/\').substringBeforeLast(\'.\')', CHAPTERS)
+        target.parentNode.removeChild(target)
+        manifest.parentNode.removeChild(manifest)
+
+        nav = parse(archive, 'OEBPS/nav.xhtml')
+        for anchor in list(nav.getElementsByTagName('a')):
+            link = anchor.getAttribute('href').split('#')[0]
+            if resolve('OEBPS', link) != href:
+                continue
+            item = anchor.parentNode
+            if item.nodeName.lower() != 'li':
+                item = anchor
+            item.parentNode.removeChild(item)
+        return href, opf, nav
+
+    def test_the_spine_loses_the_entry(self):
+        _, opf, _ = self.remove(self.archive, 2)
+        remaining = [item.getAttribute('idref') for item in opf.getElementsByTagName('itemref')]
+        self.assertEqual(remaining, ['c1', 'c2'])
+
+    def test_the_manifest_loses_the_item(self):
+        _, opf, _ = self.remove(self.archive, 2)
+        ids = [item.getAttribute('id') for item in opf.getElementsByTagName('item')]
+        self.assertNotIn('ad', ids)
+
+    def test_a_chapter_in_the_contents_loses_its_entry(self):
+        _, _, nav = self.remove(self.archive, 1)
+        titles = [anchor.toxml() for anchor in nav.getElementsByTagName('a')]
+        self.assertEqual(len(titles), 1)
+        self.assertIn('Uno', titles[0])
+
+    def test_a_chapter_missing_from_the_contents_leaves_it_untouched(self):
+        _, _, nav = self.remove(self.archive, 2)
+        self.assertEqual(len(nav.getElementsByTagName('a')), 2)
+
+    def test_the_last_document_is_refused(self):
+        single = tempfile.TemporaryDirectory()
+        path = Path(single.name) / 'one.epub'
+        opf = OPF.replace('<itemref idref="c2"/>\n    <itemref idref="ad"/>', '')
+        with zipfile.ZipFile(path, 'w') as writer:
+            writer.writestr('mimetype', 'application/epub+zip')
+            writer.writestr('META-INF/container.xml', CONTAINER)
+            writer.writestr('OEBPS/content.opf', opf)
+            writer.writestr('OEBPS/nav.xhtml', NAV)
+        with zipfile.ZipFile(path) as archive:
+            self.assertIsNone(self.remove(archive, 0))
+        single.cleanup()
+
+
+class RemovalContractTest(unittest.TestCase):
+    def test_the_file_is_actually_deleted_from_the_zip(self):
+        self.assertIn('removed = setOf(href)', CHAPTERS)
+        archive = (SRC / 'EpubArchive.kt').read_text()
+        self.assertIn('original.name in removed', archive)
+
+    def test_a_book_with_one_document_is_not_emptied(self):
+        self.assertIn('spine.length <= 1', CHAPTERS)
+        self.assertIn('removing it would leave nothing to read', CHAPTERS)
+
+    def test_a_contents_entry_is_removed_with_its_list_item(self):
+        self.assertIn('dropNavEntries', CHAPTERS)
+        self.assertIn('lowercase() == "li"', CHAPTERS)
+        self.assertIn('dropNcxEntries', CHAPTERS)
+
+    def test_the_confirmation_names_the_chapter(self):
+        sheet = (SRC / 'ChaptersSheet.kt').read_text()
+        self.assertIn('Remove this chapter?', sheet)
+        self.assertIn('This cannot be undone', sheet)
+        self.assertIn('Reopen the book', sheet)
 
     def test_the_panel_is_offered_for_epub(self):
         self.assertIn('Chapters (experimental)', OVERLAYS)

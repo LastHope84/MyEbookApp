@@ -96,8 +96,8 @@ object EpubTextEditor {
                     )
                 }
                 val out = File(work, "out.epub")
-                repack(zip, out, changed)
-                val write = writeBack(context, uri, out)
+                EpubArchive.repack(zip, out, changed)
+                val write = EpubArchive.writeBack(context, uri, out)
                 Outcome(
                     replacements = replacements,
                     filesChanged = changed.size,
@@ -251,35 +251,4 @@ object EpubTextEditor {
         return rootFile?.getAttribute("full-path")?.takeIf { it.isNotBlank() }
     }
 
-    private fun repack(src: ZipFile, out: File, changed: Map<String, ByteArray>) {
-        ZipOutputStream(out.outputStream().buffered()).use { zip ->
-            val mime = "application/epub+zip".toByteArray()
-            val entry = ZipEntry("mimetype").apply {
-                method = ZipEntry.STORED
-                size = mime.size.toLong()
-                compressedSize = mime.size.toLong()
-                crc = CRC32().apply { update(mime) }.value
-            }
-            zip.putNextEntry(entry)
-            zip.write(mime)
-            zip.closeEntry()
-            for (original in src.entries()) {
-                if (original.name == "mimetype") continue
-                zip.putNextEntry(ZipEntry(original.name))
-                val replacement = changed[original.name]
-                if (replacement != null) zip.write(replacement)
-                else src.getInputStream(original).use { it.copyTo(zip) }
-                zip.closeEntry()
-            }
-        }
-    }
-
-    private fun writeBack(context: Context, uri: Uri, file: File): EpubWriteResult = try {
-        context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
-            file.inputStream().use { it.copyTo(output) }
-        }
-        EpubWriteResult.WrittenToFile
-    } catch (e: Exception) {
-        EpubWriteResult.ReadOnlyFallback(e.localizedMessage ?: "Read-only")
-    }
 }
