@@ -203,6 +203,16 @@ class EditorContractTest(unittest.TestCase):
         main_branch = settings[settings.index('if (openSection == null) {'):settings.index('} else if (openSection == "features") {')]
         self.assertNotIn('Read Aloud (TTS)', main_branch)
         self.assertNotIn('Offline Translation', main_branch)
+        # The everyday sheet is grouped: what you read with, what you keep, the
+        # extra door, then updates and backup.
+        order = re.findall(r'SectionLabel\("([^"]+)"\)', main_branch)
+        self.assertEqual(order, [
+            'Appearance & Material You', 'E-Reader Behavior', 'Library Maintenance',
+            'Converted EPUB folder', 'Added files', 'Updates', 'Backup & Restore',
+        ])
+        self.assertGreater(main_branch.index('Additional features'),
+                           main_branch.index('Added files'))
+        self.assertLess(main_branch.index('Additional features'), main_branch.index('Updates'))
 
     def test_the_tools_stay_hidden_until_asked_for(self):
         prefs = (SRC / 'AppTheme.kt').read_text()

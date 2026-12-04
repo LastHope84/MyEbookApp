@@ -168,6 +168,7 @@ if (openSection == null) {
                 Switch(checked = amoledDark, onCheckedChange = onAmoledChange)
             }
 
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("E-Reader Behavior")
 
             Row(
@@ -211,36 +212,7 @@ if (openSection == null) {
                 )
             }
 
-            SectionLabel("Converted EPUB folder")
-
-            Text(
-                text = convertedOutputUri?.let { FileOpener.formatReadablePath(it) }
-                    ?: "App storage (default)",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                "Converted books are saved here. If the folder becomes unavailable, app storage is used.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onPickConvertedFolder, modifier = Modifier.weight(1f)) {
-                    Text("Choose folder")
-                }
-                if (convertedOutputUri != null) {
-                    TextButton(onClick = onResetConvertedFolder) { Text("Use app storage") }
-                }
-            }
-
-            SectionLabel("Added files")
-            Text(
-                "Files added with Add File or opened from another app are copied into the app and also saved in Downloads/MyEbookApp.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Library Maintenance")
             OutlinedButton(onClick = onReadingStats, modifier = Modifier.fillMaxWidth()) {
                 Text("Reading Statistics")
@@ -360,6 +332,54 @@ if (openSection == null) {
                 Text("Converted original visibility")
             }
 
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            SectionLabel("Converted EPUB folder")
+
+            Text(
+                text = convertedOutputUri?.let { FileOpener.formatReadablePath(it) }
+                    ?: "App storage (default)",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                "Converted books are saved here. If the folder becomes unavailable, app storage is used.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onPickConvertedFolder, modifier = Modifier.weight(1f)) {
+                    Text("Choose folder")
+                }
+                if (convertedOutputUri != null) {
+                    TextButton(onClick = onResetConvertedFolder) { Text("Use app storage") }
+                }
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            SectionLabel("Added files")
+            Text(
+                "Files added with Add File or opened from another app are copied into the app and also saved in Downloads/MyEbookApp.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable { openSection = "features" },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Additional features", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Read aloud, offline translation, book editor, PDF details, Send to Kindle",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Updates")
             var updateCheck by remember { mutableStateOf(ThemePrefs.isUpdateCheckEnabled(context)) }
             val updateState by UpdateChecker.state.collectAsState()
@@ -437,6 +457,7 @@ if (openSection == null) {
                 TextButton(enabled = !updateState.checking, onClick = { checkNow() }) { Text("Check now") }
             }
 
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Backup & Restore")
             Text(
                 "Save your library entries, reading progress, favorites, shelves, covers and settings to a .zip file. Restore it on this phone or a new one. Book files stored in the app are optional.",
@@ -457,26 +478,11 @@ if (openSection == null) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onCredits) { Text("Credits") }
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable { openSection = "features" },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Additional features", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "Read aloud, offline translation, book editor, PDF details, Send to Kindle",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
 } else if (openSection == "features") {
             SectionLabel("Read Aloud (TTS)")
             TtsSettingsSection()
 
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Offline Translation")
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -505,6 +511,7 @@ if (openSection == null) {
 
             if (TranslationAvailability.isAvailable) TranslationPackSettings(enabled = translationEnabled)
 
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Book editor")
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -530,6 +537,7 @@ if (openSection == null) {
                 )
             }
 
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("PDF details")
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -585,6 +593,7 @@ if (openSection == null) {
                 )
             }
 
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Send to Kindle Email")
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

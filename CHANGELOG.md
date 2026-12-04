@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.10]
+### Fixed (experimental build)
+- The first pass at splitting Settings dropped the rules between sections and left the order arbitrary. The everyday sheet is grouped now: appearance, then reading behaviour, then what the library keeps, then the **Additional features** door, then updates and backup. The sub-screen lists read aloud, offline translation, book editor, PDF details and Send to Kindle, with its rules back.
+
 ## [1.31.9]
 ### Changed (experimental build)
 - Settings is two levels now. The everyday sheet keeps what a reader touches — appearance, reading behaviour, storage, library maintenance, updates, backup — and everything else lives behind **Additional features**: read aloud, offline translation, the book editor, PDF details and the Send to Kindle address. Nothing was removed; it moved one tap further away, and the sub-screen has its own header with a way back.
