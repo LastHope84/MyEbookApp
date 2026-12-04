@@ -3,6 +3,11 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.4]
+### Added (experimental build)
+- Edits made in a book's details are written **into the EPUB file** when you save, instead of only living on the shelf and needing an export to reach the file: title, author, date, publisher, language, series and the cover. The app says which happened — "Saved in the app and inside the book" — and a read-only file is reported rather than implied.
+- A value the shelf only knows as "Unknown" is never written into a book: the book keeps its own title, author, date and language rather than being given a placeholder.
+
 ## [1.31.3]
 ### Fixed (experimental build)
 - Editing a book's cover changed only the shelf: the cover parameters were accepted by the EPUB writer and quietly dropped, and the repack could only copy files the book already had. The cover is now written into the book itself — its image file, its manifest item and the EPUB 2 metadata pointer — and a book with no cover at all gets one added instead of skipped.

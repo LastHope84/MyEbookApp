@@ -37,12 +37,18 @@ object EpubMetadataEditor {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }.newDocumentBuilder().parse(bytes.inputStream())
         val meta = doc.getElementsByTagNameNS("*", "metadata").item(0) as Element
         fun setDc(n: String, v: String) {
+            // "Unknown" is the shelf's placeholder for "we do not know", not a
+            // value worth writing into someone's book: leave the book's own.
+            if (v.isBlank() || v.equals("Unknown", true)) return
             val old = meta.getElementsByTagNameNS("*", n); for (i in 0 until old.length) meta.removeChild(old.item(0))
-            if (v.isNotBlank()) { val e = doc.createElementNS("http://purl.org/dc/elements/1.1/", "dc:$n"); e.textContent = v; meta.appendChild(e) }
+            val e = doc.createElementNS("http://purl.org/dc/elements/1.1/", "dc:$n"); e.textContent = v; meta.appendChild(e)
         }
         setDc("title", ed.title); setDc("date", ed.publishingDate); setDc("publisher", ed.publisher); setDc("language", ed.language)
-        val creators = meta.getElementsByTagNameNS("*", "creator"); for(i in 0 until creators.length) meta.removeChild(creators.item(0))
-        ed.author.split(";").forEach { val a=it.trim(); if(a.isNotBlank()){ val e=doc.createElementNS("http://purl.org/dc/elements/1.1/", "dc:creator"); e.textContent=a; meta.appendChild(e) } }
+        // Same rule for authors: never replace a real name with a placeholder.
+        if (ed.author.isNotBlank() && !ed.author.equals("Unknown", true)) {
+            val creators = meta.getElementsByTagNameNS("*", "creator"); for(i in 0 until creators.length) meta.removeChild(creators.item(0))
+            ed.author.split(";").forEach { val a=it.trim(); if(a.isNotBlank() && !a.equals("Unknown", true)){ val e=doc.createElementNS("http://purl.org/dc/elements/1.1/", "dc:creator"); e.textContent=a; meta.appendChild(e) } }
+        }
         
         // Save Series (Calibre Style)
         val metaNodes = meta.getElementsByTagName("meta")
@@ -149,30 +155,6 @@ object EpubMetadataEditor {
         }
 
         return cover to skip
-    }
-
-    /** Writes just the cover into the book, leaving its metadata alone. */
-    fun writeCoverToEpub(ctx: Context, uri: Uri, bitmap: Bitmap?, remove: Boolean): EpubWriteResult {
-        val work = File(ctx.cacheDir, "epub_cover_${System.currentTimeMillis()}").apply { mkdirs() }
-        return try {
-            val src = File(work, "src.epub")
-            ctx.contentResolver.openInputStream(uri)?.use { it.copyTo(src.outputStream()) }
-                ?: return EpubWriteResult.ReadOnlyFallback("Unreadable")
-            val out = File(work, "out.epub")
-            ZipFile(src).use { zip ->
-                val opfP = parseOpfPath(zip.getInputStream(zip.getEntry("META-INF/container.xml")).readBytes())
-                    ?: return EpubWriteResult.ReadOnlyFallback("No OPF")
-                val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-                    .newDocumentBuilder().parse(zip.getInputStream(zip.getEntry(opfP)).readBytes().inputStream())
-                val request = EpubEditRequest("", "", "", "", "", bitmap, remove, null, null, null)
-                val (cover, skip) = applyCover(doc, request, opfP.substringBeforeLast('/', ""))
-                val out2 = ByteArrayOutputStream(); TransformerFactory.newInstance().newTransformer().transform(DOMSource(doc), StreamResult(out2))
-                repack(zip, out, opfP, out2.toByteArray(), cover, skip)
-            }
-            writeBack(ctx, uri, out)
-        } catch (e: Exception) {
-            EpubWriteResult.ReadOnlyFallback(e.localizedMessage ?: "Could not write the cover")
-        } finally { work.deleteRecursively() }
     }
 
     private fun repack(src: ZipFile, out: File, opfP: String, opfB: ByteArray, cov: Pair<String, ByteArray>?, skip: Set<String>) {

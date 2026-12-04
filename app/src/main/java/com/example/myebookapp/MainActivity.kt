@@ -473,16 +473,13 @@ check(count == 1) { "Book is no longer in the library." }
 if (changeCover && previousExportCover != null && previousExportCover != exportCover) {
     runCatching { java.io.File(previousExportCover).delete() }
 }
-// The cover is a file inside an EPUB, so it belongs in the book as well
-// as in the shelf. Only the cover is written; the book's own metadata is
-// left as its publisher made it.
-val coverInFile = if (b.format == "EPUB" && changeCover) {
+// The corrections belong in the book as well as on the shelf, so the file
+// itself is updated instead of waiting for an export. Placeholders are
+// refused inside this writer: the book keeps its own values for anything
+// the shelf does not really know.
+val inFile = if (b.format == "EPUB") {
     withContext(Dispatchers.IO) {
-        runCatching {
-            EpubMetadataEditor.writeCoverToEpub(
-                ctx, Uri.parse(b.uriString), r.newCoverBitmap, r.removeCover
-            )
-        }.getOrNull()
+        runCatching { EpubMetadataEditor.writeMetadataToEpub(ctx, Uri.parse(b.uriString), r) }.getOrNull()
     }
 } else null
 dao.getByUri(b.uriString)
@@ -490,8 +487,8 @@ dao.getByUri(b.uriString)
 edtB = null
 selB = updated
 val message = when {
-    coverInFile is EpubWriteResult.WrittenToFile -> "Cover saved in the app and inside the book."
-    coverInFile is EpubWriteResult.ReadOnlyFallback -> "Cover saved in the app. The book file is read-only, so its own cover is unchanged."
+    inFile is EpubWriteResult.WrittenToFile -> "Saved in the app and inside the book."
+    inFile is EpubWriteResult.ReadOnlyFallback -> "Saved in the app. The book file is read-only, so it was not changed."
     else -> "Saved in the app. Original file unchanged."
 }
 Toast.makeText(ctx, message, Toast.LENGTH_LONG).show()

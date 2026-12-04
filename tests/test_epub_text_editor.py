@@ -136,13 +136,17 @@ class CoverEmbeddingTest(unittest.TestCase):
     def test_removing_the_cover_removes_the_file_too(self):
         self.assertIn('skip.add(EpubTextEditor.resolve(opfDir, Uri.decode(href)))', self.EDITOR_META)
 
-    def test_only_the_cover_is_written_not_the_title(self):
-        body = self.EDITOR_META[self.EDITOR_META.index('fun writeCoverToEpub'):]
-        self.assertNotIn('setDc("title"', body)
-        self.assertIn('Only the cover is written', self.MAIN)
+    def test_a_placeholder_is_never_written_into_a_book(self):
+        # "Unknown" on the shelf means "we do not know"; the book's own value stays.
+        self.assertIn('if (v.isBlank() || v.equals("Unknown", true)) return', self.EDITOR_META)
+        self.assertIn('!ed.author.equals("Unknown", true)', self.EDITOR_META)
 
     def test_a_read_only_book_says_so(self):
-        self.assertIn('The book file is read-only, so its own cover is unchanged.', self.MAIN)
+        self.assertIn('The book file is read-only, so it was not changed.', self.MAIN)
+
+    def test_saving_metadata_updates_the_file(self):
+        self.assertIn('EpubMetadataEditor.writeMetadataToEpub(ctx, Uri.parse(b.uriString), r)', self.MAIN)
+        self.assertIn('Saved in the app and inside the book.', self.MAIN)
 
 
 class EditorContractTest(unittest.TestCase):
