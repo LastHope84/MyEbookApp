@@ -38,6 +38,7 @@ internal fun EpubTextFixDialog(
     var replace by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
     var tidySpaces by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -50,7 +51,7 @@ internal fun EpubTextFixDialog(
                 OutlinedTextField(
                     value = find,
                     onValueChange = { find = it },
-                    label = { Text("Incorrect text") },
+                    label = { Text("Text to correct") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -92,6 +93,14 @@ internal fun EpubTextFixDialog(
                     else "Only in the chapter you are reading.",
                     style = MaterialTheme.typography.labelSmall
                 )
+                error?.let { message ->
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 result?.let { message ->
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -110,16 +119,24 @@ internal fun EpubTextFixDialog(
             }
         },
         confirmButton = {
+            // Never a dead button: pressing it always explains what is missing.
             TextButton(
-                enabled = !working && find.isNotBlank() && find != replace,
+                enabled = !working,
                 onClick = {
-                    working = true
-                    result = null
-                    scope.launch {
-                        val outcome = onApply(find, replace, replace.isEmpty() && tidySpaces)
-                        working = false
-                        failed = outcome.replacements == 0
-                        result = outcome.message
+                    error = null
+                    when {
+                        find.isBlank() -> error = "Type the text to correct in the first field."
+                        find == replace -> error = "Both fields say the same thing, so nothing would change."
+                        else -> {
+                            working = true
+                            result = null
+                            scope.launch {
+                                val outcome = onApply(find, replace, replace.isEmpty() && tidySpaces)
+                                working = false
+                                failed = outcome.replacements == 0
+                                result = outcome.message
+                            }
+                        }
                     }
                 }
             ) { Text(if (working) "Saving…" else "Apply") }

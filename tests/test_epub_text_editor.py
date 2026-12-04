@@ -136,6 +136,11 @@ class EditorContractTest(unittest.TestCase):
         self.assertIn('decodeNamedEntities', EDITOR)
         self.assertIn('"nbsp"', EDITOR)
 
+    def test_apply_is_never_a_dead_button(self):
+        self.assertIn('enabled = !working,', DIALOG)
+        self.assertIn('Type the text to correct in the first field.', DIALOG)
+        self.assertIn('Both fields say the same thing, so nothing would change.', DIALOG)
+
     def test_an_empty_replacement_is_offered_as_deletion(self):
         self.assertIn('leave empty to delete it', DIALOG)
         self.assertIn('Leaving this empty removes the text.', DIALOG)
