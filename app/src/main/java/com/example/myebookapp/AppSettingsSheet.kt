@@ -64,6 +64,8 @@ fun AppSettingsBottomSheet(
     var translationEnabled by remember { mutableStateOf(ThemePrefs.isOfflineTranslationEnabled(context)) }
     var autoScan by remember { mutableStateOf(ThemePrefs.isAutoScanOnOpen(context)) }
     var autoOpen by remember { mutableStateOf(autoOpenLastBook) }
+    // null is the everyday sheet; "features" is everything that is not the basic reader.
+    var openSection by remember { mutableStateOf<String?>(null) }
     var advancedEditing by remember { mutableStateOf(ThemePrefs.isAdvancedBookEditingEnabled(context)) }
     var pdfMetadata by remember { mutableStateOf(ThemePrefs.isPdfMetadataEnabled(context)) }
     var pdfRefreshStatus by remember { mutableStateOf<String?>(null) }
@@ -87,15 +89,25 @@ fun AppSettingsBottomSheet(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Settings", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (openSection != null) {
+                    TextButton(onClick = { openSection = null }) { Text("‹ Back") }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "Additional features",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.weight(1f))
+                } else {
+                    Text("Settings", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                }
                 TextButton(onClick = onDismiss) { Text("Done") }
             }
 
+
+if (openSection == null) {
             Spacer(modifier = Modifier.height(12.dp))
             SectionLabel("Appearance & Material You")
 
@@ -156,7 +168,6 @@ fun AppSettingsBottomSheet(
                 Switch(checked = amoledDark, onCheckedChange = onAmoledChange)
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("E-Reader Behavior")
 
             Row(
@@ -200,122 +211,6 @@ fun AppSettingsBottomSheet(
                 )
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            SectionLabel("Read Aloud (TTS)")
-            TtsSettingsSection()
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            SectionLabel("Offline Translation")
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Enable offline translation", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        if (TranslationAvailability.isAvailable)
-                            "Experimental, on-device. Models download only when requested."
-                        else "Not available yet in this build.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = translationEnabled,
-                    onCheckedChange = { enabled ->
-                        ThemePrefs.saveOfflineTranslationEnabled(context, enabled)
-                        translationEnabled = ThemePrefs.isOfflineTranslationEnabled(context)
-                    },
-                    enabled = TranslationAvailability.isAvailable
-                )
-            }
-
-            if (TranslationAvailability.isAvailable) TranslationPackSettings(enabled = translationEnabled)
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            SectionLabel("Book editor")
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Enable book editor", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "Adds Fix text and Chapters to the reader menu: correct words inside an EPUB, " +
-                            "and remove or reorder its chapters. This changes the book file itself, with no undo, " +
-                            "so back up first. Off unless you ask for it.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = advancedEditing,
-                    onCheckedChange = {
-                        ThemePrefs.saveAdvancedBookEditingEnabled(context, it)
-                        advancedEditing = ThemePrefs.isAdvancedBookEditingEnabled(context)
-                    }
-                )
-            }
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            SectionLabel("PDF details")
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Use PDF titles", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "Read the title and author a PDF carries inside the file, instead of naming it after the file. Values that look like a file name or a program's placeholder are ignored. Off by default; books you edit by hand are never overwritten.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = pdfMetadata,
-                    onCheckedChange = {
-                        ThemePrefs.savePdfMetadataEnabled(context, it)
-                        pdfMetadata = ThemePrefs.isPdfMetadataEnabled(context)
-                        pdfRefreshStatus = null
-                    }
-                )
-            }
-            if (pdfMetadata) {
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = {
-                        pdfRefreshing = true
-                        pdfRefreshStatus = "Reading PDFs…"
-                        scope.launch(Dispatchers.IO) {
-                            val applied = runCatching { PdfParser.refreshLibrary(context) }.getOrDefault(0)
-                            withContext(Dispatchers.Main) {
-                                pdfRefreshing = false
-                                pdfRefreshStatus = when {
-                                    applied == 0 -> "No PDF carried a usable title or author."
-                                    applied == 1 -> "1 value read from the PDFs."
-                                    else -> "$applied values read from the PDFs."
-                                }
-                            }
-                        }
-                    },
-                    enabled = !pdfRefreshing,
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Re-read PDFs already in the library") }
-                pdfRefreshStatus?.let {
-                    Spacer(Modifier.height(4.dp))
-                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(
-                    "Books whose details you edited by hand are left alone.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Converted EPUB folder")
 
             Text(
@@ -339,7 +234,6 @@ fun AppSettingsBottomSheet(
                 }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Added files")
             Text(
                 "Files added with Add File or opened from another app are copied into the app and also saved in Downloads/MyEbookApp.",
@@ -347,22 +241,6 @@ fun AppSettingsBottomSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            SectionLabel("Send to Kindle Email")
-
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = emailDraft,
-                    onValueChange = { emailDraft = it },
-                    placeholder = { Text("yourname@kindle.com") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = { onKindleEmailSave(emailDraft) }) { Text("Save") }
-            }
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Library Maintenance")
             OutlinedButton(onClick = onReadingStats, modifier = Modifier.fillMaxWidth()) {
                 Text("Reading Statistics")
@@ -482,7 +360,6 @@ fun AppSettingsBottomSheet(
                 Text("Converted original visibility")
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Updates")
             var updateCheck by remember { mutableStateOf(ThemePrefs.isUpdateCheckEnabled(context)) }
             val updateState by UpdateChecker.state.collectAsState()
@@ -560,7 +437,6 @@ fun AppSettingsBottomSheet(
                 TextButton(enabled = !updateState.checking, onClick = { checkNow() }) { Text("Check now") }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Backup & Restore")
             Text(
                 "Save your library entries, reading progress, favorites, shelves, covers and settings to a .zip file. Restore it on this phone or a new one. Book files stored in the app are optional.",
@@ -577,11 +453,153 @@ fun AppSettingsBottomSheet(
                 }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             // The version itself lives at the bottom of the side menu now.
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onCredits) { Text("Credits") }
             }
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable { openSection = "features" },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Additional features", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Read aloud, offline translation, book editor, PDF details, Send to Kindle",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+} else if (openSection == "features") {
+            SectionLabel("Read Aloud (TTS)")
+            TtsSettingsSection()
+
+            SectionLabel("Offline Translation")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Enable offline translation", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        if (TranslationAvailability.isAvailable)
+                            "Experimental, on-device. Models download only when requested."
+                        else "Not available yet in this build.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = translationEnabled,
+                    onCheckedChange = { enabled ->
+                        ThemePrefs.saveOfflineTranslationEnabled(context, enabled)
+                        translationEnabled = ThemePrefs.isOfflineTranslationEnabled(context)
+                    },
+                    enabled = TranslationAvailability.isAvailable
+                )
+            }
+
+            if (TranslationAvailability.isAvailable) TranslationPackSettings(enabled = translationEnabled)
+
+            SectionLabel("Book editor")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Enable book editor", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Adds Fix text and Chapters to the reader menu: correct words inside an EPUB, " +
+                            "and remove or reorder its chapters. This changes the book file itself, with no undo, " +
+                            "so back up first. Off unless you ask for it.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = advancedEditing,
+                    onCheckedChange = {
+                        ThemePrefs.saveAdvancedBookEditingEnabled(context, it)
+                        advancedEditing = ThemePrefs.isAdvancedBookEditingEnabled(context)
+                    }
+                )
+            }
+
+            SectionLabel("PDF details")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Use PDF titles", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Read the title and author a PDF carries inside the file, instead of naming it after the file. Values that look like a file name or a program's placeholder are ignored. Off by default; books you edit by hand are never overwritten.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = pdfMetadata,
+                    onCheckedChange = {
+                        ThemePrefs.savePdfMetadataEnabled(context, it)
+                        pdfMetadata = ThemePrefs.isPdfMetadataEnabled(context)
+                        pdfRefreshStatus = null
+                    }
+                )
+            }
+            if (pdfMetadata) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        pdfRefreshing = true
+                        pdfRefreshStatus = "Reading PDFs…"
+                        scope.launch(Dispatchers.IO) {
+                            val applied = runCatching { PdfParser.refreshLibrary(context) }.getOrDefault(0)
+                            withContext(Dispatchers.Main) {
+                                pdfRefreshing = false
+                                pdfRefreshStatus = when {
+                                    applied == 0 -> "No PDF carried a usable title or author."
+                                    applied == 1 -> "1 value read from the PDFs."
+                                    else -> "$applied values read from the PDFs."
+                                }
+                            }
+                        }
+                    },
+                    enabled = !pdfRefreshing,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Re-read PDFs already in the library") }
+                pdfRefreshStatus?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    "Books whose details you edited by hand are left alone.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            SectionLabel("Send to Kindle Email")
+
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = emailDraft,
+                    onValueChange = { emailDraft = it },
+                    placeholder = { Text("yourname@kindle.com") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(onClick = { onKindleEmailSave(emailDraft) }) { Text("Save") }
+            }
+}
+
         }
     }
 }

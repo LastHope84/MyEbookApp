@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.9]
+### Changed (experimental build)
+- Settings is two levels now. The everyday sheet keeps what a reader touches — appearance, reading behaviour, storage, library maintenance, updates, backup — and everything else lives behind **Additional features**: read aloud, offline translation, the book editor, PDF details and the Send to Kindle address. Nothing was removed; it moved one tap further away, and the sub-screen has its own header with a way back.
+
 ## [1.31.8]
 ### Fixed (experimental build)
 - **A zoomed page could not start a selection at all.** While zoomed, the pan gesture consumed every touch, so the long press that begins a selection never fired. One finger now pans only when there is nothing to select with it, and only once it has actually moved; a selection, once begun, keeps one-finger drags for itself, and two fingers still pan and zoom.

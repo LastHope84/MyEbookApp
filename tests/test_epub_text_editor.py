@@ -192,6 +192,18 @@ class EditorContractTest(unittest.TestCase):
         self.assertIn('private fun reopenAfterEdit()', READER)
         self.assertIn('Intent(this, ReaderActivity::class.java).apply { putExtra("book_uri", uri) }', READER)
 
+    def test_nothing_beyond_the_basic_reader_sits_on_the_first_screen(self):
+        settings = (SRC / 'AppSettingsSheet.kt').read_text()
+        self.assertIn('Additional features', settings)
+        # The sub-screen is where the extra tools live, behind one door.
+        feature_branch = settings[settings.index('} else if (openSection == "features") {'):]
+        for label in ('Read Aloud (TTS)', 'Offline Translation', 'Book editor', 'PDF details',
+                      'Send in Kindle Email'.replace(' in ', ' to ')):
+            self.assertIn(label, feature_branch)
+        main_branch = settings[settings.index('if (openSection == null) {'):settings.index('} else if (openSection == "features") {')]
+        self.assertNotIn('Read Aloud (TTS)', main_branch)
+        self.assertNotIn('Offline Translation', main_branch)
+
     def test_the_tools_stay_hidden_until_asked_for(self):
         prefs = (SRC / 'AppTheme.kt').read_text()
         self.assertIn('getBoolean(KEY_ADVANCED_EDITING, false)', prefs)
