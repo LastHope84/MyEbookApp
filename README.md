@@ -4,9 +4,12 @@ MyEbookApp is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.29.2** (Android 8.0 or later, arm64-v8a).
-An experimental build, **1.30.0**, adds in-book text correction; it is a GitHub
-pre-release and is not offered to installed copies.
+Stable release: **1.30.3** (Android 8.0 or later, arm64-v8a).
+1.30.3 adds **in-book text correction**: select a passage in an EPUB and choose
+**Fix text…** to correct it inside the file, or **Fix text in this book…** to
+replace a word everywhere it appears, including deleting it. Only the words
+change — styles, images, chapters and the table of contents are untouched — and
+the book reopens in one tap afterwards.
 1.29.2 puts the words of a two-column PDF back into reading order, so a
 selection no longer jumps into the other column.
 1.29.1 fixes the action row in a book's details, where the Highlights label
@@ -90,6 +93,10 @@ Every release is listed in [CHANGELOG.md](CHANGELOG.md).
   table of contents, in-book search, rotation, and appearance controls for
   theme, font, size, spacing and margins. The OpenDyslexic, Accessible DfA and
   iA Writer Duospace fonts are included.
+- **Fix text in a book** (EPUB): correct a typo or a mangled OCR word in the
+  book itself, or replace it everywhere, without touching the markup. Leave the
+  replacement empty to delete the text. Make a backup first: the book is edited
+  in place.
 - **Highlights**: select a passage in an EPUB or PDF and keep it with its
   chapter, date and colour. In a PDF, drag after the long press to stretch the
   selection over several words. Open the book's details to read, copy, share,
