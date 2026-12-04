@@ -5,6 +5,8 @@ reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
 Stable release: **1.29.2** (Android 8.0 or later, arm64-v8a).
+An experimental build, **1.30.0-experimental**, adds in-book text correction; it
+is a GitHub pre-release and is not offered to installed copies.
 1.29.2 puts the words of a two-column PDF back into reading order, so a
 selection no longer jumps into the other column.
 1.29.1 fixes the action row in a book's details, where the Highlights label

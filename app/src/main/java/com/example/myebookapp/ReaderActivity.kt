@@ -89,6 +89,7 @@ class ReaderActivity : FragmentActivity() {
         private const val MENU_DEFINE_ID = 9001
         private const val MENU_TRANSLATE_ID = 9002
         private const val MENU_QUOTE_ID = 9003
+        private const val MENU_FIX_TEXT_ID = 9004
 
         // Readium calls pagination after the resource is ready, but images/fonts can
         // still change its layout. An uncertain rendering must not finish the book.
@@ -173,6 +174,12 @@ class ReaderActivity : FragmentActivity() {
     private var bookmarks by mutableStateOf<List<BookmarkEntity>>(emptyList())
     private var showAppearance by mutableStateOf(false)
     private var showSearch by mutableStateOf(false)
+    // Experimental: correcting the words inside the book itself.
+    private var showTextFix by mutableStateOf(false)
+    private var textFixFind by mutableStateOf("")
+    private var textFixWholeBook by mutableStateOf(true)
+    private var textFixHref by mutableStateOf<String?>(null)
+    private var readerFileUri: Uri? = null
     private var tocEntries by mutableStateOf<List<TocEntry>>(emptyList())
 
     private var currentPosition by mutableIntStateOf(0)
@@ -201,6 +208,7 @@ class ReaderActivity : FragmentActivity() {
             return
         }
         currentBookUriString = bookUri.toString()
+        readerFileUri = bookUri
 
         appThemeMode = ThemePrefs.getMode(this)
         settings = ReaderSettingsStore.load(this)
@@ -295,6 +303,15 @@ class ReaderActivity : FragmentActivity() {
                                 showAppearance = true
                             },
                             onOpenQuotes = if (bookEntity != null) ({ interactionTick++; showQuotes = true }) else null,
+                            // Only a reflowable EPUB has text the app can rewrite;
+                            // a PDF's words live inside a rendered page.
+                            onFixText = if (bookEntity?.format == "EPUB") ({
+                                interactionTick++
+                                textFixFind = ""
+                                textFixWholeBook = true
+                                textFixHref = null
+                                showTextFix = true
+                            }) else null,
                             onAddBookmark = if (bookEntity != null) ({ addBookmark() }) else null,
                             onOpenBookmarks = if (bookEntity != null) ({ interactionTick++; showBookmarks = true }) else null,
                             ttsState = ttsState,
@@ -332,6 +349,38 @@ class ReaderActivity : FragmentActivity() {
                                 lifecycleScope.launch(Dispatchers.IO) {
                                     AppDatabase.getInstance(this@ReaderActivity).bookDao().setQuoteColor(quote.id, color)
                                 }
+                            }
+                        )
+                    }
+
+                    val fixBook = bookEntity
+                    if (showTextFix && fixBook != null && readerFileUri != null) {
+                        EpubTextFixDialog(
+                            initialFind = textFixFind,
+                            wholeBook = textFixWholeBook,
+                            onDismiss = {
+                                showTextFix = false
+                                interactionTick++
+                            },
+                            onApply = { find, replace ->
+                                val outcome = withContext(Dispatchers.IO) {
+                                    EpubTextEditor.replace(
+                                        context = this@ReaderActivity,
+                                        uri = readerFileUri!!,
+                                        find = find,
+                                        replaceWith = replace,
+                                        scope = if (textFixWholeBook) EpubTextEditor.Scope.BOOK
+                                        else EpubTextEditor.Scope.CHAPTER,
+                                        chapterHref = textFixHref
+                                    )
+                                }
+                                if (outcome.succeeded) {
+                                    // The stored copy of this book's text is now stale.
+                                    withContext(Dispatchers.IO) {
+                                        TextIndex.invalidate(this@ReaderActivity, fixBook.id)
+                                    }
+                                }
+                                outcome
                             }
                         )
                     }
@@ -643,6 +692,7 @@ class ReaderActivity : FragmentActivity() {
                     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
                         menu.add(0, MENU_DEFINE_ID, 0, "Define")
                         menu.add(0, MENU_QUOTE_ID, 1, "Highlight")
+                        menu.add(0, MENU_FIX_TEXT_ID, 3, "Fix text…")
                         if (ThemePrefs.isOfflineTranslationEnabled(this@ReaderActivity) && TranslationRuntime.isAvailable()) {
                             menu.add(0, MENU_TRANSLATE_ID, 2, "Translate offline")
                         }
@@ -663,6 +713,18 @@ class ReaderActivity : FragmentActivity() {
                         }
                         if (item.itemId == MENU_QUOTE_ID) {
                             saveSelectionQuote(mode)
+                            return true
+                        }
+                        if (item.itemId == MENU_FIX_TEXT_ID) {
+                            // The selection as it stands is what the reader means
+                            // to correct, and only in the chapter it came from.
+                            val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment
+                            val selection = nav?.currentSelection()?.locator
+                            textFixFind = selection?.text?.highlight?.trim().orEmpty()
+                            textFixHref = selection?.href?.toString()
+                            textFixWholeBook = false
+                            mode.finish()
+                            showTextFix = true
                             return true
                         }
                         if (item.itemId == MENU_TRANSLATE_ID) {

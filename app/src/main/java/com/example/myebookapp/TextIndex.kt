@@ -62,6 +62,13 @@ object TextIndex {
      * Rebuilds the whole index. Cancelling the coroutine stops between books, so
      * a partial index is still a usable one.
      */
+    /** Drops one book from the index, after its text was edited in place. */
+    suspend fun invalidate(context: Context, bookId: Long): Unit = withContext(Dispatchers.IO) {
+        runCatching {
+            writable(context).execSQL("DELETE FROM book_text_fts WHERE bookId = ?", arrayOf(bookId.toString()))
+        }
+    }
+
     suspend fun build(
         context: Context,
         onProgress: (done: Int, total: Int, title: String) -> Unit = { _, _, _ -> }

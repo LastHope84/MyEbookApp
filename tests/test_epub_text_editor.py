@@ -1,0 +1,122 @@
+"""Correcting words inside an EPUB without touching its markup.
+
+This mirrors the text-node walk in EpubTextEditor.kt: a replacement is applied to
+the characters inside paragraphs and headings only, never to tags, attributes or
+stylesheets. The Kotlin uses org.w3c.dom; here Python's DOM does the same job, so
+the behaviour being checked is the same one.
+
+The real risk with this feature is not the replacement itself but where it can
+land: inside a <script>, across an <i>, or in a file the reader never sees. Those
+are the cases tested.
+"""
+import re
+import unittest
+from pathlib import Path
+from xml.dom import minidom
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = (ROOT / 'app/src/main/java/com/example/myebookapp')
+EDITOR = (SRC / 'EpubTextEditor.kt').read_text()
+DIALOG = (SRC / 'EpubTextFixDialog.kt').read_text()
+READER = (SRC / 'ReaderActivity.kt').read_text()
+
+CHAPTER = '''<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Cicheto</title>
+<style>p.cicheto { color: #cicheto; }</style></head>
+<body><p>Si serve su pane, su <i>stuzzicadenti</i> o su carta da formaggio.</p>
+<p>Un altro cicheto, per sicurezza.</p>
+<script>var cicheto = "cicheto";</script>
+</body></html>'''
+
+
+def text_nodes(node, into):
+    if node.nodeType == node.TEXT_NODE:
+        into.append(node)
+        return
+    if node.nodeType == node.ELEMENT_NODE and node.tagName.lower() in ('script', 'style'):
+        return
+    for child in node.childNodes:
+        text_nodes(child, into)
+
+
+def replace_in_document(source, find, replacement):
+    document = minidom.parseString(source)
+    nodes = []
+    text_nodes(document, nodes)
+    count = 0
+    for node in nodes:
+        if find not in node.data:
+            continue
+        count += node.data.count(find)
+        node.data = node.data.replace(find, replacement)
+    return document, count
+
+
+class TextNodeOnlyTest(unittest.TestCase):
+    def test_words_are_replaced(self):
+        document, count = replace_in_document(CHAPTER, 'cicheto', 'cicheto corretto')
+        self.assertEqual(count, 1)
+        self.assertIn('Un altro cicheto corretto', document.toxml())
+
+    def test_markup_is_never_touched(self):
+        document, _ = replace_in_document(CHAPTER, 'cicheto', 'bacaro')
+        xml = document.toxml()
+        self.assertIn('<i>stuzzicadenti</i>', xml)
+        self.assertIn('xmlns="http://www.w3.org/1999/xhtml"', xml)
+        self.assertIn('<title>', xml)
+
+    def test_a_stylesheet_is_left_alone(self):
+        document, count = replace_in_document(CHAPTER, '#cicheto', '#bacaro')
+        self.assertEqual(count, 0)
+        self.assertIn('#cicheto', document.toxml())
+
+    def test_a_script_is_left_alone(self):
+        _, count = replace_in_document(CHAPTER, '"cicheto"', '"bacaro"')
+        self.assertEqual(count, 0)
+
+    def test_a_phrase_split_by_italics_is_not_half_replaced(self):
+        # "su stuzzicadenti" spans a tag, so the plain text never contains it.
+        _, count = replace_in_document(CHAPTER, 'su stuzzicadenti', 'su stecchini')
+        self.assertEqual(count, 0)
+
+    def test_every_occurrence_in_a_document_is_counted(self):
+        source = '<html><body><p>cicheto e cicheto</p><p>cicheto</p></body></html>'
+        document, count = replace_in_document(source, 'cicheto', 'bacaro')
+        self.assertEqual(count, 3)
+        self.assertNotIn('cicheto', document.toxml())
+
+
+class EditorContractTest(unittest.TestCase):
+    def test_only_text_nodes_are_rewritten(self):
+        self.assertIn('node.nodeType == Node.TEXT_NODE', EDITOR)
+        self.assertIn('node.nodeValue = text.replace(find, replaceWith)', EDITOR)
+
+    def test_scripts_and_styles_are_skipped(self):
+        self.assertIn('name == "script" || name == "style"', EDITOR)
+
+    def test_the_same_text_is_refused(self):
+        self.assertIn('if (needle == replaceWith) return Outcome(message = "The two texts are the same.")', EDITOR)
+
+    def test_the_mimetype_entry_stays_stored_and_first(self):
+        entry = EDITOR[EDITOR.index('private fun repack'):EDITOR.index('private fun writeBack')]
+        self.assertIn('ZipEntry.STORED', entry)
+        self.assertLess(entry.index('mimetype'), entry.index('for (original in src.entries())'))
+
+    def test_html_named_entities_are_decoded_before_giving_up(self):
+        self.assertIn('decodeNamedEntities', EDITOR)
+        self.assertIn('"nbsp"', EDITOR)
+
+    def test_the_feature_is_marked_experimental(self):
+        overlays = (SRC / 'ReaderOverlays.kt').read_text()
+        self.assertIn('Fix text in this book (experimental)', overlays)
+        self.assertIn('Experimental. Only the words change', DIALOG)
+
+    def test_it_is_offered_for_epub_only(self):
+        self.assertIn('onFixText = if (bookEntity?.format == "EPUB")', READER)
+
+    def test_the_stored_text_index_is_dropped_after_an_edit(self):
+        self.assertIn('TextIndex.invalidate(this@ReaderActivity, fixBook.id)', READER)
+
+
+if __name__ == '__main__':
+    unittest.main()
