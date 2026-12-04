@@ -457,7 +457,7 @@ fun AppSettingsBottomSheet(
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                            SectionLabel("E-Reader Behavior")
+            SectionLabel("E-Reader Behavior")
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -503,7 +503,7 @@ fun AppSettingsBottomSheet(
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                            SectionLabel("Converted EPUB folder")
+            SectionLabel("Converted EPUB folder")
 
                             Text(
                                 text = convertedOutputUri?.let { FileOpener.formatReadablePath(it) }
@@ -529,7 +529,7 @@ fun AppSettingsBottomSheet(
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                            SectionLabel("Added files")
+            SectionLabel("Added files")
                             Text(
                                 "Files added with Add File or opened from another app are copied into the app and also saved in Downloads/MyEbookApp.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -569,7 +569,7 @@ fun AppSettingsBottomSheet(
                             }
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                            SectionLabel("Backup & Restore")
+            SectionLabel("Backup & Restore")
                             Text(
                                 "Save your library entries, reading progress, favorites, shelves, covers and settings to a .zip file. Restore it on this phone or a new one. Book files stored in the app are optional.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -585,9 +585,9 @@ fun AppSettingsBottomSheet(
                                 }
                             }
 
-            
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                            SectionLabel("Updates")
+                            
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            SectionLabel("Updates")
                             var updateCheck by remember { mutableStateOf(ThemePrefs.isUpdateCheckEnabled(context)) }
                             val updateState by UpdateChecker.state.collectAsState()
                             fun checkNow() {
@@ -666,6 +666,7 @@ fun AppSettingsBottomSheet(
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                
 
                 // The version lives at the bottom of the side menu.
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
