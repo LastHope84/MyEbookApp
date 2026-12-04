@@ -116,8 +116,9 @@ jobs:
         # the stable release asset.
         # Only a release tag promotes the download everyone is pointed at. A
         # build from main may be experimental, and it must never replace the
-        # stable asset, nor the update the app offers.
-        if: startsWith(github.ref, 'refs/tags/v') && env.APP_ID == 'io.github.LastHope1984.myebookapp'
+        # stable asset, nor the update the app offers. A tag whose name says
+        # experimental is a test build too: it gets its own pre-release instead.
+        if: startsWith(github.ref, 'refs/tags/v') && env.APP_ID == 'io.github.LastHope1984.myebookapp' && !contains(github.ref_name, 'experimental')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -146,10 +147,19 @@ jobs:
             "MyEbookApp is a personal Android ebook reader for EPUB, CBZ/CBR comics and PDF, with offline translation and MOBI/AZW3 conversion." \
             "Built from commit $GITHUB_SHA." \
             "Features: $APP_FEATURES")
+          # A test build is marked as one: it must not become the release the
+          # project points readers at, and GitHub must not badge it as latest.
+          PRE_RELEASE=()
+          if [[ "$GITHUB_REF_NAME" == *experimental* ]]; then
+            PRE_RELEASE=(--prerelease --latest=false)
+            NOTES=$(printf '%s\n\n%s' "Experimental test build. Everything here is unproven: keep the stable build installed unless you are testing it." "$NOTES")
+          fi
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
             gh release upload "${GITHUB_REF_NAME}" "MyEbookApp-${GITHUB_REF_NAME}.apk" --clobber
+            gh release edit "${GITHUB_REF_NAME}" --notes "$NOTES" ${PRE_RELEASE[@]+"${PRE_RELEASE[@]}"}
           else
             gh release create "${GITHUB_REF_NAME}" "MyEbookApp-${GITHUB_REF_NAME}.apk" \
               --title "MyEbookApp ${GITHUB_REF_NAME}" \
-              --notes "$NOTES"
+              --notes "$NOTES" \
+              ${PRE_RELEASE[@]+"${PRE_RELEASE[@]}"}
           fi
