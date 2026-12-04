@@ -716,15 +716,7 @@ class ReaderActivity : FragmentActivity() {
                             return true
                         }
                         if (item.itemId == MENU_FIX_TEXT_ID) {
-                            // The selection as it stands is what the reader means
-                            // to correct, and only in the chapter it came from.
-                            val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment
-                            val selection = nav?.currentSelection()?.locator
-                            textFixFind = selection?.text?.highlight?.trim().orEmpty()
-                            textFixHref = selection?.href?.toString()
-                            textFixWholeBook = false
-                            mode.finish()
-                            showTextFix = true
+                            fixSelectedText(mode)
                             return true
                         }
                         if (item.itemId == MENU_TRANSLATE_ID) {
@@ -1062,6 +1054,33 @@ class ReaderActivity : FragmentActivity() {
         nav.go(locator)
         showControls = false
         applyImmersiveSystemBars()
+    }
+
+    /** Opens the correction dialog on the passage under the selection. */
+    private fun fixSelectedText(mode: ActionMode) {
+        lifecycleScope.launch {
+            val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment
+            val locator = try {
+                nav?.currentSelection()?.locator
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            } finally {
+                mode.finish()
+            }
+            if (locator == null) {
+                android.widget.Toast.makeText(
+                    this@ReaderActivity, "Could not read the selected text.", android.widget.Toast.LENGTH_SHORT
+                ).show()
+                return@launch
+            }
+            nav?.clearSelection()
+            textFixFind = locator.text?.highlight?.trim().orEmpty()
+            textFixHref = locator.href.toString()
+            textFixWholeBook = false
+            showTextFix = true
+        }
     }
 
     private fun saveSelectionQuote(mode: ActionMode) {
