@@ -120,7 +120,18 @@ class PdfSelectionTest(unittest.TestCase):
         self.assertIn('max(current.anchor, target)', PAGE)
 
     def test_dragging_does_nothing_when_there_is_no_selection(self):
-        self.assertIn('if (current == null || current.pageIndex != index || scale > 1.01f)', PAGE)
+        self.assertIn('current == null || current.pageIndex != index || dragMode == PdfDragMode.None', PAGE)
+        self.assertIn('PdfDragMode.None', PAGE)
+
+    def test_zooming_no_longer_blocks_stretching(self):
+        stretch = PAGE[PAGE.index('Stretching a selection'):PAGE.index('awaitEachGesture')]
+        self.assertNotIn('scale > 1.01f', stretch)
+
+    def test_each_handle_moves_its_own_end(self):
+        self.assertIn('nearHandle(start, current, startHandle = true)', PAGE)
+        self.assertIn('PdfDragMode.Start -> {', PAGE)
+        self.assertIn('start = min(target, current.endWord)', PAGE)
+        self.assertIn('end = max(target, current.startWord)', PAGE)
 
     def test_the_ends_of_a_selection_are_drawn_as_handles(self):
         self.assertIn('Handles at both ends', PAGE)

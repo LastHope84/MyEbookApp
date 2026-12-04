@@ -422,6 +422,9 @@ private data class PdfSelection(
 
 private data class PdfSearchResult(val page: Int, val snippet: String)
 
+/** What a drag is currently moving: a handle, or the selection as a whole. */
+private enum class PdfDragMode { None, Start, End, Anchor }
+
 private sealed class PageState {
     object Loading : PageState()
     class Ready(val bitmap: Bitmap) : PageState()
@@ -1208,6 +1211,7 @@ private fun DocumentPage(
         value = loader.load(index)?.let { PageState.Ready(it) } ?: PageState.Failed
     }
     var scale by remember(index) { mutableFloatStateOf(1f) }
+    var dragMode by remember(index) { mutableStateOf(PdfDragMode.None) }
     var pan by remember(index) { mutableStateOf(Offset.Zero) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val context = LocalContext.current
@@ -1263,6 +1267,44 @@ private fun DocumentPage(
             }
         }
         return if (best >= 0 && bestDistance <= 48f * 48f) best else null
+    }
+
+    /** Where a handle sits on screen, in the same coordinates as a touch. */
+    fun handleCentre(word: PdfWord, top: Boolean): Offset {
+        val text = pageText ?: return Offset.Zero
+        if (text.pageWidth <= 0f || text.pageHeight <= 0f || size.width == 0) return Offset.Zero
+        val fit = min(size.width / text.pageWidth, size.height / text.pageHeight)
+        val dx = (size.width - text.pageWidth * fit) / 2f
+        val dy = (size.height - text.pageHeight * fit) / 2f
+        val radius = (word.height * fit * 0.45f).coerceIn(6f, 22f)
+        val content = Offset(
+            dx + (word.x + word.width) * fit,
+            dy + (word.y + word.height) * fit + radius * 0.6f
+        )
+        if (scale <= 1f) return content
+        val centre = Offset(size.width / 2f, size.height / 2f)
+        return Offset(
+            (content.x - centre.x) * scale + centre.x + pan.x,
+            (content.y - centre.y) * scale + centre.y + pan.y
+        )
+    }
+
+    fun nearHandle(position: Offset, selection: PdfSelection, startHandle: Boolean): Boolean {
+        val text = pageText ?: return false
+        val index = if (startHandle) selection.startWord else selection.endWord
+        val word = text.words.getOrNull(index) ?: return false
+        // A generous radius: a handle you have to find exactly is a handle that
+        // does not work on a phone.
+        val radius = (word.height * 0.9f).coerceIn(18f, 46f)
+        val centre = if (startHandle) {
+            val first = text.words.getOrNull(selection.startWord.coerceIn(0, text.words.lastIndex)) ?: return false
+            handleCentre(first, top = false).let { Offset(it.x - first.width * 0.5f, it.y) }
+        } else {
+            handleCentre(word, top = false)
+        }
+        val dx = position.x - centre.x
+        val dy = position.y - centre.y
+        return dx * dx + dy * dy <= radius * radius
     }
 
     fun selectWordAt(position: Offset): Boolean {
@@ -1330,18 +1372,46 @@ private fun DocumentPage(
                     }
                 )
             }
-            // Stretching a selection. Only active while a selection exists and
-            // the page is not zoomed, so a normal drag still does nothing.
+            // Stretching a selection. Works while zoomed too: wordAt() maps the
+            // touch back through the zoom and pan, so the page coordinate is the
+            // same either way. Dragging one of the two handles moves that end and
+            // leaves the other alone; dragging from anywhere else grows the
+            // selection from the word that was originally pressed.
             .pointerInput(index, pageText) {
                 detectDragGestures(
+                    onDragStart = { start ->
+                        val current = selectionState
+                        dragMode = when {
+                            current == null || current.pageIndex != index -> PdfDragMode.None
+                            nearHandle(start, current, startHandle = true) -> PdfDragMode.Start
+                            nearHandle(start, current, startHandle = false) -> PdfDragMode.End
+                            else -> PdfDragMode.Anchor
+                        }
+                    },
+                    onDragEnd = { dragMode = PdfDragMode.None },
+                    onDragCancel = { dragMode = PdfDragMode.None },
                     onDrag = drag@{ change, _ ->
                         val current = selectionState
-                        if (current == null || current.pageIndex != index || scale > 1.01f) {
+                        if (current == null || current.pageIndex != index || dragMode == PdfDragMode.None) {
                             return@drag
                         }
                         val target = wordAt(change.position) ?: return@drag
-                        val start = min(current.anchor, target)
-                        val end = max(current.anchor, target)
+                        val start: Int
+                        val end: Int
+                        when (dragMode) {
+                            PdfDragMode.Start -> {
+                                start = min(target, current.endWord)
+                                end = current.endWord
+                            }
+                            PdfDragMode.End -> {
+                                start = current.startWord
+                                end = max(target, current.startWord)
+                            }
+                            else -> {
+                                start = min(current.anchor, target)
+                                end = max(current.anchor, target)
+                            }
+                        }
                         if (start != current.startWord || end != current.endWord) {
                             onSelectionState(
                                 current.copy(

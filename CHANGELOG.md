@@ -3,6 +3,11 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.7]
+### Fixed (experimental build)
+- **The selection handles now work as handles.** Dragging the round handle at either end moves that end and leaves the other alone; dragging anywhere else still grows the selection from the word originally pressed. Before this the handles were decoration, and dragging one re-anchored from the first long press, which made the range jump to the wrong side.
+- **Stretching works while the page is zoomed.** It was explicitly disabled above 1x zoom, which left no way to select text on a page you had pinched in. The touch is mapped back through the zoom and pan, so the word under your finger is found either way.
+
 ## [1.31.6]
 ### Changed (experimental build)
 - The switch is called **Enable book editor**, under a **Book editor** heading, instead of "Edit books themselves" under "Advanced book editing". Same behaviour, plainer words.
