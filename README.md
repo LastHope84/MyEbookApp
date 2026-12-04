@@ -4,27 +4,17 @@ LivreCat (formerly MyEbookApp) is a personal Android ebook reader and library. I
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.30.3** (Android 8.0 or later, arm64-v8a).
-1.30.3 adds **in-book text correction**: select a passage in an EPUB and choose
-**Fix text…** to correct it inside the file, or **Fix text in this book…** to
-replace a word everywhere it appears, including deleting it. Only the words
-change — styles, images, chapters and the table of contents are untouched — and
-the book reopens in one tap afterwards.
-1.29.2 puts the words of a two-column PDF back into reading order, so a
-selection no longer jumps into the other column.
-1.29.1 fixes the action row in a book's details, where the Highlights label
-wrapped and stretched its button.
-1.29.0 lets a PDF selection be stretched: long press a word, then drag, and the
-range grows from there with a handle at each end. Saving a passage is now
-called **Highlight** rather than Quote, with the list following suit.
-1.28.3 makes PDF word selection exact: when a line's spaces are real glyphs,
-the reader splits on them instead of measuring the gaps between words, which in
-such files are almost zero. The installed version now sits at the bottom of the
-side menu. 1.28.2 widened the threshold ladder for PDF word splitting, for files whose lines
-are drawn whole and whose letters are spaced widely enough that the earlier
-thresholds sat above the word gaps; it also logs the gap measurements when a
-long press still catches more than a word. 1.28.1 fixed files whose font
-declares a wide, or no, space width.
+Stable release: **1.31.12** — the app is called **LivreCat** (Android 8.0 or
+later, arm64-v8a). The package is unchanged, so it installs over earlier builds
+as an ordinary update.
+
+1.31.12 gathers everything built as experimental releases: PDF word selection
+that survives awkward files, zoomed pages and draggable handles; Go to page with
+the book's own page labels; opt-in PDF titles; in-book text correction; a
+chapter list with removal and reordering; metadata and covers written into the
+EPUB itself; and Settings split into an everyday sheet with **Additional
+features** and **Library maintenance** as their own pages.
+
 1.28.0 adds **Use PDF titles**, an opt-in setting that reads a PDF's own title
 and author instead of naming it after the file, with a re-read action for PDFs
 already imported and a filter that ignores values which are only a file name or
