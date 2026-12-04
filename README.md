@@ -153,6 +153,11 @@ Prebuilt APKs are debug-signed and published in two places:
 - GitHub Actions also keeps each build as the `MyEbookApp-debug-apk` artifact
   for 14 days: <https://github.com/LastHope84/MyEbookApp/actions/workflows/build.yml>
 
+The signing keystore is not in this repository, and neither is its password: CI
+restores the keystore from a `KEYSTORE_BASE64` secret and reads the password from
+`KEYSTORE_PASSWORD`, passed to Gradle as `MYEBOOKAPP_KEYSTORE_PASSWORD`. A build
+without either is unsigned rather than failing, so contributors can still compile.
+
 Android only accepts an update when the signing certificate matches the
 installed app. Uninstalling to switch signatures can delete the library,
 progress and app-private files, so make a backup first.

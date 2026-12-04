@@ -149,6 +149,32 @@ class CoverEmbeddingTest(unittest.TestCase):
         self.assertIn('Saved in the app and inside the book.', self.MAIN)
 
 
+class SecretsTest(unittest.TestCase):
+    """Nothing secret belongs in a public repository."""
+
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_no_signing_password_in_the_build_files(self):
+        for name in ('app/build.gradle.kts', 'build.gradle.kts', '.github/workflows/build.yml'):
+            text = (self.ROOT / name).read_text()
+            for word in ('storePassword = "', 'keyPassword = "'):
+                if word in text:
+                    self.assertNotRegex(
+                        text, word + r'[^"$]+"',
+                        f'{name} contains a literal password'
+                    )
+
+    def test_the_password_comes_from_a_property_or_the_environment(self):
+        gradle = (self.ROOT / 'app/build.gradle.kts').read_text()
+        self.assertIn('providers.gradleProperty("persistentKeystorePassword")', gradle)
+        self.assertIn('System.getenv("MYEBOOKAPP_KEYSTORE_PASSWORD")', gradle)
+        self.assertIn('password.isNotBlank()', gradle)
+
+    def test_the_workflow_passes_it_from_a_secret(self):
+        workflow = (self.ROOT / '.github/workflows/build.yml').read_text()
+        self.assertIn('MYEBOOKAPP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}', workflow)
+
+
 class EditorContractTest(unittest.TestCase):
     def test_only_text_nodes_are_rewritten(self):
         self.assertIn('node.nodeType == Node.TEXT_NODE', EDITOR)

@@ -41,9 +41,25 @@ android {
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
     signingConfigs {
+        // The password is never in the source. It comes from a Gradle property or
+        // the environment, both of which CI fills from a repository secret; a
+        // contributor without either simply gets an unsigned build instead of a
+        // hardcoded secret in a public repository.
         create("persistentDebug") {
             val ks = file("persistent.keystore")
-            if (ks.exists()) { storeFile = ks; storePassword = "android123"; keyAlias = "myebook"; keyPassword = "android123" }
+            val password = providers.gradleProperty("persistentKeystorePassword").orNull
+                ?: System.getenv("MYEBOOKAPP_KEYSTORE_PASSWORD")
+                ?: ""
+            if (ks.exists() && password.isNotBlank()) {
+                storeFile = ks
+                storePassword = password
+                keyAlias = providers.gradleProperty("persistentKeyAlias").orNull
+                    ?: System.getenv("MYEBOOKAPP_KEY_ALIAS")
+                    ?: "myebook"
+                keyPassword = providers.gradleProperty("persistentKeyPassword").orNull
+                    ?: System.getenv("MYEBOOKAPP_KEY_PASSWORD")
+                    ?: password
+            }
         }
     }
     buildTypes {

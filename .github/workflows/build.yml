@@ -57,6 +57,16 @@ jobs:
         with:
           gradle-version: 8.13
 
+      - name: Provide the signing password
+        # The keystore's password is not in the repository; it is a secret like
+        # the keystore itself. Without it the build still runs, unsigned.
+        env:
+          MYEBOOKAPP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$MYEBOOKAPP_KEYSTORE_PASSWORD" ]; then
+            echo "::warning::KEYSTORE_PASSWORD is not set; this build will not be signed."
+          fi
+
       - name: Build compatible Foxlet engine from pinned source
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.31.6"
@@ -79,9 +89,13 @@ jobs:
           cp "$RUNNER_TEMP/foxlet-source/foxlet/build/outputs/aar/foxlet-release.aar" "$RUNNER_TEMP/foxlet.aar"
 
       - name: Run unit tests
+        env:
+          MYEBOOKAPP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: ./gradlew testDebugUnitTest
 
       - name: Build APK
+        env:
+          MYEBOOKAPP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: ./gradlew assembleRelease -PfoxletAar="$RUNNER_TEMP/foxlet.aar" -PappId="$APP_ID" -PappLabel="$APP_LABEL"
 
       - name: Upload APK
