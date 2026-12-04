@@ -90,7 +90,7 @@ class PdfSpeech(
         }
         pending = then
         if (existing != null) return
-        val created = TextToSpeech(context) { status ->
+        val created = TextToSpeech(context, TtsPrefs.engine(context)) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 ready = true
                 runCatching { TtsPrefs.apply(engine, context) }
@@ -118,7 +118,7 @@ class PdfSpeech(
             } else {
                 scope.launch(Dispatchers.Main) {
                     pending = null
-                    onError("Text-to-speech is not available on this phone.")
+                    onError("${TtsPrefs.engineLabel(context)} could not be started. Choose another speech engine in Settings, under Read aloud.")
                 }
             }
         }

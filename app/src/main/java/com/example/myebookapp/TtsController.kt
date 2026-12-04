@@ -59,6 +59,7 @@ class TtsController(
     private var lastSpeakKey = ""
     private var lastSpeakAt = 0L
     private var loadedLinkIndex = -1
+    private var stallGuard: Job? = null
 
     val currentState: TtsState get() = state
 
@@ -94,6 +95,8 @@ class TtsController(
     fun stop() {
         job?.cancel()
         job = null
+        stallGuard?.cancel()
+        stallGuard = null
         loadedLinkIndex = -1
         pageEndOffset = null
         engine?.stop()
@@ -119,17 +122,20 @@ class TtsController(
         }
         pendingStart = then
         if (existing != null) return
-        engine = TextToSpeech(context) { status ->
+        engine = TextToSpeech(context, TtsPrefs.engine(context)) { status ->
             ready = status == TextToSpeech.SUCCESS
             if (!ready) {
-                onError("Text-to-speech is not available on this phone. Install or enable a speech engine such as Google Text-to-Speech.")
+                onError(
+                    "${TtsPrefs.engineLabel(context)} could not be started. " +
+                        "Choose another speech engine in Settings, under Read aloud."
+                )
                 setState(TtsState.IDLE)
                 return@TextToSpeech
             }
             val instance = engine
             instance?.setOnUtteranceProgressListener(progressListener)
             if (!TtsPrefs.apply(instance, context)) {
-                onError("The chosen voice or language is not installed. Choose another voice in Settings, under Read Aloud.")
+                onError("No speech engine is available. Install or enable one, such as SherpaTTS or Google Text-to-Speech.")
                 setState(TtsState.IDLE)
                 return@TextToSpeech
             }
@@ -228,13 +234,39 @@ class TtsController(
         LibraryScanner.logTts(context, "speak $key ${chunk.text.take(60)}")
         instance.speak(chunk.text, TextToSpeech.QUEUE_ADD, null, currentUtterance)
         setState(TtsState.PLAYING)
+        watchForSilence(currentUtterance)
+    }
+
+    /**
+     * Some engines accept text and then say nothing — a handset engine with no
+     * voice model chosen does exactly that, and the progress callbacks never
+     * arrive, so playback would wait forever. If an utterance has not begun
+     * within a reasonable time, say so instead of hanging.
+     */
+    private fun watchForSilence(utterance: String) {
+        stallGuard?.cancel()
+        stallGuard = scope.launch(Dispatchers.Main) {
+            kotlinx.coroutines.delay(15_000)
+            if (state != TtsState.PLAYING || currentUtterance != utterance) return@launch
+            LibraryScanner.logTts(context, "no speech from $utterance")
+            onError(
+                "${TtsPrefs.engineLabel(context)} accepted the text but did not start reading. " +
+                    "Check its own settings — SherpaTTS, for example, needs a language model " +
+                    "chosen inside its app."
+            )
+            stop()
+        }
     }
 
     private val progressListener = object : UtteranceProgressListener() {
-        override fun onStart(utteranceId: String?) = Unit
+        override fun onStart(utteranceId: String?) {
+            // Speech has begun: the stall guard has done its job.
+            if (utteranceId == currentUtterance) stallGuard?.cancel()
+        }
 
         override fun onDone(utteranceId: String?) {
             if (utteranceId != currentUtterance) return
+            stallGuard?.cancel()
             LibraryScanner.logTts(context, "done $utteranceId")
             // Consume it before the async work: engines occasionally deliver onDone twice,
             // and a duplicate must not advance the text a second time.

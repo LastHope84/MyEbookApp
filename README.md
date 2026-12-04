@@ -4,11 +4,11 @@ LivreCat (formerly MyEbookApp) is a personal Android ebook reader and library. I
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.31.13** — the app is called **LivreCat** (Android 8.0 or
+Stable release: **1.32.0** — the app is called **LivreCat** (Android 8.0 or
 later, arm64-v8a). The package is unchanged, so it installs over earlier builds
 as an ordinary update.
 
-1.31.12 gathers everything built as experimental releases: PDF word selection
+1.32.0 lets read aloud use a chosen speech engine (SherpaTTS and other installed engines), handles engines that offer languages rather than voices, and stops waiting forever on an engine that never starts speaking. 1.31.12 gathers everything built as experimental releases: PDF word selection
 that survives awkward files, zoomed pages and draggable handles; Go to page with
 the book's own page labels; opt-in PDF titles; in-book text correction; a
 chapter list with removal and reordering; metadata and covers written into the

@@ -3,6 +3,15 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.32.0]
+### Added
+- **Read aloud can use a different speech engine.** Settings → Read aloud → **Speech engine** lists the engines installed on the phone, including SherpaTTS, Piper-based engines and Google's, and remembers the one you pick. Until now the app used whatever Android called the system default, so the only way to read with another engine was to make it the default for every app on the phone.
+- Engines that offer **languages instead of voices** now work. SherpaTTS is one: it never reports a voice list to other apps, so the voice picker showed nothing to choose. The picker now asks the engine which languages it accepts and lists those, and says plainly that the voice itself — the model — is chosen inside the engine's own app.
+### Fixed
+- **An engine that accepts text and then stays silent no longer hangs read aloud forever.** If nothing has been spoken fifteen seconds after the first passage is sent, the reader says which engine did not start and stops, instead of waiting on progress that never comes. SherpaTTS does exactly this until a language model is chosen inside its app.
+- A speech engine that refuses a language no longer stops the reading. The engine keeps its own language and carries on, which is nearly always what the reader wants.
+- Failure messages name the engine in use, instead of claiming text-to-speech is unavailable on the phone.
+
 ## [1.31.13]
 ### Fixed
 - **The gaps between Settings sections were wrong.** Every rule between sections was drawn twice, and the one above **Updates** had gone missing, so sections that should have been apart sat crowded together while others had a doubled line. Each section is separated by exactly one rule again.
