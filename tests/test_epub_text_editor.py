@@ -39,7 +39,7 @@ def text_nodes(node, into):
         text_nodes(child, into)
 
 
-def replace_in_document(source, find, replacement):
+def replace_in_document(source, find, replacement, tidy=False):
     document = minidom.parseString(source)
     nodes = []
     text_nodes(document, nodes)
@@ -48,7 +48,10 @@ def replace_in_document(source, find, replacement):
         if find not in node.data:
             continue
         count += node.data.count(find)
-        node.data = node.data.replace(find, replacement)
+        updated = node.data.replace(find, replacement)
+        if tidy:
+            updated = re.sub(' {2,}', ' ', updated)
+        node.data = updated
     return document, count
 
 
@@ -86,10 +89,37 @@ class TextNodeOnlyTest(unittest.TestCase):
         self.assertNotIn('cicheto', document.toxml())
 
 
+class DeletionTest(unittest.TestCase):
+    """Removing text outright, which is the other half of correcting it."""
+
+    def test_leaving_the_replacement_empty_removes_the_words(self):
+        document, count = replace_in_document(CHAPTER, ', per sicurezza', '')
+        self.assertEqual(count, 1)
+        self.assertNotIn('per sicurezza', document.toxml())
+        self.assertIn('Un altro cicheto.', document.toxml())
+
+    def test_deleting_a_word_can_leave_a_double_space(self):
+        # Removing "su" leaves both spaces that sat around it: that gap is what
+        # the tidy option exists for.
+        document, count = replace_in_document('<p>pane su cicheto</p>', 'su', '')
+        self.assertEqual(count, 1)
+        self.assertEqual(document.documentElement.firstChild.data, 'pane  cicheto')
+
+    def test_the_leftover_spaces_can_be_closed_up(self):
+        document, _ = replace_in_document('<p>pane  su cicheto</p>', 'cicheto', '', tidy=True)
+        self.assertEqual(document.documentElement.firstChild.data, 'pane su ')
+
+    def test_only_plain_spaces_are_run_together(self):
+        # Line breaks and non-breaking spaces are layout, not typing.
+        source = '<p>a  b\n\nc\u00a0\u00a0d</p>'
+        document, _ = replace_in_document(source, 'b', '', tidy=True)
+        self.assertEqual(document.documentElement.firstChild.data, 'a \n\nc\u00a0\u00a0d')
+
+
 class EditorContractTest(unittest.TestCase):
     def test_only_text_nodes_are_rewritten(self):
         self.assertIn('node.nodeType == Node.TEXT_NODE', EDITOR)
-        self.assertIn('node.nodeValue = text.replace(find, replaceWith)', EDITOR)
+        self.assertIn('node.nodeValue = updated', EDITOR)
 
     def test_scripts_and_styles_are_skipped(self):
         self.assertIn('name == "script" || name == "style"', EDITOR)
@@ -105,6 +135,15 @@ class EditorContractTest(unittest.TestCase):
     def test_html_named_entities_are_decoded_before_giving_up(self):
         self.assertIn('decodeNamedEntities', EDITOR)
         self.assertIn('"nbsp"', EDITOR)
+
+    def test_an_empty_replacement_is_offered_as_deletion(self):
+        self.assertIn('leave empty to delete it', DIALOG)
+        self.assertIn('Leaving this empty removes the text.', DIALOG)
+        self.assertIn('Close up the double spaces it leaves', DIALOG)
+
+    def test_the_tidy_option_is_only_applied_to_deletions(self):
+        self.assertIn('replace.isEmpty() && tidySpaces', DIALOG)
+        self.assertIn('Regex(" {2,}")', EDITOR)
 
     def test_the_feature_is_marked_experimental(self):
         overlays = (SRC / 'ReaderOverlays.kt').read_text()

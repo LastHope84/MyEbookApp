@@ -1,10 +1,12 @@
 package com.example.myebookapp
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -15,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -29,11 +32,12 @@ internal fun EpubTextFixDialog(
     initialFind: String,
     wholeBook: Boolean,
     onDismiss: () -> Unit,
-    onApply: suspend (find: String, replace: String) -> EpubTextEditor.Outcome
+    onApply: suspend (find: String, replace: String, tidySpaces: Boolean) -> EpubTextEditor.Outcome
 ) {
     var find by remember { mutableStateOf(initialFind) }
     var replace by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
+    var tidySpaces by remember { mutableStateOf(true) }
     var result by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -55,9 +59,33 @@ internal fun EpubTextFixDialog(
                     value = replace,
                     onValueChange = { replace = it },
                     label = { Text("Replace with") },
+                    placeholder = { Text("leave empty to delete it") },
+                    supportingText = {
+                        Text(
+                            if (replace.isEmpty()) "Leaving this empty removes the text."
+                            else "This replaces the text above."
+                        )
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (replace.isEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = tidySpaces, onCheckedChange = { tidySpaces = it })
+                        Text(
+                            "Close up the double spaces it leaves",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+                if (initialFind.isBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "The selection could not be read. Type the text to correct, exactly as it appears.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 Text(
                     if (wholeBook) "Every occurrence in every chapter of this book."
@@ -88,7 +116,7 @@ internal fun EpubTextFixDialog(
                     working = true
                     result = null
                     scope.launch {
-                        val outcome = onApply(find, replace)
+                        val outcome = onApply(find, replace, replace.isEmpty() && tidySpaces)
                         working = false
                         failed = outcome.replacements == 0
                         result = outcome.message

@@ -58,7 +58,8 @@ object EpubTextEditor {
         find: String,
         replaceWith: String,
         scope: Scope,
-        chapterHref: String? = null
+        chapterHref: String? = null,
+        tidySpaces: Boolean = false
     ): Outcome {
         val needle = find
         if (needle.isEmpty()) return Outcome(message = "Nothing to look for.")
@@ -81,7 +82,7 @@ object EpubTextEditor {
                 for (name in targets) {
                     val entry = zip.getEntry(name) ?: continue
                     val original = zip.getInputStream(entry).readBytes()
-                    val (rewritten, count) = replaceInDocument(original, needle, replaceWith)
+                    val (rewritten, count) = replaceInDocument(original, needle, replaceWith, tidySpaces)
                     if (count > 0) {
                         replacements += count
                         changed[name] = rewritten
@@ -100,7 +101,7 @@ object EpubTextEditor {
                 Outcome(
                     replacements = replacements,
                     filesChanged = changed.size,
-                    message = summary(replacements, changed.size, write),
+                    message = summary(replacements, changed.size, write, removed = replaceWith.isEmpty()),
                     write = write
                 )
             }
@@ -111,16 +112,23 @@ object EpubTextEditor {
         }
     }
 
-    private fun summary(replacements: Int, files: Int, write: EpubWriteResult): String = when (write) {
-        is EpubWriteResult.WrittenToFile ->
-            if (files == 1) "Corrected $replacements in one chapter."
-            else "Corrected $replacements across $files chapters."
+    private fun summary(replacements: Int, files: Int, write: EpubWriteResult, removed: Boolean): String = when (write) {
+        is EpubWriteResult.WrittenToFile -> {
+            val verb = if (removed) "Removed" else "Corrected"
+            if (files == 1) "$verb $replacements in one chapter."
+            else "$verb $replacements across $files chapters."
+        }
         is EpubWriteResult.ReadOnlyFallback ->
             "Corrected $replacements, but the book is read-only: the changes were not saved."
     }
 
     /** Replaces inside text nodes only, so tags and attributes are never touched. */
-    internal fun replaceInDocument(bytes: ByteArray, find: String, replaceWith: String): Pair<ByteArray, Int> {
+    internal fun replaceInDocument(
+        bytes: ByteArray,
+        find: String,
+        replaceWith: String,
+        tidySpaces: Boolean = false
+    ): Pair<ByteArray, Int> {
         val doc = parse(bytes) ?: return bytes to 0
         var count = 0
         val nodes = mutableListOf<Node>()
@@ -129,7 +137,14 @@ object EpubTextEditor {
             val text = node.nodeValue ?: continue
             if (!text.contains(find)) continue
             count += text.split(find).size - 1
-            node.nodeValue = text.replace(find, replaceWith)
+            var updated = text.replace(find, replaceWith)
+            if (tidySpaces) {
+                // Deleting a word leaves the two spaces that used to sit either
+                // side of it. Only plain spaces are run together; line breaks,
+                // tabs and non-breaking spaces are left exactly as they were.
+                updated = updated.replace(Regex(" {2,}"), " ")
+            }
+            node.nodeValue = updated
         }
         if (count == 0) return bytes to 0
         return serialize(doc) to count

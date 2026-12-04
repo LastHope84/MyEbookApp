@@ -179,6 +179,8 @@ class ReaderActivity : FragmentActivity() {
     private var textFixFind by mutableStateOf("")
     private var textFixWholeBook by mutableStateOf(true)
     private var textFixHref by mutableStateOf<String?>(null)
+    private var cachedSelectionText: String = ""
+    private var cachedSelectionHref: String? = null
     private var readerFileUri: Uri? = null
     private var tocEntries by mutableStateOf<List<TocEntry>>(emptyList())
 
@@ -362,7 +364,7 @@ class ReaderActivity : FragmentActivity() {
                                 showTextFix = false
                                 interactionTick++
                             },
-                            onApply = { find, replace ->
+                            onApply = { find, replace, tidySpaces ->
                                 val outcome = withContext(Dispatchers.IO) {
                                     EpubTextEditor.replace(
                                         context = this@ReaderActivity,
@@ -371,7 +373,8 @@ class ReaderActivity : FragmentActivity() {
                                         replaceWith = replace,
                                         scope = if (textFixWholeBook) EpubTextEditor.Scope.BOOK
                                         else EpubTextEditor.Scope.CHAPTER,
-                                        chapterHref = textFixHref
+                                        chapterHref = textFixHref,
+                                        tidySpaces = tidySpaces
                                     )
                                 }
                                 if (outcome.succeeded) {
@@ -690,6 +693,21 @@ class ReaderActivity : FragmentActivity() {
 
                 val selectionCallback = object : ActionMode.Callback {
                     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+                        // Android dismisses the action mode as soon as an item is
+                        // tapped, taking the WebView selection with it. Keep a copy
+                        // while the selection is certainly still there.
+                        lifecycleScope.launch {
+                            runCatching {
+                                val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment
+                                nav?.currentSelection()?.locator
+                            }.getOrNull()?.let { locator ->
+                                val text = locator.text?.highlight?.trim().orEmpty()
+                                if (text.isNotEmpty()) {
+                                    cachedSelectionText = text
+                                    cachedSelectionHref = locator.href.toString()
+                                }
+                            }
+                        }
                         menu.add(0, MENU_DEFINE_ID, 0, "Define")
                         menu.add(0, MENU_QUOTE_ID, 1, "Highlight")
                         menu.add(0, MENU_FIX_TEXT_ID, 3, "Fix text…")
@@ -1076,8 +1094,10 @@ class ReaderActivity : FragmentActivity() {
                 return@launch
             }
             nav?.clearSelection()
-            textFixFind = locator.text?.highlight?.trim().orEmpty()
-            textFixHref = locator.href.toString()
+            val fresh = locator.text?.highlight?.trim().orEmpty()
+            // Fall back to the copy taken when the action mode appeared.
+            textFixFind = fresh.ifEmpty { cachedSelectionText }
+            textFixHref = locator.href.toString().ifEmpty { cachedSelectionHref }
             textFixWholeBook = false
             showTextFix = true
         }

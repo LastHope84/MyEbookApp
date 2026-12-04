@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.30.1]
+### Fixed (experimental build)
+- Choosing **Fix text…** from a selection opened the dialog with an empty field, so Apply stayed disabled and there was no way to save. Android dismisses the action mode — and the WebView selection with it — as soon as a menu item is tapped, so reading the selection afterwards could come back empty. The selected text is now copied while the action mode appears, and the freshly read one is used when it is available. If the selection still cannot be read, the dialog says so instead of leaving the field blank and silent.
+### Added (experimental build)
+- Leaving **Replace with** empty deletes the text, with an option to close up the double space a deletion leaves behind.
+
 ## [1.30.0]
 ### Added (experimental, not the stable release)
 - **Fix text in a book.** In an EPUB, correct the words themselves: select a passage and choose **Fix text…**, or open the ⋮ menu and choose **Fix text in this book (experimental)…** for a find-and-replace across every chapter. Only text nodes are rewritten — styles, images, chapters and the spine are untouched, so the book looks and navigates exactly as before. A phrase split by italics is not found and is reported rather than half-replaced. The book's text-search index entry is dropped after an edit, since it no longer matches the file.
