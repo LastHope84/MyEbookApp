@@ -246,6 +246,8 @@ private fun TtsVoicePickerDialog(onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     DisposableEffect(enginePackage) {
+        // Engine package is the third argument, so the listener comes second;
+        // a trailing lambda would land in the wrong slot.
         val engine = TextToSpeech(context, { status ->
             val instance = engineRef.value
             if (status == TextToSpeech.SUCCESS && instance != null) {

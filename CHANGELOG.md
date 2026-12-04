@@ -11,6 +11,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 - **An engine that accepts text and then stays silent no longer hangs read aloud forever.** If nothing has been spoken fifteen seconds after the first passage is sent, the reader says which engine did not start and stops, instead of waiting on progress that never comes. SherpaTTS does exactly this until a language model is chosen inside its app.
 - A speech engine that refuses a language no longer stops the reading. The engine keeps its own language and carries on, which is nearly always what the reader wants.
 - Failure messages name the engine in use, instead of claiming text-to-speech is unavailable on the phone.
+- **The switch dot now changes colour with the theme.** Only the accent colours were set, so everything Material paints *on* an accent — a switch's thumb, a filled button's label, a selected chip's text — kept Material's baseline purple whatever accent was chosen. Those are now taken from the accent itself, and deepened or lightened only as far as readability needs.
 
 ## [1.31.13]
 ### Fixed

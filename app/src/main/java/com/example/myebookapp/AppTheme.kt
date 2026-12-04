@@ -13,10 +13,37 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+
+/**
+ * A tone of [accent] that can be read on [background]: the accent itself when
+ * it already has enough contrast, and progressively deeper shades when it does
+ * not. Everything Material paints on top of an accent — a switch's thumb, a
+ * button's label — goes through here, so it follows the chosen accent instead
+ * of staying Material's baseline purple.
+ */
+private fun onTone(background: Color, accent: Color): Color {
+    // Move away from the background: a deep accent on a pale surface gets
+    // deeper, a pale accent on a deep surface gets paler.
+    val towards = if (accent.luminance() >= background.luminance()) Color.White else Color.Black
+    var tone = accent
+    repeat(12) {
+        if (contrastRatio(background, tone) >= 4.5f) return tone
+        tone = lerp(tone, towards, 0.1f)
+    }
+    return tone
+}
+
+private fun contrastRatio(first: Color, second: Color): Float {
+    val a = first.luminance()
+    val b = second.luminance()
+    return (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
+}
 
 enum class AppThemeMode(val label: String) {
     AUTO("Auto"),
@@ -245,15 +272,27 @@ fun MyEbookTheme(
         }
         darkTheme -> darkColorScheme(
             primary = resolvedAccent.darkPrimary,
-            secondary = resolvedAccent.darkPrimary,
+            // Everything Material paints *on* the accent — a switch's thumb, a
+            // button's label — has to come from the accent too. Left unset, it
+            // keeps Material's baseline purple, which is why the switch dot
+            // stayed the same colour whatever accent was chosen.
+            onPrimary = onTone(resolvedAccent.darkPrimary, resolvedAccent.lightPrimary),
             primaryContainer = resolvedAccent.darkContainer,
-            secondaryContainer = resolvedAccent.darkContainer
+            onPrimaryContainer = onTone(resolvedAccent.darkContainer, resolvedAccent.darkPrimary),
+            secondary = resolvedAccent.darkPrimary,
+            onSecondary = onTone(resolvedAccent.darkPrimary, resolvedAccent.lightPrimary),
+            secondaryContainer = resolvedAccent.darkContainer,
+            onSecondaryContainer = onTone(resolvedAccent.darkContainer, resolvedAccent.darkPrimary)
         )
         else -> lightColorScheme(
             primary = resolvedAccent.lightPrimary,
-            secondary = resolvedAccent.lightPrimary,
+            onPrimary = onTone(resolvedAccent.lightPrimary, Color.White),
             primaryContainer = resolvedAccent.lightContainer,
-            secondaryContainer = resolvedAccent.lightContainer
+            onPrimaryContainer = onTone(resolvedAccent.lightContainer, resolvedAccent.lightPrimary),
+            secondary = resolvedAccent.lightPrimary,
+            onSecondary = onTone(resolvedAccent.lightPrimary, Color.White),
+            secondaryContainer = resolvedAccent.lightContainer,
+            onSecondaryContainer = onTone(resolvedAccent.lightContainer, resolvedAccent.lightPrimary)
         )
     }
 

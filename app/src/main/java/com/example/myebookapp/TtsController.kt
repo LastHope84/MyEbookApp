@@ -122,27 +122,31 @@ class TtsController(
         }
         pendingStart = then
         if (existing != null) return
-        engine = TextToSpeech(context, TtsPrefs.engine(context)) { status ->
-            ready = status == TextToSpeech.SUCCESS
-            if (!ready) {
-                onError(
-                    "${TtsPrefs.engineLabel(context)} could not be started. " +
-                        "Choose another speech engine in Settings, under Read aloud."
-                )
-                setState(TtsState.IDLE)
-                return@TextToSpeech
-            }
-            val instance = engine
-            instance?.setOnUtteranceProgressListener(progressListener)
-            if (!TtsPrefs.apply(instance, context)) {
-                onError("No speech engine is available. Install or enable one, such as SherpaTTS or Google Text-to-Speech.")
-                setState(TtsState.IDLE)
-                return@TextToSpeech
-            }
-            val next = pendingStart
-            pendingStart = null
-            next?.invoke()
+        // The engine package is the third argument, so the listener cannot be a
+        // trailing lambda: it is a named method instead.
+        engine = TextToSpeech(context, ::onEngineReady, TtsPrefs.engine(context))
+    }
+
+    private fun onEngineReady(status: Int) {
+        ready = status == TextToSpeech.SUCCESS
+        if (!ready) {
+            onError(
+                "${TtsPrefs.engineLabel(context)} could not be started. " +
+                    "Choose another speech engine in Settings, under Read aloud."
+            )
+            setState(TtsState.IDLE)
+            return
         }
+        val instance = engine
+        instance?.setOnUtteranceProgressListener(progressListener)
+        if (!TtsPrefs.apply(instance, context)) {
+            onError("No speech engine is available. Install or enable one, such as SherpaTTS or Google Text-to-Speech.")
+            setState(TtsState.IDLE)
+            return
+        }
+        val next = pendingStart
+        pendingStart = null
+        next?.invoke()
     }
 
     private fun loadChapter(index: Int, startProgression: Double) {

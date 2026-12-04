@@ -52,9 +52,12 @@ class EnginePreferenceTest(unittest.TestCase):
         self.assertIn('remove(KEY_LOCALE)', body)
 
     def test_every_engine_is_created_with_the_chosen_package(self):
-        for name, source in (('controller', CONTROLLER), ('pdf', PDF_SPEECH)):
-            with self.subTest(name):
-                self.assertIn('TextToSpeech(context, TtsPrefs.engine(context))', source)
+        # TextToSpeech(Context, OnInitListener, String): the engine is the third
+        # argument, so the listener can never be a trailing lambda.
+        self.assertIn('TextToSpeech(context, ::onEngineReady, TtsPrefs.engine(context))', CONTROLLER)
+        self.assertIn('}, TtsPrefs.engine(context))', PDF_SPEECH)
+        self.assertIn('val enginePackage = TtsPrefs.engine(context)', SETTINGS)
+        self.assertIn('}, enginePackage)', SETTINGS)
 
     def test_the_engine_is_named_in_the_failure_messages(self):
         # "Text-to-speech is not available" over an engine the reader chose
