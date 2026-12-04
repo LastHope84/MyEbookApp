@@ -85,9 +85,11 @@ object TtsPrefs {
      */
     fun saveEngine(context: Context, packageName: String?) {
         if (packageName == engine(context)) return
-        val editor = prefs(context).edit().putString(KEY_ENGINE, packageName)
-        if (packageName != engine(context)) editor.remove(KEY_VOICE).remove(KEY_LOCALE)
-        editor.apply()
+        prefs(context).edit()
+            .putString(KEY_ENGINE, packageName)
+            .remove(KEY_VOICE)
+            .remove(KEY_LOCALE)
+            .apply()
     }
 
     fun save(context: Context, voiceName: String?, localeTag: String?) {
