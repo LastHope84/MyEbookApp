@@ -365,7 +365,6 @@ if (openSection == null) {
             )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth().clickable { openSection = "features" },
                 verticalAlignment = Alignment.CenterVertically
@@ -379,7 +378,9 @@ if (openSection == null) {
                     )
                 }
                 Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             SectionLabel("Updates")
             var updateCheck by remember { mutableStateOf(ThemePrefs.isUpdateCheckEnabled(context)) }
             val updateState by UpdateChecker.state.collectAsState()
