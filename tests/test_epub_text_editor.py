@@ -150,6 +150,11 @@ class EditorContractTest(unittest.TestCase):
         self.assertIn('replace.isEmpty() && tidySpaces', DIALOG)
         self.assertIn('Regex(" {2,}")', EDITOR)
 
+    def test_an_edit_can_reopen_the_book_to_show_the_change(self):
+        self.assertIn('Reopen the book', DIALOG)
+        self.assertIn('private fun reopenAfterEdit()', READER)
+        self.assertIn('Intent(this, ReaderActivity::class.java).apply { putExtra("book_uri", uri) }', READER)
+
     def test_the_feature_is_marked_experimental(self):
         overlays = (SRC / 'ReaderOverlays.kt').read_text()
         self.assertIn('Fix text in this book (experimental)', overlays)

@@ -384,7 +384,8 @@ class ReaderActivity : FragmentActivity() {
                                     }
                                 }
                                 outcome
-                            }
+                            },
+                            onReopen = { reopenAfterEdit() }
                         )
                     }
 
@@ -1281,6 +1282,19 @@ class ReaderActivity : FragmentActivity() {
             }
         }
         return result
+    }
+
+    /**
+     * Opens the book again from scratch. The navigator holds the text it parsed
+     * at open time, so an edited chapter stays stale until the publication is
+     * read from disk once more; the saved position is reloaded with it.
+     */
+    private fun reopenAfterEdit() {
+        val uri = currentBookUriString ?: return
+        startActivity(
+            Intent(this, ReaderActivity::class.java).apply { putExtra("book_uri", uri) }
+        )
+        finish()
     }
 
     private fun saveLocatorNow(locator: Locator, progressRatio: Double) {

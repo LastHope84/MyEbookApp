@@ -32,7 +32,8 @@ internal fun EpubTextFixDialog(
     initialFind: String,
     wholeBook: Boolean,
     onDismiss: () -> Unit,
-    onApply: suspend (find: String, replace: String, tidySpaces: Boolean) -> EpubTextEditor.Outcome
+    onApply: suspend (find: String, replace: String, tidySpaces: Boolean) -> EpubTextEditor.Outcome,
+    onReopen: (() -> Unit)? = null
 ) {
     var find by remember { mutableStateOf(initialFind) }
     var replace by remember { mutableStateOf("") }
@@ -41,6 +42,7 @@ internal fun EpubTextFixDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
+    var succeeded by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     AlertDialog(
@@ -134,6 +136,7 @@ internal fun EpubTextFixDialog(
                                 val outcome = onApply(find, replace, replace.isEmpty() && tidySpaces)
                                 working = false
                                 failed = outcome.replacements == 0
+                                succeeded = outcome.succeeded
                                 result = outcome.message
                             }
                         }
@@ -141,6 +144,15 @@ internal fun EpubTextFixDialog(
                 }
             ) { Text(if (working) "Saving…" else "Apply") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(if (result != null) "Done" else "Cancel") } }
+        dismissButton = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (succeeded && onReopen != null) {
+                    // The page on screen still holds the old text; this reopens
+                    // the book so the correction is actually visible.
+                    TextButton(onClick = { onReopen() }) { Text("Reopen the book") }
+                }
+                TextButton(onClick = onDismiss) { Text(if (result != null) "Done" else "Cancel") }
+            }
+        }
     )
 }

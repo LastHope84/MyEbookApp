@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.30.3]
+### Added (experimental build)
+- After a correction is written, the dialog offers **Reopen the book**: the reader holds the text it parsed when the book was opened, so an edited chapter stays as it was on screen until the publication is read again. Reopening restores the saved position.
+
 ## [1.30.2]
 ### Fixed (experimental build)
 - Apply could be greyed out with nothing saying why, which made the feature look broken. It is always tappable now and explains what is missing — "Type the text to correct in the first field", or that both fields say the same thing. The first field is named **Text to correct** rather than "Incorrect text", since it is also the field to type into when the selection could not be read.
