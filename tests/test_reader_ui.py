@@ -127,6 +127,23 @@ class PdfSelectionTest(unittest.TestCase):
         stretch = PAGE[PAGE.index('Stretching a selection'):PAGE.index('awaitEachGesture')]
         self.assertNotIn('scale > 1.01f', stretch)
 
+    def test_each_handle_is_at_its_own_end_of_the_selection(self):
+        # The left handle sits on the left edge of the first word, the right one
+        # on the right edge of the last; using the same edge for both put the hit
+        # area inside the selection instead of at its end.
+        self.assertIn('if (atStart) word.x else word.x + word.width', PAGE)
+
+    def test_the_hit_area_is_measured_in_screen_pixels(self):
+        self.assertIn('fun handleReach(word: PdfWord): Float', PAGE)
+        self.assertIn('word.height * fit * 1.6f', PAGE)
+
+    def test_a_pinch_does_not_also_stretch_the_selection(self):
+        self.assertIn('dragMode == PdfDragMode.None || multiTouch', PAGE)
+        self.assertIn('multiTouch = pressed > 1', PAGE)
+
+    def test_a_zoomed_page_can_still_start_a_selection(self):
+        self.assertIn('scale > 1f && selectionState == null && dragging', PAGE)
+
     def test_each_handle_moves_its_own_end(self):
         self.assertIn('nearHandle(start, current, startHandle = true)', PAGE)
         self.assertIn('PdfDragMode.Start -> {', PAGE)

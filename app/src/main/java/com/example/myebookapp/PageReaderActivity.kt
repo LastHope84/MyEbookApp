@@ -1212,6 +1212,7 @@ private fun DocumentPage(
     }
     var scale by remember(index) { mutableFloatStateOf(1f) }
     var dragMode by remember(index) { mutableStateOf(PdfDragMode.None) }
+    var multiTouch by remember(index) { mutableStateOf(false) }
     var pan by remember(index) { mutableStateOf(Offset.Zero) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val context = LocalContext.current
@@ -1269,8 +1270,13 @@ private fun DocumentPage(
         return if (best >= 0 && bestDistance <= 48f * 48f) best else null
     }
 
-    /** Where a handle sits on screen, in the same coordinates as a touch. */
-    fun handleCentre(word: PdfWord, top: Boolean): Offset {
+    /**
+     * Where a handle sits on screen, in the same coordinates as a touch. The two
+     * handles are the two *ends* of the selection: the left edge of its first
+     * word and the right edge of its last. Everything here is in view pixels —
+     * the page's own units are only used to build the box first.
+     */
+    fun handleCentre(word: PdfWord, atStart: Boolean): Offset {
         val text = pageText ?: return Offset.Zero
         if (text.pageWidth <= 0f || text.pageHeight <= 0f || size.width == 0) return Offset.Zero
         val fit = min(size.width / text.pageWidth, size.height / text.pageHeight)
@@ -1278,7 +1284,7 @@ private fun DocumentPage(
         val dy = (size.height - text.pageHeight * fit) / 2f
         val radius = (word.height * fit * 0.45f).coerceIn(6f, 22f)
         val content = Offset(
-            dx + (word.x + word.width) * fit,
+            dx + (if (atStart) word.x else word.x + word.width) * fit,
             dy + (word.y + word.height) * fit + radius * 0.6f
         )
         if (scale <= 1f) return content
@@ -1289,22 +1295,24 @@ private fun DocumentPage(
         )
     }
 
+    /** A touch within this many view pixels of a handle grabs it. */
+    fun handleReach(word: PdfWord): Float {
+        val text = pageText ?: return 24f
+        if (text.pageWidth <= 0f || text.pageHeight <= 0f || size.width == 0) return 24f
+        val fit = min(size.width / text.pageWidth, size.height / text.pageHeight)
+        // Scaled with the zoom, so a handle is as easy to grab when pinched in.
+        return (word.height * fit * 1.6f).coerceIn(24f, 72f) * if (scale > 1f) scale.coerceAtMost(2.5f) else 1f
+    }
+
     fun nearHandle(position: Offset, selection: PdfSelection, startHandle: Boolean): Boolean {
         val text = pageText ?: return false
         val index = if (startHandle) selection.startWord else selection.endWord
-        val word = text.words.getOrNull(index) ?: return false
-        // A generous radius: a handle you have to find exactly is a handle that
-        // does not work on a phone.
-        val radius = (word.height * 0.9f).coerceIn(18f, 46f)
-        val centre = if (startHandle) {
-            val first = text.words.getOrNull(selection.startWord.coerceIn(0, text.words.lastIndex)) ?: return false
-            handleCentre(first, top = false).let { Offset(it.x - first.width * 0.5f, it.y) }
-        } else {
-            handleCentre(word, top = false)
-        }
+        val word = text.words.getOrNull(index.coerceIn(0, text.words.lastIndex)) ?: return false
+        val centre = handleCentre(word, atStart = startHandle)
         val dx = position.x - centre.x
         val dy = position.y - centre.y
-        return dx * dx + dy * dy <= radius * radius
+        val reach = handleReach(word)
+        return dx * dx + dy * dy <= reach * reach
     }
 
     fun selectWordAt(position: Offset): Boolean {
@@ -1392,7 +1400,7 @@ private fun DocumentPage(
                     onDragCancel = { dragMode = PdfDragMode.None },
                     onDrag = drag@{ change, _ ->
                         val current = selectionState
-                        if (current == null || current.pageIndex != index || dragMode == PdfDragMode.None) {
+                        if (current == null || current.pageIndex != index || dragMode == PdfDragMode.None || multiTouch) {
                             return@drag
                         }
                         val target = wordAt(change.position) ?: return@drag
@@ -1432,7 +1440,12 @@ private fun DocumentPage(
                     do {
                         event = awaitPointerEvent()
                         val pressed = event.changes.count { it.pressed }
-                        if (pressed > 1 || scale > 1f) {
+                        multiTouch = pressed > 1
+                        // One finger pans only when there is nothing to select with
+                        // it, and only once it has actually moved — otherwise a
+                        // long press on a zoomed page would never begin a selection.
+                        val dragging = event.changes.any { it.positionChanged() }
+                        if (pressed > 1 || (scale > 1f && selectionState == null && dragging)) {
                             val newScale = (scale * event.calculateZoom()).coerceIn(1f, 4f)
                             val newPan = clampPan(pan + event.calculatePan(), newScale)
                             scale = newScale

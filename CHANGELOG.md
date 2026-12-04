@@ -3,6 +3,11 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.8]
+### Fixed (experimental build)
+- **A zoomed page could not start a selection at all.** While zoomed, the pan gesture consumed every touch, so the long press that begins a selection never fired. One finger now pans only when there is nothing to select with it, and only once it has actually moved; a selection, once begun, keeps one-finger drags for itself, and two fingers still pan and zoom.
+- **The handles were in the wrong place.** Both hit areas were computed from the right-hand edge of their word, so the left handle sat inside the selection instead of at its end — one worked, the other grabbed the wrong thing. Each handle is now at its own end, and its reach is measured in screen pixels and grows with the zoom, rather than in the page's own units.
+
 ## [1.31.7]
 ### Fixed (experimental build)
 - **The selection handles now work as handles.** Dragging the round handle at either end moves that end and leaves the other alone; dragging anywhere else still grows the selection from the word originally pressed. Before this the handles were decoration, and dragging one re-anchored from the first long press, which made the range jump to the wrong side.
