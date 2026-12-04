@@ -667,11 +667,6 @@ fun AppSettingsBottomSheet(
             }
         }
     }
-
-}
-
-        }
-    }
 }
 
 @Composable
