@@ -762,7 +762,7 @@ fun jumpTo(letter: Char) {
 ModalNavigationDrawer(drawerState=drw, gesturesEnabled=!selMode, drawerContent={
 ModalDrawerSheet(Modifier.width(300.dp)) {
 Column(Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(16.dp)) {
-Text("My Ebook Library", style=MaterialTheme.typography.titleLarge, fontWeight=FontWeight.Bold); Text("$total books", style=MaterialTheme.typography.labelMedium)
+Text("LivreCat", style=MaterialTheme.typography.titleLarge, fontWeight=FontWeight.Bold); Text("$total books", style=MaterialTheme.typography.labelMedium)
 Spacer(Modifier.height(12.dp)); LibrarySearchField(onCommit = { q -> cancelSelectAll(); dbQry = q })
 if (dbQry.isNotBlank()) {
     TextButton(onClick = {
@@ -1088,7 +1088,7 @@ if (showBackupOptions) AlertDialog(
     confirmButton = {
         TextButton(onClick = {
             showBackupOptions = false
-            backupCreateP.launch("MyEbookApp-backup-${java.time.LocalDate.now()}.zip")
+            backupCreateP.launch("LivreCat-backup-${java.time.LocalDate.now()}.zip")
         }) { Text("Choose file…") }
     },
     dismissButton = {

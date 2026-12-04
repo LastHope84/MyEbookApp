@@ -234,7 +234,7 @@ object OnlineMetadataFetcher {
                 connectTimeout = timeoutMs
                 readTimeout = timeoutMs
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "MyEbookApp/1.0 (Android)")
+                setRequestProperty("User-Agent", "LivreCat/1.0 (Android)")
             }
             try {
                 val code = conn.responseCode

@@ -171,7 +171,7 @@ object WordDictionary {
             connectTimeout = 7_000
             readTimeout = 8_000
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "MyEbookApp/1.0 (Android)")
+            setRequestProperty("User-Agent", "LivreCat/1.0 (Android)")
         }
         return try {
             if (conn.responseCode !in 200..299) null

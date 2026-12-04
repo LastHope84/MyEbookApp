@@ -1,6 +1,6 @@
-# MyEbookApp
+# LivreCat
 
-MyEbookApp is a personal Android ebook reader and library. It is built for one
+LivreCat (formerly MyEbookApp) is a personal Android ebook reader and library. It is built for one
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 

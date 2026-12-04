@@ -13,7 +13,7 @@ on:
       app_label:
         description: "Home screen label"
         type: string
-        default: "MyEbookApp"
+        default: "LivreCat"
   pull_request:
     branches: [ main ]
 
@@ -26,7 +26,7 @@ jobs:
     env:
       # Empty on push/tag builds, so they keep the stable identity.
       APP_ID: ${{ inputs.app_id || 'io.github.LastHope1984.myebookapp' }}
-      APP_LABEL: ${{ inputs.app_label || 'MyEbookApp' }}
+      APP_LABEL: ${{ inputs.app_label || 'LivreCat' }}
       APP_FEATURES: "Folder library with search, favorites, reading shelves and custom shelves; built-in Comics, PDFs and unshelved shelves; A–Z index rail for large shelves; saved quotes with copy, share and reopen; removed books stay removed; EPUB reader with themes and read-aloud; comic and PDF readers with zoom, text selection, search and read-aloud; offline translation packs; MOBI/AZW3 to EPUB conversion; metadata editing and covers; backup and restore."
     steps:
       - name: Checkout code

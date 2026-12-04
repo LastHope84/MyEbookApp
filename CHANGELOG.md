@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.12]
+### Changed (experimental build)
+- The app is called **LivreCat**. Only the name under the icon changed: the package stays `io.github.LastHope1984.myebookapp`, so this installs over the existing app like any update, with the library, progress and settings untouched. The drawer header, the backup file name, the read-aloud media session and the guide's credits follow the new name; the `Downloads/MyEbookApp` folder keeps its old name so files already saved there are still found.
+
 ## [1.31.11]
 ### Changed (experimental build)
 - **Library maintenance** is its own page too, alongside Additional features. Both open full screen with their own title and a way back, instead of rising as a sheet with the library still showing above them. The everyday sheet keeps appearance, reading behaviour, storage, updates and backup.

@@ -78,7 +78,7 @@ class TtsService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        session = MediaSessionCompat(this, "MyEbookAppTts").apply {
+        session = MediaSessionCompat(this, "LivreCatTts").apply {
             setCallback(object : MediaSessionCompat.Callback() {
                 override fun onPlay() = TtsPlayback.resume()
                 override fun onPause() = TtsPlayback.pause()
@@ -188,7 +188,7 @@ class TtsService : Service() {
         session.setMetadata(
             MediaMetadataCompat.Builder()
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, TtsPlayback.title)
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, TtsPlayback.author.ifBlank { "MyEbookApp" })
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, TtsPlayback.author.ifBlank { "LivreCat" })
                 .apply {
                     cover?.let {
                         putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, it)

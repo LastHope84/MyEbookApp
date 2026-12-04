@@ -46,7 +46,7 @@ android {
     // The Kotlin namespace stays com.example.myebookapp; only the installed
     // identity changes, which is what backup path rebasing has to cope with.
     val appId = providers.gradleProperty("appId").orNull ?: "io.github.LastHope1984.myebookapp"
-    val appLabel = providers.gradleProperty("appLabel").orNull ?: "MyEbookApp"
+    val appLabel = providers.gradleProperty("appLabel").orNull ?: "LivreCat"
     defaultConfig {
         applicationId = appId
         manifestPlaceholders["appLabel"] = appLabel
