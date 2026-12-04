@@ -13,7 +13,7 @@ val foxletAar = providers.gradleProperty("foxletAar").orNull
 // The signing password is never in the source: it comes from a Gradle property
 // or the environment, which CI fills from a repository secret. A checkout
 // without either builds unsigned rather than carrying a secret in public.
-val persistentKeystore = file("app/persistent.keystore")
+val persistentKeystore = file("persistent.keystore")
 val persistentPassword = providers.gradleProperty("persistentKeystorePassword").orNull
     ?: System.getenv("MYEBOOKAPP_KEYSTORE_PASSWORD")
     ?: ""
