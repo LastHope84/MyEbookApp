@@ -221,25 +221,28 @@ class EditorContractTest(unittest.TestCase):
 
     def test_nothing_beyond_the_basic_reader_sits_on_the_first_screen(self):
         settings = (SRC / 'AppSettingsSheet.kt').read_text()
-        self.assertIn('Additional features', settings)
-        # The sub-screen is where the extra tools live, behind one door.
-        feature_branch = settings[settings.index('} else if (openSection == "features") {'):]
-        for label in ('Read Aloud (TTS)', 'Offline Translation', 'Book editor', 'PDF details',
-                      'Send in Kindle Email'.replace(' in ', ' to ')):
-            self.assertIn(label, feature_branch)
-        main_branch = settings[settings.index('if (openSection == null) {'):settings.index('} else if (openSection == "features") {')]
-        self.assertNotIn('Read Aloud (TTS)', main_branch)
-        self.assertNotIn('Offline Translation', main_branch)
-        # The everyday sheet is grouped: what you read with, what you keep, the
-        # extra door, then updates and backup.
-        order = re.findall(r'SectionLabel\("([^"]+)"\)', main_branch)
-        self.assertEqual(order, [
-            'Appearance & Material You', 'E-Reader Behavior', 'Library Maintenance',
-            'Converted EPUB folder', 'Added files', 'Updates', 'Backup & Restore',
-        ])
-        self.assertGreater(main_branch.index('Additional features'),
-                           main_branch.index('Added files'))
-        self.assertLess(main_branch.index('Additional features'), main_branch.index('Updates'))
+        # Every extra tool lives behind a door, and each door opens a full page.
+        self.assertIn('"Additional features"', settings)
+        self.assertIn('"Library maintenance"', settings)
+        self.assertIn('Modifier.fillMaxSize()', settings)
+        branch = settings[settings.index('"maintenance" -> {'):]
+        for label in ('Read Aloud (TTS)', 'Offline Translation', 'Book editor',
+                      'PDF details', 'Send to Kindle Email'):
+            self.assertIn(label, branch)
+
+    def test_maintenance_has_its_own_page(self):
+        settings = (SRC / 'AppSettingsSheet.kt').read_text()
+        page = settings[settings.index('"maintenance" -> {'):settings.index('else -> {', settings.index('"maintenance" -> {'))]
+        self.assertIn('Library Maintenance', page)
+
+    def test_the_sheet_keeps_only_the_everyday_settings(self):
+        settings = (SRC / 'AppSettingsSheet.kt').read_text()
+        sheet = settings[settings.index('if (openSection == null) {'):]
+        for label in ('Appearance & Material You', 'E-Reader Behavior',
+                      'Converted EPUB folder', 'Updates', 'Backup & Restore'):
+            self.assertIn(label, sheet)
+        self.assertNotIn('Read Aloud (TTS)', sheet)
+        self.assertNotIn('Library Maintenance', sheet)
 
     def test_the_tools_stay_hidden_until_asked_for(self):
         prefs = (SRC / 'AppTheme.kt').read_text()

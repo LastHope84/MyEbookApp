@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.11]
+### Changed (experimental build)
+- **Library maintenance** is its own page too, alongside Additional features. Both open full screen with their own title and a way back, instead of rising as a sheet with the library still showing above them. The everyday sheet keeps appearance, reading behaviour, storage, updates and backup.
+
 ## [1.31.10]
 ### Fixed (experimental build)
 - The first pass at splitting Settings dropped the rules between sections and left the order arbitrary. The everyday sheet is grouped now: appearance, then reading behaviour, then what the library keeps, then the **Additional features** door, then updates and backup. The sub-screen lists read aloud, offline translation, book editor, PDF details and Send to Kindle, with its rules back.
