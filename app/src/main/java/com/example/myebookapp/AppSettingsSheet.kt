@@ -238,7 +238,6 @@ fun AppSettingsBottomSheet(
                                             TtsSettingsSection()
 
                                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                                             SectionLabel("Offline Translation")
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
@@ -268,7 +267,6 @@ fun AppSettingsBottomSheet(
                                             if (TranslationAvailability.isAvailable) TranslationPackSettings(enabled = translationEnabled)
 
                                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                                             SectionLabel("Book editor")
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
@@ -294,7 +292,6 @@ fun AppSettingsBottomSheet(
                                                 )
                                             }
 
-                                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                                             SectionLabel("PDF details")
                                             Row(
@@ -351,7 +348,6 @@ fun AppSettingsBottomSheet(
                                                 )
                                             }
 
-                                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                                             SectionLabel("Send to Kindle Email")
 
@@ -455,7 +451,6 @@ fun AppSettingsBottomSheet(
                             }
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             SectionLabel("E-Reader Behavior")
 
                             Row(
@@ -500,7 +495,6 @@ fun AppSettingsBottomSheet(
                             }
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             SectionLabel("Converted EPUB folder")
 
                             Text(
@@ -525,14 +519,12 @@ fun AppSettingsBottomSheet(
                             }
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             SectionLabel("Added files")
                             Text(
                                 "Files added with Add File or opened from another app are copied into the app and also saved in Downloads/MyEbookApp.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth().clickable { openSection = "maintenance" },
@@ -548,7 +540,6 @@ fun AppSettingsBottomSheet(
                                 }
                                 Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth().clickable { openSection = "features" },
@@ -581,7 +572,8 @@ fun AppSettingsBottomSheet(
                                 }
                             }
 
-                                        SectionLabel("Updates")
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                            SectionLabel("Updates")
                             var updateCheck by remember { mutableStateOf(ThemePrefs.isUpdateCheckEnabled(context)) }
                             val updateState by UpdateChecker.state.collectAsState()
                             fun checkNow() {
@@ -658,7 +650,6 @@ fun AppSettingsBottomSheet(
                                 TextButton(enabled = !updateState.checking, onClick = { checkNow() }) { Text("Check now") }
                             }
 
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 // The version itself lives at the bottom of the side menu now.
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.13]
+### Fixed
+- **The gaps between Settings sections were wrong.** Every rule between sections was drawn twice, and the one above **Updates** had gone missing, so sections that should have been apart sat crowded together while others had a doubled line. Each section is separated by exactly one rule again.
+
 ## [1.31.12]
 ### Note
 - This is the stable release. Everything from 1.30.1 to 1.31.11, developed as experimental builds, ships here together.
