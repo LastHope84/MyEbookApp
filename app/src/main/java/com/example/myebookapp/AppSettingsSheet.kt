@@ -456,6 +456,7 @@ fun AppSettingsBottomSheet(
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             SectionLabel("E-Reader Behavior")
 
                             Row(
@@ -501,6 +502,7 @@ fun AppSettingsBottomSheet(
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             SectionLabel("Converted EPUB folder")
 
                             Text(
@@ -524,6 +526,7 @@ fun AppSettingsBottomSheet(
                                 }
                             }
 
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             SectionLabel("Added files")
@@ -564,6 +567,25 @@ fun AppSettingsBottomSheet(
                                 }
                                 Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                            SectionLabel("Backup & Restore")
+                            Text(
+                                "Save your library entries, reading progress, favorites, shelves, covers and settings to a .zip file. Restore it on this phone or a new one. Book files stored in the app are optional.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = onBackup, modifier = Modifier.weight(1f)) {
+                                    Text("Back up")
+                                }
+                                OutlinedButton(onClick = onRestore, modifier = Modifier.weight(1f)) {
+                                    Text("Restore")
+                                }
+                            }
+
+            
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             SectionLabel("Updates")
                             var updateCheck by remember { mutableStateOf(ThemePrefs.isUpdateCheckEnabled(context)) }
@@ -644,30 +666,14 @@ fun AppSettingsBottomSheet(
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                            SectionLabel("Backup & Restore")
-                            Text(
-                                "Save your library entries, reading progress, favorites, shelves, covers and settings to a .zip file. Restore it on this phone or a new one. Book files stored in the app are optional.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = onBackup, modifier = Modifier.weight(1f)) {
-                                    Text("Back up")
-                                }
-                                OutlinedButton(onClick = onRestore, modifier = Modifier.weight(1f)) {
-                                    Text("Restore")
-                                }
-                            }
 
-                            // The version itself lives at the bottom of the side menu now.
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                TextButton(onClick = onCredits) { Text("Credits") }
-                            }
+                // The version lives at the bottom of the side menu.
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onCredits) { Text("Credits") }
+                }
             }
         }
     }
-}
 
 @Composable
 private fun SectionLabel(text: String) {

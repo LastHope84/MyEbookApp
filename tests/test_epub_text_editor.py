@@ -235,6 +235,14 @@ class EditorContractTest(unittest.TestCase):
         page = settings[settings.index('"maintenance" -> {'):settings.index('else -> {', settings.index('"maintenance" -> {'))]
         self.assertIn('Library Maintenance', page)
 
+    def test_updates_come_after_backup_in_the_everyday_sheet(self):
+        settings = (SRC / 'AppSettingsSheet.kt').read_text()
+        sheet = settings[settings.index('if (openSection == null) {'):]
+        self.assertLess(sheet.index('SectionLabel("Backup & Restore")'),
+                        sheet.index('SectionLabel("Updates")'))
+        self.assertEqual(settings.count('SectionLabel("Updates")'), 1,
+                         'a copy of the Updates section was left behind by an edit')
+
     def test_the_sheet_keeps_only_the_everyday_settings(self):
         settings = (SRC / 'AppSettingsSheet.kt').read_text()
         sheet = settings[settings.index('if (openSection == null) {'):]
