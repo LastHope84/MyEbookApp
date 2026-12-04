@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.3]
+### Fixed (experimental build)
+- Editing a book's cover changed only the shelf: the cover parameters were accepted by the EPUB writer and quietly dropped, and the repack could only copy files the book already had. The cover is now written into the book itself — its image file, its manifest item and the EPUB 2 metadata pointer — and a book with no cover at all gets one added instead of skipped.
+- Changing the cover writes **only** the cover. The book's own title, author and the rest are left as its publisher made them, rather than being replaced with whatever the shelf happens to say.
+- If the book is read-only the app says so, instead of implying the cover went in.
+
 ## [1.31.2]
 ### Added (experimental build)
 - **Move a chapter.** Up and down buttons in the Chapters panel change the reading order. No file is renamed or moved — only the spine order changes — so moving a chapter back puts the book exactly as it was. When the book's contents list is a simple flat list of the same documents it is reordered to match; when it is nested, or does not mention the chapter, it is left untouched and the panel says so, because guessing at a nested structure would flatten it.

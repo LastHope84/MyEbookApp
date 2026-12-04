@@ -473,11 +473,28 @@ check(count == 1) { "Book is no longer in the library." }
 if (changeCover && previousExportCover != null && previousExportCover != exportCover) {
     runCatching { java.io.File(previousExportCover).delete() }
 }
+// The cover is a file inside an EPUB, so it belongs in the book as well
+// as in the shelf. Only the cover is written; the book's own metadata is
+// left as its publisher made it.
+val coverInFile = if (b.format == "EPUB" && changeCover) {
+    withContext(Dispatchers.IO) {
+        runCatching {
+            EpubMetadataEditor.writeCoverToEpub(
+                ctx, Uri.parse(b.uriString), r.newCoverBitmap, r.removeCover
+            )
+        }.getOrNull()
+    }
+} else null
 dao.getByUri(b.uriString)
 }
 edtB = null
 selB = updated
-Toast.makeText(ctx, "Saved in the app. Original file unchanged.", Toast.LENGTH_LONG).show()
+val message = when {
+    coverInFile is EpubWriteResult.WrittenToFile -> "Cover saved in the app and inside the book."
+    coverInFile is EpubWriteResult.ReadOnlyFallback -> "Cover saved in the app. The book file is read-only, so its own cover is unchanged."
+    else -> "Saved in the app. Original file unchanged."
+}
+Toast.makeText(ctx, message, Toast.LENGTH_LONG).show()
 } catch (e: CancellationException) {
 throw e
 } catch (e: Exception) {

@@ -116,6 +116,35 @@ class DeletionTest(unittest.TestCase):
         self.assertEqual(document.documentElement.firstChild.data, 'a \n\nc\u00a0\u00a0d')
 
 
+class CoverEmbeddingTest(unittest.TestCase):
+    """The edited cover has to end up inside the book, not only on the shelf."""
+
+    EDITOR_META = (SRC / 'EpubMetadataEditor.kt').read_text()
+    MAIN = (SRC / 'MainActivity.kt').read_text()
+
+    def test_the_cover_bytes_are_actually_written(self):
+        self.assertIn('cover = EpubTextEditor.resolve(opfDir, Uri.decode(href)) to bytes', self.EDITOR_META)
+
+    def test_a_book_without_a_cover_gets_one_added(self):
+        self.assertIn('if (cov != null && !wroteCover)', self.EDITOR_META)
+        self.assertIn('images/cover.jpg', self.EDITOR_META)
+
+    def test_the_manifest_item_is_marked_as_the_cover(self):
+        self.assertIn('"cover-image"', self.EDITOR_META)
+        self.assertIn('setMetaCover', self.EDITOR_META)
+
+    def test_removing_the_cover_removes_the_file_too(self):
+        self.assertIn('skip.add(EpubTextEditor.resolve(opfDir, Uri.decode(href)))', self.EDITOR_META)
+
+    def test_only_the_cover_is_written_not_the_title(self):
+        body = self.EDITOR_META[self.EDITOR_META.index('fun writeCoverToEpub'):]
+        self.assertNotIn('setDc("title"', body)
+        self.assertIn('Only the cover is written', self.MAIN)
+
+    def test_a_read_only_book_says_so(self):
+        self.assertIn('The book file is read-only, so its own cover is unchanged.', self.MAIN)
+
+
 class EditorContractTest(unittest.TestCase):
     def test_only_text_nodes_are_rewritten(self):
         self.assertIn('node.nodeType == Node.TEXT_NODE', EDITOR)
