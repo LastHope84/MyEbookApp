@@ -1444,7 +1444,7 @@ private fun DocumentPage(
                         // One finger pans only when there is nothing to select with
                         // it, and only once it has actually moved — otherwise a
                         // long press on a zoomed page would never begin a selection.
-                        val dragging = event.changes.any { it.positionChanged() }
+                        val dragging = event.changes.any { it.position != it.previousPosition }
                         if (pressed > 1 || (scale > 1f && selectionState == null && dragging)) {
                             val newScale = (scale * event.calculateZoom()).coerceIn(1f, 4f)
                             val newPan = clampPan(pan + event.calculatePan(), newScale)
