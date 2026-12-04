@@ -57,14 +57,20 @@ jobs:
         with:
           gradle-version: 8.13
 
-      - name: Provide the signing password
+      - name: Check the signing password is available
         # The keystore's password is not in the repository; it is a secret like
-        # the keystore itself. Without it the build still runs, unsigned.
+        # the keystore itself. A restored keystore without its password would
+        # produce an unsigned APK that cannot install over an existing one, so
+        # this refuses rather than publishing something broken.
         env:
           MYEBOOKAPP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          if [ -f app/persistent.keystore ] && [ -z "$MYEBOOKAPP_KEYSTORE_PASSWORD" ]; then
+            echo "::error::KEYSTORE_PASSWORD is not set while a keystore is present; refusing to build an unsigned APK."
+            exit 1
+          fi
           if [ -z "$MYEBOOKAPP_KEYSTORE_PASSWORD" ]; then
-            echo "::warning::KEYSTORE_PASSWORD is not set; this build will not be signed."
+            echo "::warning::No keystore and no password; this build will be unsigned."
           fi
 
       - name: Build compatible Foxlet engine from pinned source

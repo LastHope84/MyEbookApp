@@ -10,6 +10,21 @@ plugins {
 // CI builds the Foxlet 0.5.0 AAR from pinned open-source source and passes it here.
 val foxletAar = providers.gradleProperty("foxletAar").orNull
 
+// The signing password is never in the source: it comes from a Gradle property
+// or the environment, which CI fills from a repository secret. A checkout
+// without either builds unsigned rather than carrying a secret in public.
+val persistentKeystore = file("app/persistent.keystore")
+val persistentPassword = providers.gradleProperty("persistentKeystorePassword").orNull
+    ?: System.getenv("MYEBOOKAPP_KEYSTORE_PASSWORD")
+    ?: ""
+val usePersistentKeystore = persistentKeystore.exists() && persistentPassword.isNotBlank()
+val persistentKeyAlias = providers.gradleProperty("persistentKeyAlias").orNull
+    ?: System.getenv("MYEBOOKAPP_KEY_ALIAS")
+    ?: "myebook"
+val persistentKeyPassword = providers.gradleProperty("persistentKeyPassword").orNull
+    ?: System.getenv("MYEBOOKAPP_KEY_PASSWORD")
+    ?: persistentPassword
+
 android {
     namespace = "com.example.myebookapp"
     compileSdk = if (foxletAar != null) 36 else 35
@@ -46,29 +61,21 @@ android {
         // contributor without either simply gets an unsigned build instead of a
         // hardcoded secret in a public repository.
         create("persistentDebug") {
-            val ks = file("persistent.keystore")
-            val password = providers.gradleProperty("persistentKeystorePassword").orNull
-                ?: System.getenv("MYEBOOKAPP_KEYSTORE_PASSWORD")
-                ?: ""
-            if (ks.exists() && password.isNotBlank()) {
-                storeFile = ks
-                storePassword = password
-                keyAlias = providers.gradleProperty("persistentKeyAlias").orNull
-                    ?: System.getenv("MYEBOOKAPP_KEY_ALIAS")
-                    ?: "myebook"
-                keyPassword = providers.gradleProperty("persistentKeyPassword").orNull
-                    ?: System.getenv("MYEBOOKAPP_KEY_PASSWORD")
-                    ?: password
+            if (usePersistentKeystore) {
+                storeFile = persistentKeystore
+                storePassword = persistentPassword
+                keyAlias = persistentKeyAlias
+                keyPassword = persistentKeyPassword
             }
         }
     }
     buildTypes {
-        getByName("debug") { if (file("persistent.keystore").exists()) signingConfig = signingConfigs.getByName("persistentDebug") }
+        getByName("debug") { if (usePersistentKeystore) signingConfig = signingConfigs.getByName("persistentDebug") }
         // Same key as the debug build, so it installs over it, but not debuggable:
         // the debug runtime is a large part of the cold-start time.
         getByName("release") {
             isMinifyEnabled = false
-            if (file("persistent.keystore").exists()) signingConfig = signingConfigs.getByName("persistentDebug")
+            if (usePersistentKeystore) signingConfig = signingConfigs.getByName("persistentDebug")
         }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17; isCoreLibraryDesugaringEnabled = true }

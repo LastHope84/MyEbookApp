@@ -168,7 +168,8 @@ class SecretsTest(unittest.TestCase):
         gradle = (self.ROOT / 'app/build.gradle.kts').read_text()
         self.assertIn('providers.gradleProperty("persistentKeystorePassword")', gradle)
         self.assertIn('System.getenv("MYEBOOKAPP_KEYSTORE_PASSWORD")', gradle)
-        self.assertIn('password.isNotBlank()', gradle)
+        self.assertIn('persistentPassword.isNotBlank()', gradle)
+        self.assertIn('if (usePersistentKeystore)', gradle)
 
     def test_the_workflow_passes_it_from_a_secret(self):
         workflow = (self.ROOT / '.github/workflows/build.yml').read_text()
