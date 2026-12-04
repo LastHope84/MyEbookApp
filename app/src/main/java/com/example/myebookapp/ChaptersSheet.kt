@@ -40,12 +40,14 @@ internal fun ChaptersSheet(
     chapters: List<EpubChapters.Chapter>,
     onDismiss: () -> Unit,
     onRemove: (suspend (EpubChapters.Chapter) -> EpubChapters.Removal)? = null,
+    onMove: (suspend (EpubChapters.Chapter, Int) -> EpubChapters.Movement)? = null,
     onReopen: (() -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
     var pendingRemoval by remember { mutableStateOf<EpubChapters.Chapter?>(null) }
     var working by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<EpubChapters.Removal?>(null) }
+    var moved by remember { mutableStateOf<EpubChapters.Movement?>(null) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
@@ -94,6 +96,28 @@ internal fun ChaptersSheet(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
+                            if (onMove != null) {
+                                TextButton(
+                                    enabled = !working && chapter.position > 0,
+                                    onClick = {
+                                        working = true
+                                        scope.launch {
+                                            moved = onMove?.invoke(chapter, chapter.position - 1)
+                                            working = false
+                                        }
+                                    }
+                                ) { Text("↑") }
+                                TextButton(
+                                    enabled = !working && chapter.position < chapters.lastIndex,
+                                    onClick = {
+                                        working = true
+                                        scope.launch {
+                                            moved = onMove?.invoke(chapter, chapter.position + 1)
+                                            working = false
+                                        }
+                                    }
+                                ) { Text("↓") }
+                            }
                             if (onRemove != null) {
                                 TextButton(
                                     onClick = { pendingRemoval = chapter },
@@ -102,6 +126,17 @@ internal fun ChaptersSheet(
                             }
                         }
                     }
+                }
+            }
+            moved?.let { outcome ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    outcome.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (outcome.succeeded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                )
+                if (outcome.succeeded && onReopen != null) {
+                    TextButton(onClick = { onReopen() }) { Text("Reopen the book") }
                 }
             }
             result?.let { outcome ->

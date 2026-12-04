@@ -285,4 +285,154 @@ object EpubChapters {
         }
         return removed
     }
+
+    data class Movement(
+        val title: String,
+        val message: String,
+        val contentsReordered: Boolean,
+        val succeeded: Boolean
+    )
+
+    /**
+     * Moves one document to another place in the reading order.
+     *
+     * Only the spine order changes: no file is renamed or moved, so moving a
+     * chapter back puts the book exactly as it was. The table of contents is
+     * reordered too when it is a simple flat list of the same documents — the
+     * common case — and left alone otherwise, because a nested contents list
+     * carries structure that guessing would damage. The panel says which happened.
+     */
+    fun move(context: Context, uri: Uri, from: Int, to: Int): Movement {
+        val failure = { message: String -> Movement("", message, false, false) }
+        if (from == to) return failure("That is where it already is.")
+        val work = File(context.cacheDir, "epub_move_${System.currentTimeMillis()}").apply { mkdirs() }
+        return try {
+            val source = File(work, "src.epub")
+            context.contentResolver.openInputStream(uri)?.use { input -> source.outputStream().use { input.copyTo(it) } }
+                ?: return failure("This book could not be read.")
+
+            ZipFile(source).use { zip ->
+                val opfPath = EpubArchive.opfPath(zip) ?: return failure("This book is not a readable EPUB.")
+                val opfEntry = zip.getEntry(opfPath) ?: return failure("This book has no package file.")
+                val opf = EpubArchive.parse(zip, opfEntry) ?: return failure("The package file could not be read.")
+
+                val opfBase = opfPath.substringBeforeLast('/', "")
+                val spine = opf.getElementsByTagNameNS("*", "itemref")
+                if (from !in 0 until spine.length || to !in 0 until spine.length) {
+                    return failure("That chapter is not in this book.")
+                }
+                val parent = spine.item(from).parentNode ?: return failure("This book's reading order could not be read.")
+                val elements = (0 until spine.length).map { spine.item(it) }
+                val title = runCatching {
+                    val hrefs = manifestHrefs(opf, opfBase)
+                    val idref = (elements[from] as? Element)?.getAttribute("idref")
+                    val href = idref?.let { hrefs[it] }
+                    contentsTitles(zip, opf, opfBase)[href] ?: href?.substringAfterLast('/')
+                }.getOrNull() ?: "this chapter"
+
+                val reordered = elements.toMutableList().apply { add(to, removeAt(from)) }
+                for (element in elements) parent.removeChild(element)
+                for (element in reordered) parent.appendChild(element)
+
+                var contentsMoved = false
+                val changed = mutableMapOf<String, ByteArray>()
+                val order = reordered.mapNotNull { item ->
+                    val idref = (item as? Element)?.getAttribute("idref") ?: return@mapNotNull null
+                    manifestHrefs(opf, opfBase)[idref]
+                }
+                for (path in navDocuments(zip, opf, opfBase)) {
+                    val document = zip.getEntry(path)?.let { EpubArchive.parse(zip, it) } ?: continue
+                    if (reorderFlatContents(document, path.substringBeforeLast('/', ""), order)) {
+                        contentsMoved = true
+                        changed[path] = EpubArchive.serialize(document)
+                    }
+                }
+
+                changed[opfPath] = EpubArchive.serialize(opf)
+                val out = File(work, "out.epub")
+                EpubArchive.repack(zip, out, changed)
+                val written = EpubArchive.writeBack(context, uri, out) is EpubWriteResult.WrittenToFile
+                Movement(
+                    title = title,
+                    message = when {
+                        !written -> "Moved \"$title\", but the book is read-only: the change was not saved."
+                        contentsMoved -> "Moved \"$title\" to position ${to + 1}. The contents list was reordered to match."
+                        else -> "Moved \"$title\" to position ${to + 1}. The book's contents list keeps its own order."
+                    },
+                    contentsReordered = contentsMoved,
+                    succeeded = written
+                )
+            }
+        } catch (e: Exception) {
+            failure(e.localizedMessage ?: "The book could not be rewritten.")
+        } finally {
+            work.deleteRecursively()
+        }
+    }
+
+    private fun manifestHrefs(opf: org.w3c.dom.Document, opfBase: String): Map<String, String> {
+        val hrefs = mutableMapOf<String, String>()
+        val items = opf.getElementsByTagNameNS("*", "item")
+        for (index in 0 until items.length) {
+            val element = items.item(index) as? Element ?: continue
+            val id = element.getAttribute("id").takeIf { it.isNotBlank() } ?: continue
+            val href = element.getAttribute("href").substringBefore('#')
+            if (href.isBlank()) continue
+            hrefs[id] = EpubTextEditor.resolve(opfBase, Uri.decode(href))
+        }
+        return hrefs
+    }
+
+    private fun navDocuments(zip: ZipFile, opf: org.w3c.dom.Document, opfBase: String): List<String> {
+        val paths = mutableListOf<String>()
+        val items = opf.getElementsByTagNameNS("*", "item")
+        for (index in 0 until items.length) {
+            val element = items.item(index) as? Element ?: continue
+            val type = element.getAttribute("media-type")
+            val properties = element.getAttribute("properties")
+            val href = element.getAttribute("href").substringBefore('#')
+            if (href.isBlank()) continue
+            val path = EpubTextEditor.resolve(opfBase, Uri.decode(href))
+            val isNcx = type == "application/x-dtbncx+xml"
+            val isNav = type == "application/xhtml+xml" &&
+                (properties.contains("nav") || path.endsWith("nav.xhtml", true) || path.endsWith("nav.html", true))
+            // NCX is left alone: its entries carry playOrder and nesting that are
+            // easy to break and rarely read by modern readers anyway.
+            if (isNav && !isNcx) paths.add(path)
+        }
+        return paths
+    }
+
+    /**
+     * Reorders a flat contents list to match [order]. Returns false — changing
+     * nothing — when the list is nested, or when it does not mention enough of the
+     * documents to be reordered without guessing.
+     */
+    private fun reorderFlatContents(document: org.w3c.dom.Document, base: String, order: List<String>): Boolean {
+        val positions = order.withIndex().associate { (index, href) -> href to index }
+        val anchors = document.getElementsByTagNameNS("*", "a")
+        val entries = mutableListOf<Pair<org.w3c.dom.Node, Int>>()
+        var parent: org.w3c.dom.Node? = null
+        var consistent = true
+        for (index in 0 until anchors.length) {
+            val anchor = anchors.item(index) as? Element ?: continue
+            val href = anchor.getAttribute("href").substringBefore('#')
+            if (href.isBlank()) continue
+            val resolved = EpubTextEditor.resolve(base, Uri.decode(href))
+            val position = positions[resolved] ?: continue
+            val listItem = anchor.parentNode ?: continue
+            if (listItem.nodeName.substringAfter(':').lowercase() != "li") continue
+            val owner = listItem.parentNode ?: continue
+            if (parent == null) parent = owner else if (parent !== owner) consistent = false
+            entries.add(listItem to position)
+        }
+        val holder = parent ?: return false
+        if (!consistent || entries.size < 2) return false
+        if (entries.map { it.second } == entries.map { it.second }.sorted()) return false
+        // Re-appending existing nodes moves them, which keeps their attributes and
+        // children intact; anything in the list that is not a chapter stays where
+        // it falls.
+        for ((listItem, _) in entries.sortedBy { it.second }) holder.appendChild(listItem)
+        return true
+    }
 }

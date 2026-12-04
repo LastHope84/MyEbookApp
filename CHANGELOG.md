@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.31.2]
+### Added (experimental build)
+- **Move a chapter.** Up and down buttons in the Chapters panel change the reading order. No file is renamed or moved — only the spine order changes — so moving a chapter back puts the book exactly as it was. When the book's contents list is a simple flat list of the same documents it is reordered to match; when it is nested, or does not mention the chapter, it is left untouched and the panel says so, because guessing at a nested structure would flatten it.
+
 ## [1.31.1]
 ### Added (experimental build)
 - **Remove a chapter.** In the Chapters panel each document has a Remove action, confirmed by a dialog that names it. Removal takes everything together: the spine entry (reading order), the manifest entry, the file inside the book, and its entry in the table of contents — because any one left behind breaks something. A book with a single document is refused rather than emptied. Stylesheets or images the chapter used are left in place, unused, rather than guessed at; there is no undo, so a backup is the way back.

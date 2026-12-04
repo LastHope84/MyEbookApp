@@ -377,6 +377,13 @@ class ReaderActivity : FragmentActivity() {
                                 if (removal.succeeded) chaptersVersion++
                                 removal
                             },
+                            onMove = { chapter, target ->
+                                val movement = withContext(Dispatchers.IO) {
+                                    EpubChapters.move(this@ReaderActivity, readerFileUri!!, chapter.position, target)
+                                }
+                                if (movement.succeeded) chaptersVersion++
+                                movement
+                            },
                             onReopen = { reopenAfterEdit() }
                         )
                     }

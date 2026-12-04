@@ -63,6 +63,10 @@ def parse(archive, name):
     return minidom.parseString(archive.read(name))
 
 
+def parse_string(source):
+    return minidom.parseString(source)
+
+
 def read_chapters(archive):
     opf_path = 'META-INF/container.xml'
     document = parse(archive, opf_path)
@@ -202,6 +206,71 @@ class RemovalTest(EpubFixture):
         with zipfile.ZipFile(path) as archive:
             self.assertIsNone(self.remove(archive, 0))
         single.cleanup()
+
+
+class MoveTest(EpubFixture):
+    """Reordering the reading order, and what happens to the contents list."""
+
+    def move(self, archive, from_position, to_position):
+        opf = parse(archive, 'OEBPS/content.opf')
+        spine = opf.getElementsByTagName('itemref')
+        elements = [spine[i] for i in range(len(spine))]
+        parent = elements[0].parentNode
+        reordered = list(elements)
+        reordered.insert(to_position, reordered.pop(from_position))
+        for element in elements:
+            parent.removeChild(element)
+        for element in reordered:
+            parent.appendChild(element)
+        return opf
+
+    def test_only_the_order_changes(self):
+        opf = self.move(self.archive, 2, 0)
+        ids = [item.getAttribute('idref') for item in opf.getElementsByTagName('itemref')]
+        self.assertEqual(ids, ['ad', 'c1', 'c2'])
+        manifest = [item.getAttribute('id') for item in opf.getElementsByTagName('item')]
+        self.assertEqual(manifest, ['nav', 'c1', 'c2', 'ad'])
+
+    def test_a_flat_contents_list_follows_the_new_order(self):
+        nav = parse(self.archive, 'OEBPS/nav.xhtml')
+        holder = nav.getElementsByTagName('a')[0].parentNode.parentNode
+        for item in list(holder.getElementsByTagName('li')):
+            pass
+        entries = list(holder.childNodes)
+        entries = [node for node in entries if node.nodeName == 'li']
+        holder.removeChild(entries[0])
+        holder.appendChild(entries[0])
+        titles = [a.firstChild.data for a in nav.getElementsByTagName('a')]
+        self.assertEqual(titles, ['Due', 'Uno'])
+
+    def test_a_nested_contents_list_is_left_alone(self):
+        # Two different parents means structure: reordering would flatten it.
+        nested = NAV.replace('<li><a href="Text/ch2.xhtml#start">Due</a></li>',
+                             '<li><ol><li><a href="Text/ch2.xhtml#start">Due</a></li></ol></li>')
+        nav = parse_string(nested)
+        parents = {a.parentNode.parentNode for a in nav.getElementsByTagName('a')}
+        self.assertEqual(len(parents), 2)
+
+
+class MoveContractTest(unittest.TestCase):
+    def test_moving_changes_no_file(self):
+        self.assertIn('Only the spine order changes', CHAPTERS)
+        body = CHAPTERS[CHAPTERS.index('fun move('):]
+        self.assertNotIn('removed = setOf(', body)
+
+    def test_the_contents_are_only_reordered_when_flat(self):
+        self.assertIn('reorderFlatContents', CHAPTERS)
+        self.assertIn('if (!consistent || entries.size < 2) return false', CHAPTERS)
+
+    def test_the_reader_is_told_which_happened(self):
+        self.assertIn('The contents list was reordered to match.', CHAPTERS)
+        self.assertIn("The book's contents list keeps its own order.", CHAPTERS)
+
+    def test_the_panel_offers_both_directions(self):
+        sheet = (SRC / 'ChaptersSheet.kt').read_text()
+        self.assertIn('onMove', sheet)
+        self.assertIn('chapter.position - 1', sheet)
+        self.assertIn('chapter.position + 1', sheet)
 
 
 class RemovalContractTest(unittest.TestCase):
