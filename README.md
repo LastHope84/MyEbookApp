@@ -4,7 +4,7 @@ LivreCat (formerly MyEbookApp) is a personal Android ebook reader and library. I
 reader's shelves rather than as a store product: the library lives on the
 device, there is no account, and there is no analytics.
 
-Stable release: **1.31.12** — the app is called **LivreCat** (Android 8.0 or
+Stable release: **1.31.13** — the app is called **LivreCat** (Android 8.0 or
 later, arm64-v8a). The package is unchanged, so it installs over earlier builds
 as an ordinary update.
 
