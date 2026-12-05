@@ -668,9 +668,11 @@ private fun PageReaderScreen(
                 pages.forEach { index ->
                     // In a spread the outer edges turn the page and the inner
                     // edges leave it alone, so a tap meant for one page cannot
-                    // turn the pair underneath the reader's finger.
-                    val leftmost = pages.size > 1 && index == pages.first()
-                    val rightmost = pages.size > 1 && index == pages.last()
+                    // turn the pair underneath the reader's finger. A spread
+                    // holding a single page — the cover, or an odd last page —
+                    // has both edges outer, or it could not be left at all.
+                    val turnsBack = spreads.turnsBack(index, spread)
+                    val turnsForward = spreads.turnsForward(index, spread)
                     DocumentPage(
                         loader = loader,
                         index = index,
@@ -686,8 +688,8 @@ private fun PageReaderScreen(
                         onZoomChanged = { isZoomed -> if (pagerState.currentPage == spread) zoomed = isZoomed },
                         onTap = { fraction ->
                             when {
-                                fraction < 0.32f && (!twoPage || leftmost) -> if (rtl) next() else previous()
-                                fraction > 0.68f && (!twoPage || rightmost) -> if (rtl) previous() else next()
+                                fraction < 0.32f && turnsBack -> if (rtl) next() else previous()
+                                fraction > 0.68f && turnsForward -> if (rtl) previous() else next()
                                 else -> chromeVisible = !chromeVisible
                             }
                         }
@@ -1562,8 +1564,13 @@ private fun DocumentPage(
                         // long press on a zoomed page would never begin a selection.
                         val dragging = event.changes.any { it.position != it.previousPosition }
                         if (pressed > 1 || (scale > 1f && selectionState == null && dragging)) {
-                            val newScale = (scale * event.calculateZoom()).coerceIn(1f, 4f)
-                            val newPan = clampPan(pan + event.calculatePan(), newScale)
+                            // A pinch of a few percent is a touch, not a zoom.
+                            // Keeping it would report the page as zoomed, and a
+                            // zoomed page turns neither by tap nor by swipe —
+                            // a trap the reader cannot see and cannot leave.
+                            val pinched = (scale * event.calculateZoom()).coerceIn(1f, 4f)
+                            val newScale = if (pinched < 1.05f) 1f else pinched
+                            val newPan = if (newScale == 1f) Offset.Zero else clampPan(pan + event.calculatePan(), newScale)
                             scale = newScale
                             pan = newPan
                             if (activeState) onZoomState(newScale > 1.01f)

@@ -121,7 +121,10 @@ data class ReaderSettings(
             pageMargins = pageMargins,
             scroll = scrollMode,
             // Readium draws the two columns itself; it ignores this while scrolling.
-            columnCount = if (twoPage) ColumnCount.TWO else null,
+            // Turning it off has to say "one column, decide for yourself" out
+            // loud: preferences are merged, so leaving it unset would keep the
+            // two columns the reader had already asked for.
+            columnCount = if (twoPage) ColumnCount.TWO else ColumnCount.AUTO,
             publisherStyles = if (customTypography) false else null
         )
     }

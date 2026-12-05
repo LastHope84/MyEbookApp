@@ -52,6 +52,14 @@ class Spreads:
         pages = self.pages(spread)
         return pages[0] if pages else 0
 
+    def turns_back(self, page, spread):
+        pages = self.pages(spread)
+        return len(pages) <= 1 or page == pages[0]
+
+    def turns_forward(self, page, spread):
+        pages = self.pages(spread)
+        return len(pages) <= 1 or page == pages[-1]
+
 
 class SinglePageTest(unittest.TestCase):
     def test_every_page_is_its_own_spread(self):
@@ -112,6 +120,41 @@ def rotate_page(words, turns, width, height):
     if turns % 2 == 1:
         return rotated, height, width
     return rotated, width, height
+
+
+class EdgeTapTest(unittest.TestCase):
+    """Which edge of which page turns the spread.
+
+    The bug this guards: on a spread holding a single page — the cover, or an
+    odd last page — neither edge counted as an outer edge, so tapping it did
+    nothing and the first and last pages could not be left at all.
+    """
+
+    def test_the_cover_turns_from_either_edge(self):
+        spreads = Spreads(10, two_page=True)
+        self.assertTrue(spreads.turns_forward(0, 0))
+        self.assertTrue(spreads.turns_back(0, 0))
+
+    def test_an_odd_last_page_turns_from_either_edge(self):
+        spreads = Spreads(6, two_page=True)
+        last = spreads.count - 1
+        page = spreads.pages(last)[0]
+        self.assertTrue(spreads.turns_back(page, last))
+        self.assertTrue(spreads.turns_forward(page, last))
+
+    def test_the_outer_edges_of_a_pair_turn_and_the_inner_ones_do_not(self):
+        spreads = Spreads(10, two_page=True)
+        left, right = spreads.pages(1)
+        self.assertTrue(spreads.turns_back(left, 1))
+        self.assertFalse(spreads.turns_back(right, 1))
+        self.assertTrue(spreads.turns_forward(right, 1))
+        self.assertFalse(spreads.turns_forward(left, 1))
+
+    def test_single_page_mode_turns_from_every_edge(self):
+        spreads = Spreads(10, two_page=False)
+        for page in range(10):
+            self.assertTrue(spreads.turns_back(page, page))
+            self.assertTrue(spreads.turns_forward(page, page))
 
 
 class RotationTest(unittest.TestCase):
@@ -184,6 +227,15 @@ class WiringTest(unittest.TestCase):
         self.assertIn('val rotationKey = book?.id ?: -1L', READER)
         self.assertIn('ThemePrefs.savePdfRotation(context, rotationKey, quarterTurns)', READER)
 
+    def test_the_edges_are_decided_by_the_spread_not_in_the_layout(self):
+        self.assertIn('spreads.turnsBack(', READER)
+        self.assertIn('spreads.turnsForward(', READER)
+
+    def test_a_tiny_pinch_does_not_lock_the_reader(self):
+        # A page reported as zoomed turns neither by tap nor by swipe, and a
+        # two-percent pinch is invisible. It has to snap back to no zoom.
+        self.assertIn('if (pinched < 1.05f) 1f else pinched', READER)
+
     def test_the_menu_offers_both_switches(self):
         for label in ('"Double page"', '"Rotate page 90°"', '"Screen: '):
             with self.subTest(label):
@@ -194,9 +246,14 @@ class WiringTest(unittest.TestCase):
         self.assertIn('ReaderOrientationMode.entries.forEach', READER)
 
     def test_an_epub_gets_two_columns_from_readium(self):
-        self.assertIn('columnCount = if (twoPage) ColumnCount.TWO else null', OVERLAYS)
+        self.assertIn('columnCount = if (twoPage) ColumnCount.TWO else ColumnCount.AUTO', OVERLAYS)
         self.assertIn('import org.readium.r2.navigator.preferences.ColumnCount', OVERLAYS)
         self.assertIn('.putBoolean("twoPage", s.twoPage)', OVERLAYS)
+
+    def test_turning_two_page_off_says_one_column_out_loud(self):
+        # Preferences are merged: leaving columnCount unset would keep the two
+        # columns the reader had already asked for, even in "normal" mode.
+        self.assertIn('else ColumnCount.AUTO', OVERLAYS)
 
     def test_scrolling_epubs_are_told_why_double_page_waits(self):
         self.assertIn('Scrolling reads as one column', OVERLAYS)

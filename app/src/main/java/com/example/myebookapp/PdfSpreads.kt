@@ -39,4 +39,20 @@ internal class PdfSpreads(val pageCount: Int, val twoPage: Boolean) {
 
     /** The page that speaks for the spread: the one progress is saved against. */
     fun firstPage(spread: Int): Int = pages(spread).firstOrNull() ?: 0
+
+    /**
+     * Whether a tap on the left edge of [pageIndex] should turn the page back.
+     * Only the outer edge of a spread turns it — the inner edges belong to the
+     * page beside them — and a spread holding one page has both edges outer,
+     * or the cover and an odd last page could never be left.
+     */
+    fun turnsBack(pageIndex: Int, spread: Int): Boolean {
+        val pages = pages(spread)
+        return pages.size <= 1 || pageIndex == pages.first()
+    }
+
+    fun turnsForward(pageIndex: Int, spread: Int): Boolean {
+        val pages = pages(spread)
+        return pages.size <= 1 || pageIndex == pages.last()
+    }
 }
