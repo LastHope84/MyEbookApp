@@ -91,6 +91,9 @@ object ThemePrefs {
     private const val KEY_UPDATE_CHECK = "update_check_enabled"
     private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
     private const val KEY_PDF_METADATA = "pdf_metadata_enabled"
+    private const val KEY_PDF_TWO_PAGE = "pdf_two_page"
+    private const val KEY_PDF_ORIENTATION = "pdf_orientation"
+    private const val KEY_PDF_ROTATION = "pdf_rotation_"
     private const val KEY_ADVANCED_EDITING = "advanced_book_editing"
 
     fun getMode(context: Context): AppThemeMode {
@@ -161,6 +164,40 @@ object ThemePrefs {
     fun savePdfMetadataEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_PDF_METADATA, enabled).apply()
+    }
+
+    fun isPdfTwoPageEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_PDF_TWO_PAGE, false)
+
+    fun savePdfTwoPageEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_PDF_TWO_PAGE, enabled).apply()
+    }
+
+    /** How the PDF reader holds the screen. Auto follows the phone's own rotation. */
+    fun pdfOrientation(context: Context): ReaderOrientationMode {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_PDF_ORIENTATION, ReaderOrientationMode.AUTO.name)
+        return runCatching { ReaderOrientationMode.valueOf(raw ?: "") }
+            .getOrDefault(ReaderOrientationMode.AUTO)
+    }
+
+    fun savePdfOrientation(context: Context, mode: ReaderOrientationMode) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_PDF_ORIENTATION, mode.name).apply()
+    }
+
+    /**
+     * Quarter turns applied to a PDF's pages, remembered per document: a scanned
+     * book that arrived sideways is still sideways the next time it is opened,
+     * and rotating it must not turn every other book with it.
+     */
+    fun pdfRotation(context: Context, key: Long): Int =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getInt("$KEY_PDF_ROTATION$key", 0)
+
+    fun savePdfRotation(context: Context, key: Long, quarterTurns: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putInt("$KEY_PDF_ROTATION$key", ((quarterTurns % 4) + 4) % 4).apply()
     }
 
     fun isUpdateCheckEnabled(context: Context): Boolean =

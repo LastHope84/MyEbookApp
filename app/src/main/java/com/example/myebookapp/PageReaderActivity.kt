@@ -54,6 +54,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.IconButton
@@ -485,7 +486,20 @@ private fun PageReaderScreen(
     var dictLoading by remember { mutableStateOf(false) }
 
     val lastIndex = (pageCount - 1).coerceAtLeast(0)
-    val pagerState = rememberPagerState(initialPage = startPage.coerceIn(0, lastIndex)) { pageCount }
+    var twoPage by remember { mutableStateOf(ThemePrefs.isPdfTwoPageEnabled(context)) }
+    // A sideways scan stays turned for this book only.
+    val rotationKey = book?.id ?: -1L
+    var quarterTurns by remember(rotationKey) { mutableStateOf(ThemePrefs.pdfRotation(context, rotationKey)) }
+    var orientation by remember { mutableStateOf(ThemePrefs.pdfOrientation(context)) }
+    LaunchedEffect(orientation) { activity?.requestedOrientation = orientation.androidMode }
+    val spreads = remember(pageCount, twoPage) { PdfSpreads(pageCount, twoPage) }
+    val lastSpread = (spreads.count - 1).coerceAtLeast(0)
+    // The page the reader is on, as opposed to the spread on screen: read aloud
+    // and the "current page" for bookmarks both speak in pages.
+    var readingPage by remember { mutableStateOf(startPage.coerceIn(0, lastIndex)) }
+    val pagerState = rememberPagerState(
+        initialPage = spreads.spreadOf(startPage.coerceIn(0, lastIndex))
+    ) { spreads.count }
     val speechHolder = remember { arrayOfNulls<PdfSpeech>(1) }
     val speech = remember {
         PdfSpeech(
@@ -500,9 +514,15 @@ private fun PageReaderScreen(
             onFinished = {
                 if (selectionSpeech) {
                     speechHolder[0]?.stop()
-                } else if (pagerState.currentPage < lastIndex) {
+                } else if (readingPage < lastIndex) {
+                    // Read on in reading order: the facing page first, then the
+                    // next spread, which may be the same pager page.
                     autoAdvance = true
-                    scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                    readingPage += 1
+                    val target = spreads.spreadOf(readingPage)
+                    if (target != pagerState.currentPage) {
+                        scope.launch { pagerState.animateScrollToPage(target) }
+                    }
                 } else {
                     speechHolder[0]?.stop()
                 }
@@ -517,15 +537,31 @@ private fun PageReaderScreen(
         }
     }
 
-    LaunchedEffect(pagerState.currentPage, textSource) {
-        pageLabel = textSource?.label(pagerState.currentPage)
+    LaunchedEffect(readingPage, textSource) {
+        pageLabel = textSource?.label(readingPage)
     }
 
-    LaunchedEffect(pagerState.currentPage, textSource) {
+    LaunchedEffect(readingPage, textSource) {
         selection = null
         speechRange = null
-        currentText = textSource?.page(pagerState.currentPage)
+        currentText = textSource?.page(readingPage)
         if (speechState != TtsState.IDLE && !autoAdvance) speech.stop()
+    }
+
+    // Text for every page on screen, so either half of a spread can be
+    // selected from, not just the one read aloud starts on.
+    var spreadTexts by remember { mutableStateOf<Map<Int, PdfPageText>>(emptyMap()) }
+    val shownPages = spreads.pages(pagerState.currentPage)
+    LaunchedEffect(shownPages, textSource) {
+        val source = textSource ?: return@LaunchedEffect
+        val loaded = shownPages.mapNotNull { page -> source.page(page)?.let { page to it } }.toMap()
+        spreadTexts = loaded
+    }
+
+    // Switching between one and two pages keeps the reader where they were.
+    LaunchedEffect(twoPage) {
+        val target = spreads.spreadOf(readingPage)
+        if (target != pagerState.currentPage) pagerState.scrollToPage(target)
     }
 
     LaunchedEffect(currentText) {
@@ -537,10 +573,13 @@ private fun PageReaderScreen(
         }
     }
 
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { page ->
+    LaunchedEffect(pagerState, spreads) {
+        snapshotFlow { pagerState.settledPage }.collect { spread ->
             zoomed = false
-            onPageSettled(page)
+            // Read aloud may be on the facing page of this very spread; only
+            // move the reading position when the page it is on is not on screen.
+            if (readingPage !in spreads.pages(spread)) readingPage = spreads.firstPage(spread)
+            onPageSettled(readingPage)
         }
     }
 
@@ -553,8 +592,12 @@ private fun PageReaderScreen(
     }
 
     fun turn(delta: Int) {
-        val target = (pagerState.currentPage + delta).coerceIn(0, lastIndex)
+        val target = (pagerState.currentPage + delta).coerceIn(0, lastSpread)
         if (target != pagerState.currentPage) scope.launch { pagerState.animateScrollToPage(target) }
+    }
+
+    fun goToPage(page: Int) {
+        scope.launch { pagerState.scrollToPage(spreads.spreadOf(page.coerceIn(0, lastIndex))) }
     }
 
     fun next() = turn(if (rtl) -1 else 1)
@@ -619,26 +662,38 @@ private fun PageReaderScreen(
             userScrollEnabled = !zoomed,
             beyondViewportPageCount = 1,
             modifier = Modifier.fillMaxSize()
-        ) { index ->
-            DocumentPage(
-                loader = loader,
-                index = index,
-                active = pagerState.currentPage == index,
-                pageText = if (pagerState.currentPage == index) currentText else null,
-                selection = selection?.takeIf { it.pageIndex == index },
-                speechRange = if (pagerState.currentPage == index) speechRange else null,
-                searchRanges = if (pagerState.currentPage == index) searchRanges[index].orEmpty() else emptyList(),
-                highlights = highlightsByPage[index].orEmpty(),
-                onSelection = { selection = it },
-                onZoomChanged = { isZoomed -> if (pagerState.currentPage == index) zoomed = isZoomed },
-                onTap = { fraction ->
-                    when {
-                        fraction < 0.32f -> if (rtl) next() else previous()
-                        fraction > 0.68f -> if (rtl) previous() else next()
-                        else -> chromeVisible = !chromeVisible
-                    }
+        ) { spread ->
+            val pages = spreads.pages(spread)
+            Row(Modifier.fillMaxSize()) {
+                pages.forEach { index ->
+                    // In a spread the outer edges turn the page and the inner
+                    // edges leave it alone, so a tap meant for one page cannot
+                    // turn the pair underneath the reader's finger.
+                    val leftmost = pages.size > 1 && index == pages.first()
+                    val rightmost = pages.size > 1 && index == pages.last()
+                    DocumentPage(
+                        loader = loader,
+                        index = index,
+                        active = pagerState.currentPage == spread,
+                        modifier = Modifier.weight(1f),
+                        quarterTurns = quarterTurns,
+                        pageText = spreadTexts[index] ?: if (readingPage == index) currentText else null,
+                        selection = selection?.takeIf { it.pageIndex == index },
+                        speechRange = if (readingPage == index) speechRange else null,
+                        searchRanges = searchRanges[index].orEmpty(),
+                        highlights = highlightsByPage[index].orEmpty(),
+                        onSelection = { selection = it },
+                        onZoomChanged = { isZoomed -> if (pagerState.currentPage == spread) zoomed = isZoomed },
+                        onTap = { fraction ->
+                            when {
+                                fraction < 0.32f && (!twoPage || leftmost) -> if (rtl) next() else previous()
+                                fraction > 0.68f && (!twoPage || rightmost) -> if (rtl) previous() else next()
+                                else -> chromeVisible = !chromeVisible
+                            }
+                        }
+                    )
                 }
-            )
+            }
         }
 
         AnimatedVisibility(
@@ -649,15 +704,30 @@ private fun PageReaderScreen(
         ) {
             ReaderTopBar(
                 title = title,
-                page = pagerState.currentPage + 1,
+                page = readingPage + 1,
                 total = pageCount,
                 onBack = onBack,
                 onSearch = if (textSource != null) ({ showSearch = true }) else null,
                 onOpenQuotes = if (book != null) ({ showQuotes = true }) else null,
-                onAddBookmark = if (book != null) ({ onSaveBookmark(pagerState.currentPage) }) else null,
+                onAddBookmark = if (book != null) ({ onSaveBookmark(readingPage) }) else null,
                 onOpenBookmarks = if (book != null) ({ showBookmarks = true }) else null,
                 speechState = if (canSpeak) speechState else null,
-                onToggleSpeech = if (canSpeak) ({ toggleSpeech() }) else null
+                onToggleSpeech = if (canSpeak) ({ toggleSpeech() }) else null,
+                twoPage = twoPage,
+                onToggleTwoPage = {
+                    twoPage = !twoPage
+                    ThemePrefs.savePdfTwoPageEnabled(context, twoPage)
+                    zoomed = false
+                },
+                orientation = orientation,
+                onOrientation = { mode ->
+                    orientation = mode
+                    ThemePrefs.savePdfOrientation(context, mode)
+                },
+                onRotate = {
+                    quarterTurns = (quarterTurns + 1) % 4
+                    ThemePrefs.savePdfRotation(context, rotationKey, quarterTurns)
+                }
             )
         }
 
@@ -668,12 +738,18 @@ private fun PageReaderScreen(
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
             ReaderBottomBar(
-                page = pagerState.currentPage,
+                page = readingPage,
                 total = pageCount,
                 pageLabel = pageLabel,
                 rtl = rtl,
-                onSeek = { scope.launch { pagerState.scrollToPage(it) } },
+                twoPage = twoPage,
+                onSeek = { goToPage(it) },
                 onOpenPicker = { showPagePicker = true },
+                onToggleTwoPage = {
+                    twoPage = !twoPage
+                    ThemePrefs.savePdfTwoPageEnabled(context, twoPage)
+                    zoomed = false
+                },
                 onToggleRtl = {
                     rtl = !rtl
                     onRtlChange(rtl)
@@ -684,13 +760,13 @@ private fun PageReaderScreen(
 
         if (showPagePicker) {
             PagePickerDialog(
-                current = pagerState.currentPage,
+                current = readingPage,
                 total = pageCount,
                 resolveLabel = { input -> textSource?.pageForLabel(input) },
                 onGo = { target ->
                     showPagePicker = false
                     selection = null
-                    scope.launch { pagerState.scrollToPage(target) }
+                    goToPage(target)
                 },
                 onDismiss = { showPagePicker = false }
             )
@@ -774,7 +850,7 @@ private fun PageReaderScreen(
             onSearch = { startSearch() },
             onJump = { page ->
                 showSearch = false
-                scope.launch { pagerState.scrollToPage(page) }
+                goToPage(page)
             },
             onDismiss = {
                 searchJob?.cancel()
@@ -824,7 +900,7 @@ private fun PageReaderScreen(
             bookmarks = marks,
             onOpen = { mark ->
                 showBookmarks = false
-                mark.pageIndex?.let { target -> scope.launch { pagerState.scrollToPage(target) } }
+                mark.pageIndex?.let { target -> goToPage(target) }
             },
             onDelete = { mark -> scope.launch(Dispatchers.IO) { marksDao.deleteBookmark(mark.id) } },
             onDismiss = { showBookmarks = false }
@@ -839,7 +915,7 @@ private fun PageReaderScreen(
             quotes = quotes,
             onOpen = { quote ->
                 showQuotes = false
-                quote.pageIndex?.let { target -> scope.launch { pagerState.scrollToPage(target) } }
+                quote.pageIndex?.let { target -> goToPage(target) }
             },
             onDelete = { quote -> scope.launch(Dispatchers.IO) { dao.deleteQuote(quote.id) } },
             onDismiss = { showQuotes = false },
@@ -960,7 +1036,12 @@ private fun ReaderTopBar(
     speechState: TtsState?,
     onToggleSpeech: (() -> Unit)?,
     onAddBookmark: (() -> Unit)? = null,
-    onOpenBookmarks: (() -> Unit)? = null
+    onOpenBookmarks: (() -> Unit)? = null,
+    twoPage: Boolean = false,
+    onToggleTwoPage: (() -> Unit)? = null,
+    orientation: ReaderOrientationMode = ReaderOrientationMode.AUTO,
+    onOrientation: ((ReaderOrientationMode) -> Unit)? = null,
+    onRotate: (() -> Unit)? = null
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Row(
@@ -987,7 +1068,7 @@ private fun ReaderTopBar(
                 Icon(Icons.Filled.Search, contentDescription = "Find", tint = Color.White)
             }
         }
-        if (onOpenQuotes != null || onAddBookmark != null || onOpenBookmarks != null) {
+        if (onOpenQuotes != null || onAddBookmark != null || onOpenBookmarks != null || onToggleTwoPage != null) {
             Box {
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = Color.White)
@@ -1013,6 +1094,31 @@ private fun ReaderTopBar(
                             leadingIcon = { Text("❝", style = MaterialTheme.typography.titleMedium) },
                             onClick = { menuOpen = false; onOpenQuotes() }
                         )
+                    }
+                    if (onToggleTwoPage != null) {
+                        HorizontalDivider()
+                        DropdownMenuItem(
+                            text = { Text("Double page") },
+                            trailingIcon = { if (twoPage) Text("✓", color = MaterialTheme.colorScheme.primary) },
+                            onClick = { menuOpen = false; onToggleTwoPage() }
+                        )
+                    }
+                    if (onRotate != null) {
+                        DropdownMenuItem(
+                            text = { Text("Rotate page 90°") },
+                            onClick = { menuOpen = false; onRotate() }
+                        )
+                    }
+                    if (onOrientation != null) {
+                        ReaderOrientationMode.entries.forEach { mode ->
+                            DropdownMenuItem(
+                                text = { Text("Screen: ${mode.label}") },
+                                trailingIcon = {
+                                    if (orientation == mode) Text("✓", color = MaterialTheme.colorScheme.primary)
+                                },
+                                onClick = { menuOpen = false; onOrientation(mode) }
+                            )
+                        }
                     }
                 }
             }
@@ -1051,8 +1157,10 @@ private fun ReaderBottomBar(
     total: Int,
     pageLabel: String? = null,
     rtl: Boolean,
+    twoPage: Boolean = false,
     onSeek: (Int) -> Unit,
     onOpenPicker: () -> Unit = {},
+    onToggleTwoPage: () -> Unit = {},
     onToggleRtl: () -> Unit
 ) {
     var dragging by remember { mutableStateOf(false) }
@@ -1104,10 +1212,13 @@ private fun ReaderBottomBar(
             }
             Spacer(Modifier.weight(1f))
             val number = shown.roundToInt().coerceIn(0, (total - 1).coerceAtLeast(0)) + 1
+            // On a spread, name both pages: "12–13 / 300" says what is on screen.
+            val facing = if (twoPage && number < total && number != 1) number + 1 else null
+            val counter = if (facing != null) "$number–$facing / $total" else "$number / $total"
             TextButton(onClick = onOpenPicker) {
                 Text(
                     // The book's own label first, since that is what the printed page says.
-                    if (pageLabel != null) "$pageLabel  ·  $number / $total" else "$number / $total",
+                    if (pageLabel != null) "$pageLabel  ·  $counter" else counter,
                     color = Color.White.copy(alpha = 0.8f),
                     style = MaterialTheme.typography.labelLarge
                 )
@@ -1198,6 +1309,8 @@ private fun DocumentPage(
     loader: PageLoader,
     index: Int,
     active: Boolean,
+    modifier: Modifier = Modifier,
+    quarterTurns: Int = 0,
     pageText: PdfPageText?,
     selection: PdfSelection?,
     speechRange: IntRange?,
@@ -1207,9 +1320,12 @@ private fun DocumentPage(
     onZoomChanged: (Boolean) -> Unit,
     onTap: (Float) -> Unit
 ) {
-    val state by produceState<PageState>(initialValue = PageState.Loading, index) {
-        value = loader.load(index)?.let { PageState.Ready(it) } ?: PageState.Failed
+    val state by produceState<PageState>(initialValue = PageState.Loading, index, quarterTurns) {
+        val bitmap = loader.load(index)
+        value = if (bitmap == null) PageState.Failed else PageState.Ready(PdfRotate.bitmap(bitmap, quarterTurns))
     }
+    // The picture and the words turn together; see PdfRotate.
+    val shownText = remember(pageText, quarterTurns) { pageText?.let { PdfRotate.text(it, quarterTurns) } }
     var scale by remember(index) { mutableFloatStateOf(1f) }
     var dragMode by remember(index) { mutableStateOf(PdfDragMode.None) }
     var multiTouch by remember(index) { mutableStateOf(false) }
@@ -1236,7 +1352,7 @@ private fun DocumentPage(
     }
 
     fun pagePoint(position: Offset): Offset? {
-        val text = pageText ?: return null
+        val text = shownText ?: return null
         if (size.width == 0 || size.height == 0 || text.pageWidth <= 0f || text.pageHeight <= 0f) return null
         val fit = min(size.width / text.pageWidth, size.height / text.pageHeight)
         val dx = (size.width - text.pageWidth * fit) / 2f
@@ -1254,7 +1370,7 @@ private fun DocumentPage(
     }
 
     fun wordAt(position: Offset): Int? {
-        val text = pageText ?: return null
+        val text = shownText ?: return null
         val point = pagePoint(position) ?: return null
         var best = -1
         var bestDistance = Float.MAX_VALUE
@@ -1277,7 +1393,7 @@ private fun DocumentPage(
      * the page's own units are only used to build the box first.
      */
     fun handleCentre(word: PdfWord, atStart: Boolean): Offset {
-        val text = pageText ?: return Offset.Zero
+        val text = shownText ?: return Offset.Zero
         if (text.pageWidth <= 0f || text.pageHeight <= 0f || size.width == 0) return Offset.Zero
         val fit = min(size.width / text.pageWidth, size.height / text.pageHeight)
         val dx = (size.width - text.pageWidth * fit) / 2f
@@ -1297,7 +1413,7 @@ private fun DocumentPage(
 
     /** A touch within this many view pixels of a handle grabs it. */
     fun handleReach(word: PdfWord): Float {
-        val text = pageText ?: return 24f
+        val text = shownText ?: return 24f
         if (text.pageWidth <= 0f || text.pageHeight <= 0f || size.width == 0) return 24f
         val fit = min(size.width / text.pageWidth, size.height / text.pageHeight)
         // Scaled with the zoom, so a handle is as easy to grab when pinched in.
@@ -1305,7 +1421,7 @@ private fun DocumentPage(
     }
 
     fun nearHandle(position: Offset, selection: PdfSelection, startHandle: Boolean): Boolean {
-        val text = pageText ?: return false
+        val text = shownText ?: return false
         val index = if (startHandle) selection.startWord else selection.endWord
         val word = text.words.getOrNull(index.coerceIn(0, text.words.lastIndex)) ?: return false
         val centre = handleCentre(word, atStart = startHandle)
@@ -1316,7 +1432,7 @@ private fun DocumentPage(
     }
 
     fun selectWordAt(position: Offset): Boolean {
-        val text = pageText ?: return false
+        val text = shownText ?: return false
         val word = wordAt(position) ?: return false
         onSelectionState(PdfSelection(index, word, word, text.textForRange(word..word)))
         // A "word" this long is the failure this feature is here to prevent.
@@ -1333,13 +1449,13 @@ private fun DocumentPage(
     }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .onSizeChanged { size = it }
             // The tap detector is outermost so its long-press sees the down
             // before inner detectors consume it. The zoom detector sits in the
             // middle; the selection drag detector is innermost.
-            .pointerInput(index, pageText) {
+            .pointerInput(index, shownText) {
                 detectTapGestures(
                     onTap = { position ->
                         if (scale <= 1.01f && size.width > 0) {
@@ -1359,7 +1475,7 @@ private fun DocumentPage(
                         }
                     },
                     onLongPress = { position ->
-                        val text = pageText
+                        val text = shownText
                         when {
                             text == null -> Toast.makeText(
                                 context,
@@ -1385,7 +1501,7 @@ private fun DocumentPage(
             // same either way. Dragging one of the two handles moves that end and
             // leaves the other alone; dragging from anywhere else grows the
             // selection from the word that was originally pressed.
-            .pointerInput(index, pageText) {
+            .pointerInput(index, shownText) {
                 detectDragGestures(
                     onDragStart = { start ->
                         val current = selectionState
@@ -1425,7 +1541,7 @@ private fun DocumentPage(
                                 current.copy(
                                     startWord = start,
                                     endWord = end,
-                                    text = pageText?.textForRange(start..end).orEmpty()
+                                    text = shownText?.textForRange(start..end).orEmpty()
                                 )
                             )
                         }
@@ -1488,7 +1604,7 @@ private fun DocumentPage(
                 )
             }
 
-            val text = pageText
+            val text = shownText
             if (text != null && text.words.isNotEmpty()) {
                 Canvas(Modifier.fillMaxSize()) {
                     if (text.pageWidth <= 0f || text.pageHeight <= 0f) return@Canvas

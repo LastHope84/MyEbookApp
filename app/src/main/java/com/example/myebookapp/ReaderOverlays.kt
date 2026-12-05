@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import org.readium.r2.navigator.preferences.ColumnCount
 import org.readium.r2.navigator.epub.EpubPreferences
 import org.readium.r2.navigator.preferences.Color as ReadiumColor
 import org.readium.r2.navigator.preferences.FontFamily
@@ -84,6 +85,7 @@ data class ReaderSettings(
     val lineHeight: Double = 1.4,
     val pageMargins: Double = 1.0,
     val scrollMode: Boolean = false,
+    val twoPage: Boolean = false,
     val showMiniFooter: Boolean = true,
     val brightness: Float = -1f,
     val warmTint: Float = 0f,
@@ -118,6 +120,8 @@ data class ReaderSettings(
             lineHeight = if (customTypography) lineHeight else null,
             pageMargins = pageMargins,
             scroll = scrollMode,
+            // Readium draws the two columns itself; it ignores this while scrolling.
+            columnCount = if (twoPage) ColumnCount.TWO else null,
             publisherStyles = if (customTypography) false else null
         )
     }
@@ -133,6 +137,7 @@ object ReaderSettingsStore {
         val fontName = p.getString("font", ReaderFontOption.DEFAULT.name) ?: ReaderFontOption.DEFAULT.name
         val font = runCatching { ReaderFontOption.valueOf(fontName) }.getOrDefault(ReaderFontOption.DEFAULT)
         val oriName = p.getString("orientation", ReaderOrientationMode.AUTO.name) ?: ReaderOrientationMode.AUTO.name
+        val twoPage = p.getBoolean("twoPage", false)
         val orientation = runCatching { ReaderOrientationMode.valueOf(oriName) }.getOrDefault(ReaderOrientationMode.AUTO)
 
         return ReaderSettings(
@@ -142,6 +147,7 @@ object ReaderSettingsStore {
             lineHeight = p.getFloat("lineHeight", 1.4f).toDouble(),
             pageMargins = p.getFloat("pageMargins", 1.0f).toDouble(),
             scrollMode = p.getBoolean("scrollMode", false),
+            twoPage = twoPage,
             showMiniFooter = p.getBoolean("showMiniFooter", true),
             brightness = p.getFloat("brightness", -1f),
             warmTint = p.getFloat("warmTint", 0f),
@@ -161,6 +167,7 @@ object ReaderSettingsStore {
             .putFloat("lineHeight", s.lineHeight.toFloat())
             .putFloat("pageMargins", s.pageMargins.toFloat())
             .putBoolean("scrollMode", s.scrollMode)
+            .putBoolean("twoPage", s.twoPage)
             .putBoolean("showMiniFooter", s.showMiniFooter)
             .putFloat("brightness", s.brightness)
             .putFloat("warmTint", s.warmTint)
@@ -480,6 +487,29 @@ fun AppearanceBottomSheet(
                         label = { Text(ori.label) }
                     )
                 }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Double page", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        if (settings.scrollMode)
+                            "Two facing columns, for wide screens. Scrolling reads as one column, so this waits until scrolling is off."
+                        else "Two facing columns on a screen wide enough to hold them. Readium lays the text out; nothing is cut.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = settings.twoPage,
+                    onCheckedChange = { onUpdate(settings.copy(twoPage = it)) },
+                    enabled = !settings.scrollMode
+                )
             }
 
             Spacer(modifier = Modifier.height(12.dp))

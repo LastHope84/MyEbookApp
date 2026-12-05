@@ -3,6 +3,15 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.33.0]
+### Added
+- **Double page, for screens wide enough to hold two pages.** In the PDF reader, the ⋮ menu turns it on: the first page stands alone as a cover does, and every later pair faces each other. Both pages can be selected from, highlights and search marks stay where they belong, and the page counter names the pair ("12–13 / 300"). Switching between one and two pages keeps your place.
+- The same menu turns a page a quarter at a time, for scans that arrived sideways. The picture and its words turn together, so selection, highlights and search still land on the right words. The rotation is remembered for that book only.
+- **Screen orientation in the PDF reader**: Auto (follows the phone), Portrait or Landscape, matching what the EPUB reader already offers.
+- EPUBs get **Double page** too, in the reader's own settings: two facing columns, laid out by Readium. It waits while scrolling is on, because scrolling reads as one column.
+### Note
+- Read aloud in a two-page PDF reads in reading order: the facing page first, then the next spread, even though the screen does not move.
+
 ## [1.32.0]
 ### Added
 - **Read aloud can use a different speech engine.** Settings → Read aloud → **Speech engine** lists the engines installed on the phone, including SherpaTTS, Piper-based engines and Google's, and remembers the one you pick. Until now the app used whatever Android called the system default, so the only way to read with another engine was to make it the default for every app on the phone.
