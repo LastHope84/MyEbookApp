@@ -99,10 +99,30 @@ class LauncherIconTest(unittest.TestCase):
     def test_cat_icon_layers(self):
         fg = (ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_foreground.png')
         bg = (RES / 'ic_launcher_background.xml').read_text()
-        mono = (RES / 'ic_launcher_monochrome.xml').read_text()
         self.assertTrue(fg.is_file(), 'the artwork layer is a bitmap now')
-        self.assertIn('#FFFFFF', mono)
         self.assertIn('#323637', bg)
+
+    def test_the_themed_icon_is_drawn_from_the_artwork(self):
+        # Android 13 tints the monochrome layer with the wallpaper. When that
+        # layer was hand-drawn separately it drifted from the real icon, and
+        # the launcher showed a cat that no longer existed anywhere else.
+        mono = ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png'
+        self.assertTrue(mono.is_file(), 'the silhouette is generated from the artwork')
+        self.assertFalse((RES / 'ic_launcher_monochrome.xml').exists(),
+                         'a second, hand-drawn silhouette must not come back')
+        adaptive = (ROOT / 'app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml').read_text()
+        self.assertIn('<monochrome android:drawable="@drawable/ic_launcher_monochrome" />', adaptive)
+
+    def test_the_silhouette_keeps_the_shape_of_the_artwork(self):
+        # Same canvas, same place: the two layers are drawn on top of each other.
+        from PIL import Image
+        fg = Image.open(ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_foreground.png')
+        mono = Image.open(ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png')
+        self.assertEqual(fg.size, mono.size)
+        self.assertEqual(mono.mode, 'RGBA')
+        alpha = mono.getchannel('A')
+        self.assertGreater(max(alpha.getdata()), 0, 'the silhouette is empty')
+        self.assertLess(min(alpha.getdata()), 255, 'the silhouette is a filled square, not a shape')
 
 
 if __name__ == '__main__':

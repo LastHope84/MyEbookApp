@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.33.2]
+### Fixed
+- **The themed icon was an older cat.** Android 13 and later can tint an app's icon with the wallpaper, drawing the icon's monochrome layer instead of its colours — and that layer was still the line-art cat from before the artwork changed, so the icon both looked old and changed colour with the wallpaper. The silhouette is now generated from the real artwork, so the two cannot drift apart again.
+
 ## [1.33.1]
 ### Fixed
 - **Double-page PDFs could not be left at the ends.** A spread holding one page — the cover, or an odd last page — had no outer edge to tap, so the first page would not turn forward and the last would not turn back.
