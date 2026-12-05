@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.33.1]
+### Fixed
+- **Double-page PDFs could not be left at the ends.** A spread holding one page — the cover, or an odd last page — had no outer edge to tap, so the first page would not turn forward and the last would not turn back.
+- **A pinch of two percent counted as a zoom, and a zoomed page turns neither by tap nor by swipe.** The zoom was invisible and there was no obvious way out of it. Small pinches now snap back to no zoom.
+- Turning EPUB **Double page** off left the two columns in place: Readium merges preferences, so "no opinion" kept what was already set. It now asks for automatic columns explicitly.
+
 ## [1.33.0]
 ### Added
 - **Double page, for screens wide enough to hold two pages.** In the PDF reader, the ⋮ menu turns it on: the first page stands alone as a cover does, and every later pair faces each other. Both pages can be selected from, highlights and search marks stay where they belong, and the page counter names the pair ("12–13 / 300"). Switching between one and two pages keeps your place.
