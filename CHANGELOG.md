@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.33.6]
+### Fixed
+- **The bookmark ribbon sat above the page instead of on it.** A page is fitted inside its slot, so on a screen whose shape differs from the page's there are margins — and the ribbon was pinned to the slot, leaving it floating in the empty space. It is pinned to the page's own top corner now, and moves with the page when zoomed.
+
 ## [1.33.5]
 ### Added
 - **A bookmarked PDF page now shows it.** A ribbon appears on the page itself, at its top corner, and the bookmark icon in the top bar takes the accent colour. Tapping the icon again removes the bookmark, with a short confirmation either way — before this, the icon looked the same whether the page was marked or not, and there was no way to take a bookmark back from the page.

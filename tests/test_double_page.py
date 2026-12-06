@@ -241,8 +241,14 @@ class WiringTest(unittest.TestCase):
         # A bookmark nobody can see is not much of a bookmark.
         self.assertIn('bookmarked = bookmarkedPages.contains(index)', READER)
         self.assertIn('bookmarked = bookmarkedPages.contains(readingPage)', READER)
-        self.assertIn('if (bookmarked) {', READER)
+        self.assertIn('if (bookmarked && state is PageState.Ready && size.width > 0) {', READER)
         self.assertIn('"Remove bookmark"', READER)
+
+    def test_the_ribbon_sits_on_the_page_not_on_the_empty_space_around_it(self):
+        # The page is fitted inside its slot, so pinning the ribbon to the slot
+        # leaves it floating above a short page.
+        self.assertIn('val insetY = (size.height - drawnHeight) / 2f', READER)
+        self.assertIn('(insetY + 4f).roundToInt()', READER)
 
     def test_the_same_tap_adds_and_removes(self):
         self.assertIn('marksDao.deleteBookmark(existing.id)', READER)

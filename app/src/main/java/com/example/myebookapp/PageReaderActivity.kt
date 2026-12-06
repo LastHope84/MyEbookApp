@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -94,6 +95,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -1638,21 +1640,6 @@ private fun DocumentPage(
             },
         contentAlignment = Alignment.Center
     ) {
-        // A ribbon on the page itself: the top bar can say "bookmarked", but a
-        // page you are reading should say it where you are looking. It sits
-        // outside the zoomed layer so it stays visible at any magnification.
-        if (bookmarked) {
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 6.dp, end = 10.dp)
-                    .size(width = 16.dp, height = 24.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.primary,
-                        shape = RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)
-                    )
-            )
-        }
         Box(
             Modifier
                 .fillMaxSize()
@@ -1670,6 +1657,31 @@ private fun DocumentPage(
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
                 )
+                // The page is fitted inside its slot, so a ribbon pinned to the
+                // slot floats in the empty space above a short page. It is pinned
+                // to the page's own top corner instead, and zooms with it.
+                if (bookmarked && state is PageState.Ready && size.width > 0) {
+                    val bitmap = (state as PageState.Ready).bitmap
+                    val fit = min(size.width / bitmap.width.toFloat(), size.height / bitmap.height.toFloat())
+                    val drawnWidth = bitmap.width * fit
+                    val drawnHeight = bitmap.height * fit
+                    val insetX = (size.width - drawnWidth) / 2f
+                    val insetY = (size.height - drawnHeight) / 2f
+                    Box(
+                        Modifier
+                            .offset {
+                                IntOffset(
+                                    (insetX + drawnWidth - 26f).roundToInt().coerceAtLeast(0),
+                                    (insetY + 4f).roundToInt().coerceAtLeast(0)
+                                )
+                            }
+                            .size(width = 16.dp, height = 24.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)
+                            )
+                    )
+                }
                 PageState.Loading -> CircularProgressIndicator(
                     color = Color.White.copy(alpha = 0.6f),
                     strokeWidth = 2.dp,
