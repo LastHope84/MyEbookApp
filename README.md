@@ -14,7 +14,7 @@ is unchanged, so it installs over earlier builds as an ordinary update.
 ## Download
 
 - **GitHub**: <https://github.com/LastHope84/MyEbookApp/releases/latest>
-- **Mirror**: <https://rhealyn.clodhost.com/downloads/MyEbookApp-latest.apk>
+- **Mirror**: <https://rhealyn.clodhost.com/downloads/LivreCat-latest.apk>
 
 The APK is signed with the project keystore, so it installs over any earlier build of the same
 package. Android refuses an update whose signing certificate differs; if that ever happens, back up
@@ -144,15 +144,17 @@ when preparing a release; `-PversionCode=` and `-PversionName=` override them fo
 
 **Publishing.** A release is published in three places, and all three must agree:
 
-1. **The project server** — `/var/www/rhealyn.clodhost.com/public/downloads/`: `MyEbookApp-latest.apk`
-   (a symlink to the numbered build), `MyEbookApp-<version>.apk`, and `update.json`, which the app
+1. **The project server** — `/var/www/rhealyn.clodhost.com/public/downloads/`: `LivreCat-latest.apk`
+   (a symlink to the numbered build), `LivreCat-<version>.apk`, and `update.json`, which the app
    reads once a day:
    ```json
-   {"versionName":"1.33.6","versionCode":380,"url":"https://github.com/LastHope84/MyEbookApp/releases/download/v1.33.6/MyEbookApp-v1.33.6.apk","builtAt":"2026-12-06T03:36:26Z","mirror":"https://rhealyn.clodhost.com/downloads/MyEbookApp-latest.apk"}
+   {"versionName":"1.33.6","versionCode":380,"url":"https://github.com/LastHope84/MyEbookApp/releases/download/v1.33.6/LivreCat-v1.33.6.apk","builtAt":"2026-12-06T03:36:26Z","mirror":"https://rhealyn.clodhost.com/downloads/LivreCat-latest.apk"}
    ```
    `url` points at the GitHub release asset, not the server: a download from an unfamiliar domain is
    what a careful reader refuses. `versionCode` must be higher than the installed one. Both files
-   must be readable by `www-data`. The server keeps only the newest stable build on disk.
+   must be readable by `www-data`. The server keeps only the newest stable build on disk. The old
+   `MyEbookApp-latest.apk` name stays as a symlink to the same file, so links saved before the rename
+   still work.
 2. **GitHub** — `main`, a `vX.Y.Z` tag on the commit that marks the release stable, and the release
    assets built by CI. A tag containing `experimental` publishes a pre-release and never touches the
    stable download.
