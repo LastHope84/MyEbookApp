@@ -4,6 +4,8 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
 ## [1.33.6]
+### Note
+- This is the stable release. Everything built as 1.32.0 to 1.33.5, released as experimental builds, ships here together: a chosen speech engine (SherpaTTS and others), the theme's on-colours following the accent, double page for PDF and EPUB, per-book page rotation, screen orientation in the PDF reader, the stylesheet editor with its generic repair, visible bookmarks, and a string of fixes found by daily use.
 ### Fixed
 - **The bookmark ribbon sat above the page instead of on it.** A page is fitted inside its slot, so on a screen whose shape differs from the page's there are margins — and the ribbon was pinned to the slot, leaving it floating in the empty space. It is pinned to the page's own top corner now, and moves with the page when zoomed.
 
