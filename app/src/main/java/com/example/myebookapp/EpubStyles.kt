@@ -147,7 +147,7 @@ object EpubStyles {
                 is EpubWriteResult.WrittenToFile ->
                     Outcome("Saved into the book. Reopen it to see the change.", write)
                 is EpubWriteResult.ReadOnlyFallback ->
-                    Outcome("The book is read-only, so the corrected copy could not be written back (${write.reason}).", write)
+                    Outcome("The book is read-only, so the corrected copy could not be written back (${write.r}).", write)
             }
         } catch (e: Exception) {
             Outcome("Saving failed: ${e.localizedMessage ?: "unknown error"}.")
