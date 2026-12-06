@@ -45,6 +45,9 @@ internal fun EpubCssEditorDialog(
     var confirming by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var outcome by remember { mutableStateOf<EpubStyles.Outcome?>(null) }
+    var listOutcome by remember { mutableStateOf<EpubStyles.Outcome?>(null) }
+    var confirmingGeneric by remember { mutableStateOf(false) }
+    var addingGeneric by remember { mutableStateOf(false) }
 
     LaunchedEffect(uri) {
         sheets = withContext(Dispatchers.IO) { EpubStyles.list(context, uri) }
@@ -62,6 +65,19 @@ internal fun EpubCssEditorDialog(
             openHref = sheet.href
             problem = null
             outcome = null
+        }
+    }
+
+    fun addGeneric() {
+        addingGeneric = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { EpubStyles.addGeneric(context, uri) }
+            addingGeneric = false
+            confirmingGeneric = false
+            listOutcome = result
+            if (result.succeeded) {
+                sheets = withContext(Dispatchers.IO) { EpubStyles.list(context, uri) }
+            }
         }
     }
 
@@ -95,6 +111,19 @@ internal fun EpubCssEditorDialog(
                                 .fillMaxWidth()
                                 .heightIn(min = 200.dp, max = 380.dp)
                         )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = {
+                                draft = EpubStyles.GENERIC
+                                problem = null
+                                outcome = null
+                            }) { Text("Fill with generic CSS") }
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                if (draft == original) "Unchanged" else "Changed",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         problem?.let {
                             Spacer(Modifier.height(6.dp))
                             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -136,7 +165,7 @@ internal fun EpubCssEditorDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(8.dp))
-                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
                             items(sheets.orEmpty(), key = { it.href }) { sheet ->
                                 TextButton(
                                     onClick = { open(sheet) },
@@ -151,6 +180,27 @@ internal fun EpubCssEditorDialog(
                                         )
                                     }
                                 }
+                            }
+                        }
+                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        Text(
+                            "A book with no stylesheet, or one that will not parse, can be given a plain readable " +
+                                "baseline: spacing and alignment only, leaving fonts and colours to the reader.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        TextButton(
+                            enabled = !addingGeneric,
+                            onClick = { confirmingGeneric = true }
+                        ) { Text(if (addingGeneric) "Adding…" else "Add a generic stylesheet") }
+                        listOutcome?.let {
+                            Text(
+                                it.message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (it.succeeded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                            )
+                            if (it.succeeded && onReopen != null) {
+                                TextButton(onClick = onReopen) { Text("Reopen the book") }
                             }
                         }
                     }
@@ -186,6 +236,26 @@ internal fun EpubCssEditorDialog(
             }
         }
     )
+
+    if (confirmingGeneric) {
+        AlertDialog(
+            onDismissRequest = { if (!addingGeneric) confirmingGeneric = false },
+            title = { Text("Add a generic stylesheet?") },
+            text = {
+                Text(
+                    "A plain stylesheet will be written into the book and linked from every chapter, so it " +
+                        "takes effect. Nothing already in the book is removed — an existing stylesheet keeps " +
+                        "its link, and this one is added after it."
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = !addingGeneric, onClick = { addGeneric() }) {
+                    Text(if (addingGeneric) "Adding…" else "Add it")
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmingGeneric = false }) { Text("Not yet") } }
+        )
+    }
 
     if (confirming) {
         val href = editing

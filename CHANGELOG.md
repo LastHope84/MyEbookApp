@@ -3,6 +3,13 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.33.4]
+### Added
+- **A generic stylesheet, the way Sigil and Calibre offer one.** In the stylesheet editor, "Add a generic stylesheet" writes a plain readable baseline into the book — spacing and alignment only, leaving fonts and colours to the reader — declares it in the package, and links it into every chapter, because a stylesheet nobody links changes nothing. Existing links are left alone and an existing file is never overwritten.
+- Inside the editor, **Fill with generic CSS** puts that same baseline into the field, so a stylesheet that will not parse can be repaired in place without losing its link.
+### Fixed
+- **Tapping the middle of an EPUB page stopped opening the controls.** Readium reports a tap in pixels, not as a fraction of the page, so every tap looked like an edge tap and was left to turn the page. The position is now measured against the view's width.
+
 ## [1.33.3]
 ### Added
 - **A stylesheet editor**, in the book editor module (Settings → Additional features → Enable book editor). The reader's menu lists the book's own CSS files with their sizes; open one, edit it in a monospace field, and save it into the book. Before writing anything it counts the braces the way CSS counts them — ignoring comments and quoted values — and refuses a stylesheet that would not parse, because that kind of mistake leaves a book that will not read. Saving asks first, since there is no undo, and offers to reopen the book.

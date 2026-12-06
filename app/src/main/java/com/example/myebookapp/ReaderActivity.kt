@@ -909,9 +909,12 @@ class ReaderActivity : FragmentActivity() {
                         override fun onTap(event: TapEvent): Boolean {
                             // An edge tap is a page turn, not a request for the
                             // controls: handling it here made the bars flash up
-                            // on every page turned by tapping.
-                            val x = event.point.x
-                            if (x < 0.32 || x > 0.68) return false
+                            // on every page turned by tapping. TapEvent.point is
+                            // in pixels relative to this view, so it has to be
+                            // turned into a fraction before it means anything.
+                            val width = view?.width ?: 0
+                            val fraction = if (width > 0) event.point.x / width else 0.5f
+                            if (fraction < 0.32f || fraction > 0.68f) return false
                             showControls = !showControls
                             if (showControls) interactionTick++
                             applyImmersiveSystemBars()

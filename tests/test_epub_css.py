@@ -76,6 +76,100 @@ class StylesheetCheckTest(unittest.TestCase):
         self.assertEqual(problem('   \n'), 'empty')
 
 
+def generic_css():
+    """The shipped GENERIC stylesheet, dedented the way Kotlin's trimIndent does."""
+    start = STYLES.index('val GENERIC = """') + len('val GENERIC = """')
+    end = STYLES.index('""".trimIndent()', start)
+    lines = STYLES[start:end].split('\n')
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    indents = [len(line) - len(line.lstrip()) for line in lines if line.strip()]
+    cut = min(indents) if indents else 0
+    return '\n'.join(line[cut:] for line in lines) + '\n'
+
+
+def relative_href(document_dir, target):
+    """Mirrors EpubStyles.relativeHref."""
+    frm = [part for part in document_dir.split('/') if part]
+    to = [part for part in target.split('/') if part]
+    shared = 0
+    while shared < len(frm) and shared < len(to) - 1 and frm[shared] == to[shared]:
+        shared += 1
+    up = ['..'] * (len(frm) - shared)
+    down = to[shared:]
+    return '/'.join(up + down) or (to[-1] if to else '')
+
+
+class GenericStylesheetTest(unittest.TestCase):
+    """What Sigil and Calibre call a generic stylesheet."""
+
+    def test_the_shipped_stylesheet_passes_our_own_check(self):
+        self.assertIsNone(problem(generic_css()))
+
+    def test_it_sets_spacing_and_leaves_type_to_the_reader(self):
+        css = generic_css()
+        self.assertIn('text-indent', css)
+        self.assertIn('line-height', css)
+        self.assertNotIn('font-family', css)
+        self.assertNotIn('color:', css)
+        self.assertNotIn('background', css)
+
+    def test_it_never_hides_anything(self):
+        css = generic_css()
+        self.assertNotIn('display: none', css)
+        self.assertNotIn('visibility: hidden', css)
+
+    def test_it_keeps_images_inside_the_page(self):
+        self.assertIn('max-width: 100%', generic_css())
+
+
+class RelativeLinkTest(unittest.TestCase):
+    def test_a_chapter_beside_the_package_document(self):
+        self.assertEqual(relative_href('OEBPS', 'OEBPS/generic.css'), 'generic.css')
+
+    def test_a_chapter_one_folder_down(self):
+        self.assertEqual(relative_href('OEBPS/Text', 'OEBPS/generic.css'), '../generic.css')
+
+    def test_a_chapter_two_folders_down(self):
+        self.assertEqual(relative_href('OEBPS/Text/Part1', 'OEBPS/generic.css'), '../../generic.css')
+
+    def test_a_book_with_no_folders_at_all(self):
+        self.assertEqual(relative_href('', 'generic.css'), 'generic.css')
+
+    def test_a_sibling_in_another_folder(self):
+        self.assertEqual(relative_href('OEBPS/Text', 'OEBPS/Styles/generic.css'), '../Styles/generic.css')
+
+
+class AddGenericTest(unittest.TestCase):
+    def test_the_stylesheet_is_declared_in_the_package(self):
+        body = STYLES[STYLES.index('fun addGeneric('):]
+        self.assertIn('setAttribute("media-type", "text/css")', body)
+        self.assertIn('manifest.appendChild(item)', body)
+
+    def test_it_is_linked_into_every_document_that_lacks_it(self):
+        body = STYLES[STYLES.index('fun addGeneric('):]
+        self.assertIn('if (alreadyLinked(document, head, name.substringBeforeLast(\'/\', ""), cssPath)) continue', body)
+        self.assertIn('head.appendChild(link)', body)
+
+    def test_an_existing_link_is_not_duplicated(self):
+        self.assertIn('private fun alreadyLinked(', STYLES)
+        self.assertIn('EpubTextEditor.resolve(documentDir, Uri.decode(href)) == cssPath', STYLES)
+
+    def test_it_never_overwrites_a_file_the_book_already_has(self):
+        self.assertIn('internal fun uniquePath(', STYLES)
+        self.assertIn('while (zip.getEntry(candidate) != null)', STYLES)
+
+    def test_the_confirmation_says_what_happens(self):
+        self.assertIn('Add a generic stylesheet?', DIALOG)
+        self.assertIn('linked from every chapter', DIALOG)
+
+    def test_a_broken_stylesheet_can_be_refilled_in_place(self):
+        self.assertIn('Fill with generic CSS', DIALOG)
+        self.assertIn('draft = EpubStyles.GENERIC', DIALOG)
+
+
 class StylesheetWritingTest(unittest.TestCase):
     def test_the_change_is_substituted_into_the_book(self):
         body = STYLES[STYLES.index('fun save('):]
@@ -118,6 +212,21 @@ class StylesheetDialogTest(unittest.TestCase):
 
     def test_it_says_the_book_has_no_styles_of_its_own(self):
         self.assertIn('carries no stylesheet of its own', DIALOG)
+
+
+class TapToShowControlsTest(unittest.TestCase):
+    """TapEvent.point is in pixels, not a fraction of the page.
+
+    Getting that wrong once meant the centre of the page no longer opened the
+    controls at all: every tap looked like an edge tap.
+    """
+
+    def test_the_tap_is_turned_into_a_fraction_of_the_view(self):
+        self.assertIn('val width = view?.width ?: 0', READER)
+        self.assertIn('event.point.x / width', READER)
+
+    def test_an_edge_tap_is_left_to_turn_the_page(self):
+        self.assertIn('if (fraction < 0.32f || fraction > 0.68f) return false', READER)
 
 
 class WiringTest(unittest.TestCase):
