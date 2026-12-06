@@ -1,123 +1,66 @@
 # LivreCat
 
-LivreCat (formerly MyEbookApp) is a personal Android ebook reader and library. It is built for one
-reader's shelves rather than as a store product: the library lives on the
-device, there is no account, and there is no analytics.
+**A personal ebook reader for Android.** EPUB, PDF, CBZ and CBR, on your own shelves, with no
+account and no analytics — the library lives on the device and nowhere else.
 
-Stable release: **1.33.6** — the app is called **LivreCat** (Android 8.0 or
-later, arm64-v8a). The package is unchanged, so it installs over earlier builds
-as an ordinary update.
+[![Release](https://img.shields.io/github/v/release/LastHope84/MyEbookApp?label=release&color=7E22CE)](https://github.com/LastHope84/MyEbookApp/releases/latest)
+[![Build](https://github.com/LastHope84/MyEbookApp/actions/workflows/build.yml/badge.svg)](https://github.com/LastHope84/MyEbookApp/actions/workflows/build.yml)
+[![Licence](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84)](https://developer.android.com)
 
-1.33.6 is the stable release gathering everything built as experimental builds since 1.31.12. 1.33.0 adds a double-page view for wide screens in PDF and EPUB, per-book page rotation for sideways scans, and a screen-orientation choice in the PDF reader. 1.32.0 lets read aloud use a chosen speech engine (SherpaTTS and other installed engines), handles engines that offer languages rather than voices, and stops waiting forever on an engine that never starts speaking. 1.31.12 gathers everything built as experimental releases: PDF word selection
-that survives awkward files, zoomed pages and draggable handles; Go to page with
-the book's own page labels; opt-in PDF titles; in-book text correction; a
-chapter list with removal and reordering; metadata and covers written into the
-EPUB itself; and Settings split into an everyday sheet with **Additional
-features** and **Library maintenance** as their own pages.
+Formerly **MyEbookApp**. Stable release: **1.33.6** — Android 8.0 or later, arm64-v8a. The package
+is unchanged, so it installs over earlier builds as an ordinary update.
 
-1.28.0 adds **Use PDF titles**, an opt-in setting that reads a PDF's own title
-and author instead of naming it after the file, with a re-read action for PDFs
-already imported and a filter that ignores values which are only a file name or
-a program's placeholder. 1.27.0 adds **Go to page** to the PDF reader, reached by tapping the page
-counter, which accepts a page number or the book's own label (`A98`, `xii`);
-and fixes PDF word selection in files that store a whole line as one run with
-no spaces, where a long press selected the line instead of a word and a
-single-word quote was impossible. 1.26.2 stops duplicate quotes properly,
-matching passages by chapter, text and position rather than by the raw locator,
-and can clean up copies made earlier.
-1.26.1 chose the highlight colour while saving.
-1.26.0 gave each saved passage its own highlight colour, in EPUBs and PDFs.
-1.25.0 drew saved EPUB passages in the page text, so quotes are visible where
-they were made. 1.24.0 showed a PDF's own page labels and drew saved PDF
-passages as highlights.
-1.23.4 brought the user guide up to date; 1.23.3 removed the cursive typeface;
-1.23.2 named the update download destination and pointed it at GitHub. 1.23.0 added reading statistics, notes on saved
-passages, and an on-demand full text index so the library can be searched inside
-the books themselves; the drawer groups series, tag and publisher browsing under
-"Browse by", and searching inside books is offered from the library search field.
+## Download
 
-Installed as **`io.github.LastHope1984.myebookapp`**.
+- **GitHub**: <https://github.com/LastHope84/MyEbookApp/releases/latest>
+- **Mirror**: <https://rhealyn.clodhost.com/downloads/MyEbookApp-latest.apk>
 
-**Migrating from 1.20.x:** the package name changed, so Android treats this as a
-different app and will not install it over the old one. Back up in the old app,
-install this build, restore that backup, then re-add your folders with **Choose
-folder** (Android grants folder permission per package) and uninstall the old
-app. The old `v1.20.1` release and its APK stay available as a fallback.
+The APK is signed with the project keystore, so it installs over any earlier build of the same
+package. Android refuses an update whose signing certificate differs; if that ever happens, back up
+before uninstalling, because an uninstall takes the library with it.
 
-Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+Every release is listed in [CHANGELOG.md](CHANGELOG.md); the reader's own guide is
+[docs/USER_GUIDE.md](docs/USER_GUIDE.md) and is also available inside the app.
 
-## Features
-
-### Library
-
-- Scan folders and their subfolders through Android's folder picker, with a
-  foreground service so scans can continue in the background. Pause, resume or
-  stop from the scan banner.
-- Add one or more files with **Add File**, or open EPUB, CBZ, CBR, PDF, MOBI or
-  AZW3 files from a file manager, Downloads or another app. A visible copy is
-  also saved in `Downloads/MyEbookApp`.
-- Search an on-device index of title, author, publisher, series and tags.
-  Search needs at least two letters.
-- An A–Z index rail on the right edge of shelves with 100 or more books in
-  Title or Author order: tap or drag a letter to jump, with `#` for numbers
-  and symbols.
-- Cover grid or detailed list, sorted by title, author or recently opened, with
-  an arrow to reverse the order. The menu groups shelves into collapsible
-  sections.
-- Favorites, To Read / Reading / Finished shelves and custom shelves.
-- Built-in shelves: **Comics (CBR/CBZ)**, **PDF** and **Not in a custom
-  shelf**.
-- Edit metadata and covers locally, or look for matching editions online.
-- Remove a book and it stays removed: folder scans skip it until you restore
-  it in Settings, under Removed books.
-- Clean duplicate library entries (same file name and size), keeping the most
-  recently used copy; files are not deleted.
-- Back up the library, covers and settings to a `.zip`, optionally including
-  the book files the app owns; restore replaces the library after confirmation.
-- Activity log, storage summary, temporary-cache cleanup and converted-original
-  visibility.
+## What it does
 
 ### Reading
 
-- **EPUB** through the Readium Kotlin Toolkit: saved position and progress,
-  table of contents, in-book search, rotation, and appearance controls for
-  theme, font, size, spacing and margins. The OpenDyslexic, Accessible DfA and
-  iA Writer Duospace fonts are included.
-- **Fix text in a book** (EPUB): correct a typo or a mangled OCR word in the
-  book itself, or replace it everywhere, without touching the markup. Leave the
-  replacement empty to delete the text. Make a backup first: the book is edited
-  in place.
-- **Highlights**: select a passage in an EPUB or PDF and keep it with its
-  chapter, date and colour. In a PDF, drag after the long press to stretch the
-  selection over several words. Open the book's details to read, copy, share,
-  reopen or delete saved passages; highlights travel in backups.
-- **Read aloud** with the phone's text-to-speech engine, including a media
-  notification with Play/Pause/Stop and page following while the voice reads.
-- **CBZ and CBR comics**: page swiping, tap zones, pinch and double-tap zoom
-  with panning, a page slider, and a remembered right-to-left mode for manga.
-  ComicInfo.xml metadata and the first page as cover are used when present.
-- **PDF**: page rendering through Android's `PdfRenderer`, plus a selectable
-  text layer through PDFBox for copy, dictionary lookup, offline translation,
-  read-aloud and whole-document search. Scanned PDFs without a text layer keep
-  the page controls and hide the text actions.
-- **PDF titles** (off by default): read the title and author a PDF carries in
-  its own metadata, filtered against file names and placeholder values.
-- **Offline translation** (arm64 build): install language packs from Settings
-  and translate selected text or a whole EPUB. The original book is kept and a
-  translated copy is added.
-- Dictionary lookup for selected words, using online sources.
-- Share a book, or prepare a Send to Kindle email for you to review and send.
-- Delete the app's own copy of an imported or converted book; source files in
-  your folders are never deleted.
+- **EPUB** through the Readium Kotlin Toolkit: saved position, table of contents, in-book search,
+  and appearance controls for theme, font, size, spacing and margins — including a **double-page**
+  view for wide screens. OpenDyslexic, Accessible DfA and iA Writer Duospace are bundled.
+- **PDF** pages through Android's `PdfRenderer`, with a selectable text layer from PDFBox for copy,
+  dictionary lookup, translation, read-aloud and whole-document search. **Double page**, **page
+  rotation** for sideways scans (remembered per book), and a screen-orientation choice.
+- **CBZ and CBR comics**: swiping, tap zones, pinch and double-tap zoom, a page slider and a
+  remembered right-to-left mode for manga.
+- **Highlights** with colours, notes and a place to reopen them; drag to stretch a PDF selection.
+- **Read aloud** through any installed speech engine — Google's, **SherpaTTS**, Piper-based ones —
+  with a media notification and page following. Engines that offer languages instead of voices are
+  handled, and an engine that accepts text and stays silent is reported rather than waited on.
+- **Go to page** accepts a page number or the book's own label (`A98`, `xii`).
+- Dictionary lookup, offline translation into a separate copy, and Send to Kindle by email.
 
-### Conversion
+### The book itself
 
-- Convert MOBI, AZW, AZW3 and PRC files to EPUB with libmobi. Conversion
-  quality depends on the source; encrypted or DRM-protected files are refused.
-- Converted EPUBs go to app storage by default. **Choose folder** in Settings
-  picks another folder; **Use app storage** returns to app storage. If the
-  chosen folder is unavailable, the EPUB is saved in app storage instead.
-- Successfully converted originals are hidden by default, not deleted.
+- **Fix text in a book**: correct a typo or a mangled OCR word in the EPUB itself, without touching
+  its markup.
+- **Stylesheets**: edit the book's own CSS, with a check before saving that refuses anything that
+  would not parse, and a **generic stylesheet** — the repair Sigil and Calibre offer — that writes a
+  plain readable baseline and links it into every chapter.
+- **Chapters**: see the spine as the reader meets it, remove a document, reorder the book.
+- **Metadata and covers** written into the EPUB, so the corrected file is the one you keep.
+
+### Library
+
+- Folder scanning with a background service, **Add File**, or opening a book from any file manager.
+- Search titles, authors, publishers, series and tags; full-text search inside books on demand.
+- Cover grid or detailed list, favourites, read/to-read/finished shelves, custom shelves, and an
+  A–Z rail for large shelves.
+- Duplicate cleanup, a removed-books list that stays removed, reading statistics and an activity log.
+- Backup and restore to a `.zip`, optionally including the book files the app owns.
+- **MOBI, AZW, AZW3 and PRC** converted to EPUB with libmobi; encrypted files are refused.
 
 ## Supported files
 
@@ -129,105 +72,36 @@ Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 | PDF | Opens as pages, with text features when the PDF has a text layer. |
 | MOBI, AZW, AZW3, PRC | Added to the library and offered conversion to EPUB. |
 
-The folder scanner ignores other formats and hidden folders. EPUB, comic and
-PDF compatibility varies between files.
+The folder scanner ignores other formats and hidden folders. Compatibility varies between files.
 
-## Install
+## Privacy
 
-Prebuilt APKs are debug-signed and published in two places:
+- Library records, progress, shelves and settings stay on the device. No account, no telemetry.
+- Books added with Add File or opened from another app are copied into app storage and also saved in
+  `Downloads/MyEbookApp`, so they can be found outside the app.
+- Online metadata lookup sends the title and author you enter; dictionary lookup sends the selected
+  word. Translation runs on the device after a language pack is downloaded on request.
+- A backup file contains library details, settings and your Kindle email address. Keep it safe.
 
-- Latest on GitHub:
-  <https://github.com/LastHope84/MyEbookApp/releases/download/latest/MyEbookApp-latest.apk>
-- Latest on the project server:
-  <https://rhealyn.clodhost.com/downloads/MyEbookApp-latest.apk>
-- GitHub Actions also keeps each build as the `MyEbookApp-debug-apk` artifact
-  for 14 days: <https://github.com/LastHope84/MyEbookApp/actions/workflows/build.yml>
+## Limitations
 
-The signing keystore is not in this repository, and neither is its password: CI
-restores the keystore from a `KEYSTORE_BASE64` secret and reads the password from
-`KEYSTORE_PASSWORD`, passed to Gradle as `MYEBOOKAPP_KEYSTORE_PASSWORD`. A build
-without either is unsigned rather than failing, so contributors can still compile.
+- Some EPUBs do not open correctly, and conversion quality depends on the source.
+- PDF text features need a real text layer; a scanned PDF keeps the page controls and hides the rest.
+- Offline translation ships only in the arm64 build and needs downloaded language packs.
+- Restore replaces the library on the device; books added afterwards leave the library but their
+  files are not deleted.
+- Folder access is a per-package Android permission: on a new phone, re-add the folder and rescan.
+- Aggressive battery settings (especially MIUI/HyperOS) can stop background scans.
 
-Android only accepts an update when the signing certificate matches the
-installed app. Uninstalling to switch signatures can delete the library,
-progress and app-private files, so make a backup first.
-
-## Publishing a release
-
-The version lives in `version.properties` (`versionCode`, `versionName`), which is
-committed. Bump both there when preparing a release; it used to come from the CI
-run counter, which made version numbers depend on CI history. `-PversionCode=` and
-`-PversionName=` override it for a one-off build.
-A release is published in three places, and all three must agree:
-
-1. **APK on the project server** — `/var/www/rhealyn.clodhost.com/public/downloads/`
-   - `MyEbookApp-latest.apk` — the build itself
-   - `update.json` — what the app's "Check for updates" reads once a day:
-     ```json
-     {"versionName":"1.23.2","versionCode":339,"url":"https://github.com/LastHope84/MyEbookApp/releases/download/v1.23.2/MyEbookApp-v1.23.2.apk","builtAt":"2026-12-01T21:00:00Z"}
-     ```
-     `url` should point at the GitHub release asset, not this server: a download
-     from an unfamiliar domain is what a careful reader refuses. The server copy
-     is kept as a mirror for anyone who prefers it.
-     `versionCode` must be higher than the installed one or the app will not
-     offer the update. Both files must be readable by `www-data`.
-2. **GitHub** — `main` plus a `vX.Y.Z` tag on the commit that marks the release
-   stable, and the `latest` release asset built by the CI workflow.
-3. **This repository** — a `CHANGELOG.md` entry and the "Stable release" line at
-   the top of this README.
-
-To mark a build as stable, on the server:
-
-```sh
-cd ~/projects/MyEbookApp
-# confirm the APK and update.json on the server match this version first
-git commit -am "Mark X.Y.Z as the stable release"
-git tag vX.Y.Z
-git push origin main && git push origin vX.Y.Z
-```
-
-The working tree, the served `update.json` and the pushed tag are the three
-things a future session should check first when asked about release state.
-
-## Experimental rename build
-
-The installed identity can be overridden without touching the Kotlin namespace,
-so a test build installs beside the stable app:
-
-```sh
-./gradlew assembleRelease -PfoxletAar=… -PappId=io.github.LastHope1984.myebookapp -PappLabel="MyEbookApp (test)"
-```
-
-In CI, run the **Build APK** workflow manually and set `app_id` and `app_label`.
-Such a build never overwrites the `latest` release asset. The current test APK
-is served at <https://rhealyn.clodhost.com/downloads/MyEbookApp-test.apk>.
-
-It exists to prove that a backup taken by `com.example.myebookapp` restores
-correctly into a different package: `BackupPaths.rebase()` re-roots any stored
-path containing `/files/` at the restoring app's `filesDir`, so covers,
-imported books and the removed-books list must survive the rename.
-
-Confirmed on-device: the library, covers, favorites, progress and removed books
-all come back after restoring into the renamed package. **Folder access does
-not**, and cannot: Android grants persisted SAF permissions per package, so the
-renamed app starts without the folder permission and the first scan stops with
-`Permission Denial: opening provider … ExternalStorageProvider`. Pick the folder
-again with **Choose folder** in Settings and rescan. This is the same limitation
-as moving to a new phone, not a backup defect.
+**Coming from 1.20.x:** the package name changed at 1.21, so Android treats it as a different app.
+Back up in the old app, install this build, restore that backup, then re-add your folders and
+uninstall the old one. The `v1.20.1` release stays available as a fallback.
 
 ## Build from source
 
-The CI workflow is the reference build. It uses:
-
-- JDK 17
-- Gradle 8.13
-- Android SDK 35 (36 for the offline-translation build)
-- Android NDK 26.1.10909125
-- CMake 3.22.1 or newer
-
-The repository includes the Gradle wrapper (8.13), so no separate Gradle
-install is needed. It does not include libmobi: fetch v0.12 and build the normal
-(no offline translation) debug APK with:
+The CI workflow is the reference build: JDK 17, Gradle 8.13, Android SDK 35 (36 for the
+offline-translation build), NDK 26.1.10909125, CMake 3.22.1+. The Gradle wrapper is included;
+libmobi is not, so fetch it first:
 
 ```sh
 git clone --depth 1 --branch v0.12 https://github.com/bfabiszewski/libmobi.git app/src/main/cpp/libmobi
@@ -235,14 +109,11 @@ cp app/src/main/cpp/config.h app/src/main/cpp/libmobi/config.h
 ./gradlew assembleDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/`.
+The published arm64 build also compiles Foxlet Translate 0.5.0 from the pinned commit
+`0eff2a15032362115848a496ce1df8ed9fc68650` and passes it with `-PfoxletAar=/path/to/foxlet-release.aar`.
+Without it the app builds with a fail-closed translation stub (`app/src/nofoxlet`).
 
-The published arm64 build also compiles Foxlet Translate 0.5.0 from the pinned
-commit `0eff2a15032362115848a496ce1df8ed9fc68650` and passes the resulting AAR
-with `-PfoxletAar=/path/to/foxlet-release.aar`. Without that property the app
-builds with a fail-closed translation stub (`app/src/nofoxlet`).
-
-Source-level regression tests live in `tests/` and need only Python 3:
+Source-level regression tests need only Python 3:
 
 ```sh
 python3 -m unittest discover -s tests
@@ -261,61 +132,73 @@ licenses/                   Full third-party licence texts
 tests/                      Python source-level regression tests
 ```
 
-## Privacy
+## For maintainers
 
-- Library records, reading progress, favorites, shelves and settings are stored
-  on the device. The app has no account and sends no telemetry.
-- Files added with Add File or opened from another app are copied into app
-  storage and also saved in `Downloads/MyEbookApp`, so you can find them outside
-  the app.
-- Online metadata lookup sends the title and author you enter to catalogue
-  services. Dictionary lookups send the selected word to online sources.
-- Language packs are downloaded from the model provider only when you choose
-  them; translation itself runs on the device.
-- Sharing hands the file to the app you choose. Send to Kindle prepares an
-  email for you to review and send; the app does not send it.
-- A backup file contains library details, settings and your Kindle email
-  address. Keep it somewhere safe.
+**Signing.** The keystore is not in this repository and neither is its password. CI restores it from
+`KEYSTORE_BASE64` and reads the password from `KEYSTORE_PASSWORD`, passed to Gradle as
+`MYEBOOKAPP_KEYSTORE_PASSWORD`. A build with neither is unsigned rather than failing, so
+contributors can still compile; CI refuses to publish an unsigned APK.
 
-## Limitations
+**Versions.** `version.properties` holds `versionCode` and `versionName` and is committed. Bump both
+when preparing a release; `-PversionCode=` and `-PversionName=` override them for a one-off build.
 
-- Some EPUBs may not open correctly, and conversion quality depends on the
-  source file.
-- PDF text features need a PDF with a real text layer.
-- A PDF's own title and author are only as good as whoever made the file, which
-  is why reading them is a setting rather than the default.
-- Offline translation is only in the arm64 build and needs downloaded language
-  packs.
-- Restore replaces the library on the device. Books added after the backup are
-  removed from the library, though their files are not deleted.
-- Folder access depends on Android's persisted permission. On a new phone,
-  re-add the folder and rescan.
-- Aggressive battery settings, especially on MIUI/HyperOS, can stop background
-  scans. Allow notifications and remove battery restrictions for the app.
+**Publishing.** A release is published in three places, and all three must agree:
+
+1. **The project server** — `/var/www/rhealyn.clodhost.com/public/downloads/`: `MyEbookApp-latest.apk`
+   (a symlink to the numbered build), `MyEbookApp-<version>.apk`, and `update.json`, which the app
+   reads once a day:
+   ```json
+   {"versionName":"1.33.6","versionCode":380,"url":"https://github.com/LastHope84/MyEbookApp/releases/download/v1.33.6/MyEbookApp-v1.33.6.apk","builtAt":"2026-12-06T03:36:26Z","mirror":"https://rhealyn.clodhost.com/downloads/MyEbookApp-latest.apk"}
+   ```
+   `url` points at the GitHub release asset, not the server: a download from an unfamiliar domain is
+   what a careful reader refuses. `versionCode` must be higher than the installed one. Both files
+   must be readable by `www-data`. The server keeps only the newest stable build on disk.
+2. **GitHub** — `main`, a `vX.Y.Z` tag on the commit that marks the release stable, and the release
+   assets built by CI. A tag containing `experimental` publishes a pre-release and never touches the
+   stable download.
+3. **This repository** — a `CHANGELOG.md` entry and the "Stable release" line above.
+
+To mark a build stable:
+
+```sh
+cd ~/projects/MyEbookApp
+# confirm the APK and update.json on the server match this version first
+git commit -am "Mark X.Y.Z as the stable release"
+git tag vX.Y.Z
+git push origin main && git push origin vX.Y.Z
+```
+
+The working tree, the served `update.json` and the pushed tag are the three things to check first
+when asked about release state.
+
+**Test builds.** The installed identity can be overridden without touching the Kotlin namespace, so a
+test build installs beside the stable app. Run the **Build APK** workflow manually with `app_id` and
+`app_label`; such a build never overwrites the `latest` release asset. It also proves that a backup
+taken by the stable package restores into a different one: `BackupPaths.rebase()` re-roots stored
+paths at the restoring app's `filesDir`. Folder access cannot travel — Android grants persisted
+permissions per package — so the folder is picked again with **Choose folder**.
 
 ## Licence
 
 Copyright (c) 2026 LastHope84.
 
-MyEbookApp's own code is free software: you can redistribute it and/or modify
-it under the terms of the **GNU General Public License, version 3 or later**
-([LICENSE](LICENSE)). Derivative works must stay under the same licence and
-make their source available.
+LivreCat's own code is free software: you can redistribute it and/or modify it under the terms of the
+**GNU General Public License, version 3 or later** ([LICENSE](LICENSE)). Derivative works must stay
+under the same licence and make their source available.
 
-CBR support uses junrar under the UnRAR licence, which is free to use but not
-GPL-compatible. An additional permission under GPLv3 section 7 allows the
-combination; see [LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md). A build without
-junrar and CBR support would be strictly GPL-only.
+CBR support uses junrar under the UnRAR licence, which is free to use but not GPL-compatible. An
+additional permission under GPLv3 section 7 allows the combination; see
+[LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md). A build without junrar and CBR support would be
+strictly GPL-only.
 
-Third-party components keep their own licences, including libmobi
-(LGPL-3.0-or-later), Readium (BSD-3-Clause), Apache PDFBox (Apache-2.0),
-Foxlet Translate (MIT), Mozilla translation models (MPL-2.0), and the bundled
-fonts (SIL OFL 1.1). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
-the [`licenses/`](licenses/) directory for details.
+Third-party components keep their own licences, including libmobi (LGPL-3.0-or-later), Readium
+(BSD-3-Clause), Apache PDFBox (Apache-2.0), Foxlet Translate (MIT), Mozilla translation models
+(MPL-2.0) and the bundled fonts (SIL OFL 1.1). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+and the [`licenses/`](licenses/) directory.
 
 ## Credits
 
-MyEbookApp is a personal project by LastHope84, built with Claude (Anthropic).
+LivreCat is a personal project by LastHope84, built with Claude (Anthropic).
 
-Thanks to the libmobi, Readium, PDFBox, junrar, Foxlet, Bergamot, Marian and
-Mozilla translations projects, and to the font authors.
+Thanks to the libmobi, Readium, PDFBox, junrar, Foxlet, Bergamot, Marian and Mozilla translations
+projects, and to the font authors.
