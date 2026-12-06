@@ -203,7 +203,8 @@ class WiringTest(unittest.TestCase):
         self.assertNotIn('scope.launch { pagerState.scrollToPage(target) }', READER)
 
     def test_progress_bookmarks_and_speech_speak_in_pages(self):
-        self.assertIn('onSaveBookmark(readingPage)', READER)
+        self.assertIn('val page = readingPage', READER)
+        self.assertIn('onSaveBookmark(page)', READER)
         self.assertIn('onPageSettled(readingPage)', READER)
         self.assertIn('currentText = textSource?.page(readingPage)', READER)
 
@@ -235,6 +236,17 @@ class WiringTest(unittest.TestCase):
         # A page reported as zoomed turns neither by tap nor by swipe, and a
         # two-percent pinch is invisible. It has to snap back to no zoom.
         self.assertIn('if (pinched < 1.05f) 1f else pinched', READER)
+
+    def test_a_bookmarked_page_says_so(self):
+        # A bookmark nobody can see is not much of a bookmark.
+        self.assertIn('bookmarked = bookmarkedPages.contains(index)', READER)
+        self.assertIn('bookmarked = bookmarkedPages.contains(readingPage)', READER)
+        self.assertIn('if (bookmarked) {', READER)
+        self.assertIn('"Remove bookmark"', READER)
+
+    def test_the_same_tap_adds_and_removes(self):
+        self.assertIn('marksDao.deleteBookmark(existing.id)', READER)
+        self.assertIn('bookmarks.firstOrNull { it.pageIndex == page }', READER)
 
     def test_the_menu_offers_both_switches(self):
         for label in ('"Double page"', '"Rotate page 90°"', '"Screen: '):

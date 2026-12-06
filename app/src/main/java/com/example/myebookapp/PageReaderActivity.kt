@@ -475,6 +475,11 @@ private fun PageReaderScreen(
     val highlightsByPage = remember(pageQuotes) {
         pageQuotes.mapNotNull { quoteHighlight(it) }.groupBy({ it.page }, { it })
     }
+    val bookmarks by remember(book?.id) {
+        AppDatabase.getInstance(context).bookDao().observeBookmarks(book?.id ?: -1L)
+    }.collectAsState(initial = emptyList())
+    val bookmarkedPages = remember(bookmarks) { bookmarks.mapNotNull { it.pageIndex }.toSet() }
+    val marksDao = remember { AppDatabase.getInstance(context).bookDao() }
 
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -702,6 +707,7 @@ private fun PageReaderScreen(
                         speechRange = if (readingPage == index) speechRange else null,
                         searchRanges = searchRanges[index].orEmpty(),
                         highlights = highlightsByPage[index].orEmpty(),
+                        bookmarked = bookmarkedPages.contains(index),
                         onSelection = { selection = it },
                         onZoomChanged = { isZoomed -> if (pagerState.currentPage == spread) zoomed = isZoomed },
                         onTap = { fraction ->
@@ -732,7 +738,23 @@ private fun PageReaderScreen(
                 onBack = onBack,
                 onSearch = if (textSource != null) ({ showSearch = true }) else null,
                 onOpenQuotes = if (book != null) ({ showQuotes = true }) else null,
-                onAddBookmark = if (book != null) ({ onSaveBookmark(readingPage) }) else null,
+                bookmarked = bookmarkedPages.contains(readingPage),
+                onAddBookmark = if (book != null) ({
+                    // The same tap adds and removes: a bookmark that cannot be
+                    // taken back from the page it marks is a trap.
+                    val page = readingPage
+                    val existing = bookmarks.firstOrNull { it.pageIndex == page }
+                    scope.launch(Dispatchers.IO) {
+                        if (existing != null) {
+                            marksDao.deleteBookmark(existing.id)
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(context, "Bookmark removed", Toast.LENGTH_SHORT).show()
+                            }
+                        } else {
+                            onSaveBookmark(page)
+                        }
+                    }
+                }) else null,
                 onOpenBookmarks = if (book != null) ({ showBookmarks = true }) else null,
                 speechState = if (canSpeak) speechState else null,
                 onToggleSpeech = if (canSpeak) ({ toggleSpeech() }) else null,
@@ -1060,6 +1082,7 @@ private fun ReaderTopBar(
     onToggleSpeech: (() -> Unit)?,
     onAddBookmark: (() -> Unit)? = null,
     onOpenBookmarks: (() -> Unit)? = null,
+    bookmarked: Boolean = false,
     twoPage: Boolean = false,
     onToggleTwoPage: (() -> Unit)? = null,
     orientation: ReaderOrientationMode = ReaderOrientationMode.AUTO,
@@ -1092,12 +1115,14 @@ private fun ReaderTopBar(
             }
         }
         // One tap, like the EPUB reader: marking a page should not need a menu.
+        // A bookmark that cannot be seen is not much of a bookmark, so the icon
+        // takes the accent colour once the page is marked.
         if (onAddBookmark != null) {
             IconButton(onClick = onAddBookmark) {
                 Icon(
                     painterResource(R.drawable.ic_bookmark),
-                    contentDescription = "Add bookmark",
-                    tint = Color.White
+                    contentDescription = if (bookmarked) "Remove bookmark" else "Add bookmark",
+                    tint = if (bookmarked) MaterialTheme.colorScheme.primary else Color.White
                 )
             }
         }
@@ -1344,6 +1369,7 @@ private fun DocumentPage(
     active: Boolean,
     modifier: Modifier = Modifier,
     quarterTurns: Int = 0,
+    bookmarked: Boolean = false,
     pageText: PdfPageText?,
     selection: PdfSelection?,
     speechRange: IntRange?,
@@ -1612,6 +1638,21 @@ private fun DocumentPage(
             },
         contentAlignment = Alignment.Center
     ) {
+        // A ribbon on the page itself: the top bar can say "bookmarked", but a
+        // page you are reading should say it where you are looking. It sits
+        // outside the zoomed layer so it stays visible at any magnification.
+        if (bookmarked) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 6.dp, end = 10.dp)
+                    .size(width = 16.dp, height = 24.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.primary,
+                        shape = RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)
+                    )
+            )
+        }
         Box(
             Modifier
                 .fillMaxSize()

@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.33.5]
+### Added
+- **A bookmarked PDF page now shows it.** A ribbon appears on the page itself, at its top corner, and the bookmark icon in the top bar takes the accent colour. Tapping the icon again removes the bookmark, with a short confirmation either way — before this, the icon looked the same whether the page was marked or not, and there was no way to take a bookmark back from the page.
+
 ## [1.33.4]
 ### Added
 - **A generic stylesheet, the way Sigil and Calibre offer one.** In the stylesheet editor, "Add a generic stylesheet" writes a plain readable baseline into the book — spacing and alignment only, leaving fonts and colours to the reader — declares it in the package, and links it into every chapter, because a stylesheet nobody links changes nothing. Existing links are left alone and an existing file is never overwritten.
