@@ -116,13 +116,13 @@ class LauncherIconTest(unittest.TestCase):
     def test_the_silhouette_keeps_the_shape_of_the_artwork(self):
         # Same canvas, same place: the two layers are drawn on top of each other.
         from PIL import Image
-        fg = Image.open(ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_foreground.png')
-        mono = Image.open(ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png')
-        self.assertEqual(fg.size, mono.size)
-        self.assertEqual(mono.mode, 'RGBA')
-        alpha = mono.getchannel('A')
-        self.assertGreater(max(alpha.getdata()), 0, 'the silhouette is empty')
-        self.assertLess(min(alpha.getdata()), 255, 'the silhouette is a filled square, not a shape')
+        with Image.open(ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_foreground.png') as fg, \
+             Image.open(ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png') as mono:
+            self.assertEqual(fg.size, mono.size)
+            self.assertEqual(mono.mode, 'RGBA')
+            alpha = list(mono.getchannel('A').getdata())
+        self.assertGreater(max(alpha), 0, 'the silhouette is empty')
+        self.assertLess(min(alpha), 255, 'the silhouette is a filled square, not a shape')
 
 
 if __name__ == '__main__':

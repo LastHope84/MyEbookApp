@@ -183,6 +183,7 @@ class ReaderActivity : FragmentActivity() {
     private var cachedSelectionHref: String? = null
     private var readerFileUri: Uri? = null
     private var showChapters by mutableStateOf(false)
+    private var showStyles by mutableStateOf(false)
     // Off unless the reader asked for it in Settings.
     private var advancedEditing by mutableStateOf(false)
     private var tocEntries by mutableStateOf<List<TocEntry>>(emptyList())
@@ -315,6 +316,10 @@ class ReaderActivity : FragmentActivity() {
                                 interactionTick++
                                 showChapters = true
                             }) else null,
+                            onOpenStyles = if (bookEntity?.format == "EPUB" && advancedEditing) ({
+                                interactionTick++
+                                showStyles = true
+                            }) else null,
                             onFixText = if (bookEntity?.format == "EPUB" && advancedEditing) ({
                                 interactionTick++
                                 textFixFind = ""
@@ -360,6 +365,14 @@ class ReaderActivity : FragmentActivity() {
                                     AppDatabase.getInstance(this@ReaderActivity).bookDao().setQuoteColor(quote.id, color)
                                 }
                             }
+                        )
+                    }
+
+                    if (showStyles && readerFileUri != null) {
+                        EpubCssEditorDialog(
+                            uri = readerFileUri!!,
+                            onDismiss = { showStyles = false; interactionTick++ },
+                            onReopen = { reopenAfterEdit() }
                         )
                     }
 
@@ -894,6 +907,11 @@ class ReaderActivity : FragmentActivity() {
                     addInputListener(DirectionalNavigationAdapter(this))
                     addInputListener(object : InputListener {
                         override fun onTap(event: TapEvent): Boolean {
+                            // An edge tap is a page turn, not a request for the
+                            // controls: handling it here made the bars flash up
+                            // on every page turned by tapping.
+                            val x = event.point.x
+                            if (x < 0.32 || x > 0.68) return false
                             showControls = !showControls
                             if (showControls) interactionTick++
                             applyImmersiveSystemBars()

@@ -71,6 +71,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -454,6 +455,8 @@ private fun PageReaderScreen(
     val view = LocalView.current
     var rtl by remember { mutableStateOf(initialRtl) }
     var chromeVisible by remember { mutableStateOf(true) }
+    // Any interaction restarts the clock, so the bars leave when reading resumes.
+    var chromeTick by remember { mutableIntStateOf(0) }
     var zoomed by remember { mutableStateOf(false) }
     var selection by remember { mutableStateOf<PdfSelection?>(null) }
     var currentText by remember { mutableStateOf<PdfPageText?>(null) }
@@ -573,13 +576,28 @@ private fun PageReaderScreen(
         }
     }
 
+    var lastSettledSpread by remember { mutableStateOf(pagerState.currentPage) }
     LaunchedEffect(pagerState, spreads) {
         snapshotFlow { pagerState.settledPage }.collect { spread ->
             zoomed = false
+            // Turning a page is reading; the bars get out of the way.
+            if (spread != lastSettledSpread) {
+                lastSettledSpread = spread
+                chromeVisible = false
+            }
             // Read aloud may be on the facing page of this very spread; only
             // move the reading position when the page it is on is not on screen.
             if (readingPage !in spreads.pages(spread)) readingPage = spreads.firstPage(spread)
             onPageSettled(readingPage)
+        }
+    }
+
+    // The bars are for finding things, not for reading with: they leave on
+    // their own, the way they do in every other reader.
+    LaunchedEffect(chromeVisible, chromeTick, selection, showPagePicker) {
+        if (chromeVisible && selection == null && !showPagePicker) {
+            delay(4000)
+            chromeVisible = false
         }
     }
 
@@ -690,7 +708,10 @@ private fun PageReaderScreen(
                             when {
                                 fraction < 0.32f && turnsBack -> if (rtl) next() else previous()
                                 fraction > 0.68f && turnsForward -> if (rtl) previous() else next()
-                                else -> chromeVisible = !chromeVisible
+                                else -> {
+                                    chromeVisible = !chromeVisible
+                                    chromeTick++
+                                }
                             }
                         }
                     )
@@ -1068,6 +1089,16 @@ private fun ReaderTopBar(
         if (onSearch != null) {
             IconButton(onClick = onSearch) {
                 Icon(Icons.Filled.Search, contentDescription = "Find", tint = Color.White)
+            }
+        }
+        // One tap, like the EPUB reader: marking a page should not need a menu.
+        if (onAddBookmark != null) {
+            IconButton(onClick = onAddBookmark) {
+                Icon(
+                    painterResource(R.drawable.ic_bookmark),
+                    contentDescription = "Add bookmark",
+                    tint = Color.White
+                )
             }
         }
         if (onOpenQuotes != null || onAddBookmark != null || onOpenBookmarks != null || onToggleTwoPage != null) {

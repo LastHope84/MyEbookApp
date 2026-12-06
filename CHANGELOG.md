@@ -3,6 +3,14 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.33.3]
+### Added
+- **A stylesheet editor**, in the book editor module (Settings → Additional features → Enable book editor). The reader's menu lists the book's own CSS files with their sizes; open one, edit it in a monospace field, and save it into the book. Before writing anything it counts the braces the way CSS counts them — ignoring comments and quoted values — and refuses a stylesheet that would not parse, because that kind of mistake leaves a book that will not read. Saving asks first, since there is no undo, and offers to reopen the book.
+- A one-tap **bookmark icon** in the PDF reader's top bar, instead of only in the ⋮ menu.
+### Fixed
+- **The PDF reader's controls never went away.** They now leave on their own after four seconds, and immediately when a page turns.
+- **The EPUB reader's controls came back on every tap-turned page.** An edge tap is a page turn, but it was also being handled as "show the controls", so the bars flashed up each time. Only a tap in the middle of the page toggles them now.
+
 ## [1.33.2]
 ### Fixed
 - **The themed icon was an older cat.** Android 13 and later can tint an app's icon with the wallpaper, drawing the icon's monochrome layer instead of its colours — and that layer was still the line-art cat from before the artwork changed, so the icon both looked old and changed colour with the wallpaper. The silhouette is now generated from the real artwork, so the two cannot drift apart again.

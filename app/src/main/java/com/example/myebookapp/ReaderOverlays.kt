@@ -195,6 +195,7 @@ fun ReaderMinimalTopBar(
     onOpenQuotes: (() -> Unit)? = null,
     onFixText: (() -> Unit)? = null,
     onOpenChapters: (() -> Unit)? = null,
+    onOpenStyles: (() -> Unit)? = null,
     onAddBookmark: (() -> Unit)? = null,
     onOpenBookmarks: (() -> Unit)? = null,
     ttsState: TtsState = TtsState.IDLE,
@@ -305,6 +306,13 @@ fun ReaderMinimalTopBar(
                                 text = { Text("Chapters (experimental)…") },
                                 leadingIcon = { Icon(Icons.Filled.List, contentDescription = null) },
                                 onClick = { overflowOpen = false; onOpenChapters() }
+                            )
+                        }
+                        if (onOpenStyles != null) {
+                            DropdownMenuItem(
+                                text = { Text("Stylesheets (experimental)…") },
+                                leadingIcon = { Text("{ }", style = MaterialTheme.typography.titleMedium) },
+                                onClick = { overflowOpen = false; onOpenStyles() }
                             )
                         }
                     }
