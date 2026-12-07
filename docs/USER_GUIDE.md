@@ -97,7 +97,7 @@ Nothing here can be undone, so back the book up first, and tap **Reopen the book
 In the Highlights sheet, tap Add note beside a passage to write your own note; tap Edit note to change it and save an empty note to remove it. The note is shown under the passage. Notes travel in backups with the highlights. Notes are kept in the app only: the book file is never modified.
 
 ### Bookmarks
-A bookmark marks a place rather than a passage. Tap the bookmark icon in the top bar to mark the page you are on, and tap it again to remove the bookmark; in an EPUB the corner ribbon turns solid once the page is marked, and in a PDF a ribbon appears on the page itself. Bookmarks in the ⋮ menu list them, and Marks in the book's details does the same. In PDFs and comics a bookmark stores the page. Bookmarks are listed per book, open at their exact place, and travel in backups.
+A bookmark marks a place rather than a passage. Tap the bookmark icon in the top bar to mark the page you are on, and tap it again to remove the bookmark; in an EPUB you can also tap the ribbon in the corner of the page directly, and it turns solid once the page is marked. In a PDF a ribbon appears on the page itself once marked. Bookmarks in the ⋮ menu list them, and Marks in the book's details does the same. In PDFs and comics a bookmark stores the page. Bookmarks are listed per book, open at their exact place, and travel in backups.
 
 ### Dictionary
 Select a word in the book and choose Define in the selection menu. The app looks it up online, preferring Italian or English according to the book language. Search / Translate in Browser opens Wiktionary. Availability and definitions depend on the online sources.

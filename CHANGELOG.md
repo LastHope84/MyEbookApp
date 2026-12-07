@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.35.0]
+### Changed
+- **The corner ribbon in an EPUB is a target again**: tap it to mark the page or take the mark away, without showing the controls first. The icon in the top bar does the same, and both use one toggle, so they cannot disagree about whether the page is marked.
+
 ## [1.34.9]
 ### Fixed
 - **The EPUB bookmark icon only ever added.** A second tap put a second bookmark on the same page, and there was no way to take one back from the reader. One tap marks the page, the next removes it, and the icon takes the accent colour while the page is marked — the same as the PDF reader.

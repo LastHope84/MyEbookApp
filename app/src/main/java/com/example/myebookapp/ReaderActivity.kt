@@ -614,10 +614,15 @@ class ReaderActivity : FragmentActivity() {
             }
             setContent {
                 val marked = currentBookmark() != null
-                // An indicator, not a button: the bookmark icon in the top bar
-                // does the adding and removing, the same as in the PDF reader.
-                // Two controls for one action is what made these menus messy.
-                Box(Modifier.fillMaxSize()) {
+                // The corner is a target as well as a sign: tapping the ribbon
+                // marks the page, or takes the mark away, without having to show
+                // the controls first. The icon in the top bar calls the same
+                // toggle, so the two can never disagree about the state.
+                Box(
+                    Modifier.fillMaxSize().pointerInput(Unit) {
+                        detectTapGestures(onTap = { toggleBookmark() })
+                    }
+                ) {
                     // Always visible on a bookmarked page; otherwise only with the
                     // controls, so it never covers the text while reading.
                     if (marked || showControls) {
