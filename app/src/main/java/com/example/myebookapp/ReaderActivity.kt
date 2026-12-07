@@ -294,13 +294,6 @@ class ReaderActivity : FragmentActivity() {
                                 interactionTick++
                                 showToc = true
                             },
-                            orientation = settings.orientation,
-                            onOrientation = { mode ->
-                                val updated = settings.copy(orientation = mode)
-                                settings = updated
-                                ReaderSettingsStore.save(this@ReaderActivity, updated)
-                                applyAllSettings()
-                            },
                             onOpenAppearance = {
                                 interactionTick++
                                 showAppearance = true

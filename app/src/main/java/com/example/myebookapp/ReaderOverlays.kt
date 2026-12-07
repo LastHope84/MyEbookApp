@@ -192,8 +192,6 @@ fun ReaderMinimalTopBar(
     onBack: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenToc: () -> Unit,
-    orientation: ReaderOrientationMode = ReaderOrientationMode.AUTO,
-    onOrientation: (ReaderOrientationMode) -> Unit = {},
     onOpenAppearance: () -> Unit,
     onOpenQuotes: (() -> Unit)? = null,
     onFixText: (() -> Unit)? = null,
@@ -298,18 +296,10 @@ fun ReaderMinimalTopBar(
                             )
                         }
                         HorizontalDivider()
-                        // The screen belongs to a different question than the book:
-                        // how it is shown, not what is in it.
-                        ReaderOrientationMode.entries.forEach { mode ->
-                            DropdownMenuItem(
-                                text = { Text("Screen: ${mode.label}") },
-                                trailingIcon = {
-                                    if (orientation == mode) Text("✓", color = MaterialTheme.colorScheme.primary)
-                                },
-                                onClick = { overflowOpen = false; onOrientation(mode) }
-                            )
-                        }
-                        HorizontalDivider()
+                        // Screen orientation is not here: it belongs with the
+                        // theme, font and margins, in the Aa panel, where it has
+                        // always been. Two doors to the same setting is how a
+                        // menu starts to feel untidy.
                         // The three editing tools change the book file itself, so
                         // they live together under one door rather than crowding the
                         // menu with three entries that most readers never open.

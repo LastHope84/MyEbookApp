@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.34.3]
+### Changed
+- **The library drawer has an "Add & scan" section** holding Add folder, Add file, Manage folders and Rescan folders, instead of four separate lines among the settings entries.
+- **Sorting and browsing are one control.** The top bar's sort button now opens a menu with what to sort by, which way, and what to browse by — series, tags or publishers — each with a tick showing the current choice. The separate arrow button is gone, and "Browse by" has left the drawer.
+- The EPUB reader's menu no longer offers screen orientation: it lives in the **Aa** panel with the theme, font and margins, and one setting behind two doors is how menus get messy.
+
 ## [1.34.2]
 ### Changed
 - The PDF reader's menu no longer repeats **Add bookmark**: the icon in the top bar already does it, and the menu keeps the list.

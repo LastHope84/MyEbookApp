@@ -34,8 +34,14 @@ class ReaderMenuTest(unittest.TestCase):
     def test_epub_top_bar_moves_secondary_actions_into_a_menu(self):
         self.assertIn('Icons.Filled.MoreVert', OVERLAYS)
         self.assertIn('DropdownMenu(expanded = overflowOpen', OVERLAYS)
-        for entry in ('"Table of contents"', '"Highlights"', '"Screen: '):
+        for entry in ('"Table of contents"', '"Highlights"', '"Edit file (experimental)…"'):
             self.assertIn(entry, OVERLAYS)
+
+    def test_screen_orientation_is_offered_once(self):
+        # It lives in the Aa panel with the theme, font and margins; a second
+        # copy in the menu was the same setting behind two doors.
+        self.assertNotIn('"Screen: ', OVERLAYS)
+        self.assertIn('ReaderOrientationMode.entries.forEach', OVERLAYS)
         self.assertNotIn('Icons.Filled.Refresh', OVERLAYS)
 
     @staticmethod

@@ -215,6 +215,7 @@ var statusExpanded by rememberSaveable { mutableStateOf(false) }
 var formatsExpanded by rememberSaveable { mutableStateOf(true) }
 var customExpanded by rememberSaveable { mutableStateOf(true) }
 var browseExpanded by rememberSaveable { mutableStateOf(false) }
+var addExpanded by rememberSaveable { mutableStateOf(false) }
 var listMode by remember { mutableStateOf(ThemePrefs.getLibraryView(ctx) == "list") }
 var bulkSaving by remember { mutableStateOf(false) }
 var selectingAll by remember { mutableStateOf(false) }
@@ -785,14 +786,6 @@ if (statusExpanded) listOf(LibraryTab.READING, LibraryTab.TBR, LibraryTab.DONE).
     DrawerTabItem(t, tabCount(t), selectedCustomId == null && tab == t) { selectTab(t) }
 }
 
-Spacer(Modifier.height(8.dp)); HorizontalDivider()
-DrawerSectionHeader("Browse by", browseExpanded) { browseExpanded = !browseExpanded }
-if (browseExpanded) listOf("Series", "Tags", "Publishers").forEach { label ->
-    NavigationDrawerItem(
-        label={Text(label)}, selected=false,
-        onClick={ scp.launch { drw.close() }; browseMode = label.lowercase() }
-    )
-}
 
 Spacer(Modifier.height(8.dp)); HorizontalDivider()
 DrawerSectionHeader("Formats & collections", formatsExpanded) { formatsExpanded = !formatsExpanded }
@@ -811,10 +804,13 @@ if (customExpanded) customShelvesWithCounts.forEach { shelf ->
 }
 NavigationDrawerItem(label={Text("+ Create shelf")}, selected=false, onClick={showCreateShelf=true})
 Spacer(Modifier.height(8.dp)); HorizontalDivider(); Spacer(Modifier.height(8.dp))
-NavigationDrawerItem(label={Text("Add Folder")}, selected=false, onClick={scp.launch{drw.close()}; folderP.launch(null)})
-NavigationDrawerItem(label={Text("Add File")}, selected=false, onClick={scp.launch{drw.close()}; fileP.launch(arrayOf("*/*"))})
-NavigationDrawerItem(label={Text("Manage folders")}, selected=false, onClick={scp.launch{drw.close()}; showFolders=true})
-if (folders.isNotEmpty()) NavigationDrawerItem(label={Text("Rescan Folders")}, selected=false, onClick={scp.launch{drw.close()}; requestScan("rescan")})
+DrawerSectionHeader("Add & scan", addExpanded) { addExpanded = !addExpanded }
+if (addExpanded) {
+    NavigationDrawerItem(label={Text("Add folder")}, selected=false, onClick={scp.launch{drw.close()}; folderP.launch(null)})
+    NavigationDrawerItem(label={Text("Add file")}, selected=false, onClick={scp.launch{drw.close()}; fileP.launch(arrayOf("*/*"))})
+    NavigationDrawerItem(label={Text("Manage folders")}, selected=false, onClick={scp.launch{drw.close()}; showFolders=true})
+    if (folders.isNotEmpty()) NavigationDrawerItem(label={Text("Rescan folders")}, selected=false, onClick={scp.launch{drw.close()}; requestScan("rescan")})
+}
 NavigationDrawerItem(label={Text("Settings")}, selected=false, onClick={scp.launch{drw.close()}; showSet=true})
 NavigationDrawerItem(label={Text("User Guide")}, selected=false, onClick={scp.launch { drw.close(); guideTopic = null; showGuide=true }})
 // The installed version belongs here rather than buried at the end of Settings:
@@ -868,30 +864,49 @@ Scaffold(topBar={ TopAppBar(navigationIcon={ IconButton(enabled=!bulkSaving, onC
     Box {
         val sortLabel = when (sortMode) { "author" -> "Author"; "recent" -> "Recent"; else -> "Title" }
         val sortDescending = if (sortMode == "recent") !sortReversed else sortReversed
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { showSortMenu = true }) { Text(sortLabel) }
-            IconButton(
-                onClick = {
-                    sortReversed = !sortReversed
-                    ThemePrefs.saveSortReversed(ctx, sortReversed)
-                },
-                modifier = Modifier.size(36.dp)
-            ) {
-                Icon(
-                    imageVector = if (sortDescending) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
-                    contentDescription = if (sortDescending) "Sort descending" else "Sort ascending"
-                )
-            }
+        // One door for how the shelves are shown: what to sort by, which way,
+        // and what to browse by. The arrow that used to sit beside it is now a
+        // choice inside, so the bar has one control instead of two.
+        TextButton(onClick = { showSortMenu = true }) {
+            Text(sortLabel)
+            Icon(
+                imageVector = if (sortDescending) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
+                contentDescription = if (sortDescending) "Sort descending" else "Sort ascending",
+                modifier = Modifier.size(18.dp)
+            )
         }
         DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
             listOf("title" to "Title", "author" to "Author", "recent" to "Recently opened").forEach { (key, label) ->
-                DropdownMenuItem(text = { Text(label) }, onClick = {
-                    sortMode = key
-                    sortReversed = false
-                    ThemePrefs.saveSort(ctx, key)
-                    ThemePrefs.saveSortReversed(ctx, false)
+                DropdownMenuItem(
+                    text = { Text("Sort by ${label.lowercase()}") },
+                    trailingIcon = { if (sortMode == key) Text("✓", color = MaterialTheme.colorScheme.primary) },
+                    onClick = {
+                        sortMode = key
+                        sortReversed = false
+                        ThemePrefs.saveSort(ctx, key)
+                        ThemePrefs.saveSortReversed(ctx, false)
+                        showSortMenu = false
+                    }
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(if (sortDescending) "Ascending" else "Descending") },
+                onClick = {
+                    sortReversed = !sortReversed
+                    ThemePrefs.saveSortReversed(ctx, sortReversed)
                     showSortMenu = false
-                })
+                }
+            )
+            HorizontalDivider()
+            listOf("Series", "Tags", "Publishers").forEach { label ->
+                DropdownMenuItem(
+                    text = { Text("Browse by ${label.lowercase()}") },
+                    trailingIcon = { if (browseMode == label.lowercase()) Text("✓", color = MaterialTheme.colorScheme.primary) },
+                    onClick = {
+                        showSortMenu = false
+                        browseMode = label.lowercase()
+                    }
+                )
             }
         }
     }
