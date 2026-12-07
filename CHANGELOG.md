@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.35.3]
+### Fixed
+- **The guides still promised a bookmark icon in the top bar**, which the ribbon replaced, and described the PDF ribbon as visible only with the controls. Both the in-app guide and `docs/USER_GUIDE.md` are corrected, and a test now fails if either drifts from the reader again.
+
 ## [1.35.2]
 ### Note
 - This is the stable release. It gathers the menu pass built as 1.34.0 to 1.35.1: the book editor under **Edit file**, **Orientation** as one nested door, the drawer's **Add & scan** section, sorting and browsing in one control with tap-to-reverse, Settings and User Guide level with the section titles and a size larger, and the corner ribbon as the single way to bookmark in both readers — plus the two fixes that came out of using it.

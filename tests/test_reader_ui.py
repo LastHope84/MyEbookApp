@@ -86,6 +86,30 @@ class ReaderMenuTest(unittest.TestCase):
         self.assertIn('Text("Highlights")', PAGE)
 
 
+class GuideMatchesAppTest(unittest.TestCase):
+    """The guides describe the reader that ships, not the one before it."""
+
+    GUIDE = (ROOT / 'docs/USER_GUIDE.md').read_text()
+    IN_APP = (SRC / 'UserGuideScreen.kt').read_text()
+
+    def test_neither_guide_promises_a_bookmark_icon_in_the_top_bar(self):
+        for name, text in (('guide', self.GUIDE), ('in-app', self.IN_APP)):
+            with self.subTest(name):
+                self.assertNotIn('Find, bookmark, read-aloud', text)
+                self.assertNotIn('Find, bookmark and read-aloud', text)
+
+    def test_both_guides_name_the_ribbon_as_the_control(self):
+        for name, text in (('guide', self.GUIDE), ('in-app', self.IN_APP)):
+            with self.subTest(name):
+                self.assertIn('the bookmark is the ribbon on the page itself', text)
+
+    def test_both_guides_describe_the_nested_reader_menus(self):
+        for name, text in (('guide', self.GUIDE), ('in-app', self.IN_APP)):
+            with self.subTest(name):
+                self.assertIn('Edit file', text)
+                self.assertIn('Orientation', text)
+
+
 class SortMenuTest(unittest.TestCase):
     """Sorting is one control: what to sort by, which way, what to browse by."""
 
