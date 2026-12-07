@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.34.9]
+### Fixed
+- **The EPUB bookmark icon only ever added.** A second tap put a second bookmark on the same page, and there was no way to take one back from the reader. One tap marks the page, the next removes it, and the icon takes the accent colour while the page is marked — the same as the PDF reader.
+
 ## [1.34.8]
 ### Changed
 - **The user guide matches the app again**, in both the in-app guide and `docs/USER_GUIDE.md`: the drawer's sections, the sort button that reverses when you tap the active mode, Browse by moving into that menu, the bookmark icon in the top bar, Orientation in the ⋮ menu, double page for PDF and EPUB, page rotation, the speech engine choice, and the book editor's three tools.

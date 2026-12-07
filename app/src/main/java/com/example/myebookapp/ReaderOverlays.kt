@@ -194,6 +194,7 @@ fun ReaderMinimalTopBar(
     onOpenToc: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenQuotes: (() -> Unit)? = null,
+    bookmarked: Boolean = false,
     orientation: ReaderOrientationMode = ReaderOrientationMode.AUTO,
     onOrientation: ((ReaderOrientationMode) -> Unit)? = null,
     onFixText: (() -> Unit)? = null,
@@ -245,7 +246,8 @@ fun ReaderMinimalTopBar(
                     IconButton(onClick = onAddBookmark, modifier = Modifier.size(36.dp)) {
                         Icon(
                             painterResource(R.drawable.ic_bookmark),
-                            contentDescription = "Add bookmark",
+                            contentDescription = if (bookmarked) "Remove bookmark" else "Add bookmark",
+                            tint = if (bookmarked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
                             modifier = Modifier.size(22.dp)
                         )
                     }

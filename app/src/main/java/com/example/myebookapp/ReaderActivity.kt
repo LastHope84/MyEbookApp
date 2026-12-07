@@ -322,7 +322,8 @@ class ReaderActivity : FragmentActivity() {
                                 textFixHref = null
                                 showTextFix = true
                             }) else null,
-                            onAddBookmark = if (bookEntity != null) ({ addBookmark() }) else null,
+                            bookmarked = currentBookmark() != null,
+                            onAddBookmark = if (bookEntity != null) ({ toggleBookmark() }) else null,
                             onOpenBookmarks = if (bookEntity != null) ({ interactionTick++; showBookmarks = true }) else null,
                             ttsState = ttsState,
                             onToggleTts = { toggleTts() }
@@ -1089,6 +1090,25 @@ class ReaderActivity : FragmentActivity() {
     }
 
     /** A bookmark is the current position, labelled with the chapter it falls in. */
+    /**
+     * One tap marks the page, a second tap takes the mark away. Before this the
+     * icon only ever added, so tapping it twice left two bookmarks on the same
+     * page and no way to undo from the reader.
+     */
+    private fun toggleBookmark() {
+        val existing = currentBookmark()
+        if (existing != null) {
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO) {
+                    AppDatabase.getInstance(applicationContext).bookDao().deleteBookmark(existing.id)
+                }
+                android.widget.Toast.makeText(this@ReaderActivity, "Bookmark removed", android.widget.Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        addBookmark()
+    }
+
     private fun addBookmark() {
         val book = bookEntity ?: return
         val nav = supportFragmentManager.findFragmentByTag(NAV_TAG) as? EpubNavigatorFragment ?: return
