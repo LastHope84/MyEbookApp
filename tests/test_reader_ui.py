@@ -99,6 +99,13 @@ class SortMenuTest(unittest.TestCase):
         self.assertIn('DrawerAction("User Guide")', MAIN)
         self.assertIn('private fun DrawerAction(', MAIN)
 
+    def test_the_drawer_titles_are_one_size(self):
+        # Headers and top-level entries are the same rank, so they are the same
+        # size; the items inside a section stay smaller.
+        drawer = MAIN[MAIN.index('private fun DrawerSectionHeader'):MAIN.index('private fun DrawerTabItem')]
+        self.assertNotIn('titleSmall', drawer)
+        self.assertEqual(drawer.count('titleMedium'), 2)
+
     def test_the_drawer_keeps_the_file_actions_in_one_section(self):
         self.assertIn('DrawerSectionHeader("Add & scan", addExpanded)', MAIN)
         self.assertIn('NavigationDrawerItem(label={Text("Manage folders")}', MAIN)

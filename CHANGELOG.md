@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.34.7]
+### Changed
+- The drawer's section titles and top-level entries — Settings, User Guide, Custom shelves, Add & scan — are one size step larger, so they read as the headings they are next to the smaller items inside each section.
+
 ## [1.34.6]
 ### Fixed
 - **Settings and User Guide sat at the deeper indent used for items inside a section**, instead of lining up with the section titles they are the same rank as. They share that left edge now, so the drawer reads as a list of groups rather than a list with two strays.
