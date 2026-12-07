@@ -201,7 +201,8 @@ class WiringTest(unittest.TestCase):
         self.assertIn('{ spreads.count }', READER)
         self.assertIn('fun goToPage(page: Int)', READER)
         self.assertIn('spreads.spreadOf(page.coerceIn(0, lastIndex))', READER)
-        self.assertNotIn('scope.launch { pagerState.scrollToPage(target) }', READER)
+        # A tap lands on the next page; only the pages themselves jump through spreads.
+        self.assertIn('scope.launch { pagerState.scrollToPage(target) }', READER)
 
     def test_progress_bookmarks_and_speech_speak_in_pages(self):
         self.assertIn('fun toggleBookmark(page: Int)', READER)

@@ -86,6 +86,26 @@ class ReaderMenuTest(unittest.TestCase):
         self.assertIn('Text("Highlights")', PAGE)
 
 
+class PageSliderTest(unittest.TestCase):
+    """A tap on the track turns one page; only a drag seeks."""
+
+    def test_the_pdf_slider_steps_one_page_on_a_tap(self):
+        self.assertIn('val step = if (start > page.toFloat()) 1 else -1', PAGE)
+        self.assertIn('val target = (page + step).coerceIn(0, (total - 1).coerceAtLeast(0))', PAGE)
+
+    def test_the_pdf_slider_seeks_when_dragged(self):
+        self.assertIn('else if (!travelled && abs(value - start) > 1f) {', PAGE)
+
+    def test_the_epub_slider_does_the_same(self):
+        self.assertIn('if (start > reported) onNextPage() else onPrevPage()', OVERLAYS)
+        self.assertIn('else if (!travelled && abs(value - start) > 0.01f) {', OVERLAYS)
+
+    def test_a_tap_does_not_teleport_in_a_long_book(self):
+        # The point of the change: touching the middle of the track should not
+        # throw a nine-hundred-page book to page 450.
+        self.assertIn('A tap on the track turns one page', PAGE)
+
+
 class GuideMatchesAppTest(unittest.TestCase):
     """The guides describe the reader that ships, not the one before it."""
 

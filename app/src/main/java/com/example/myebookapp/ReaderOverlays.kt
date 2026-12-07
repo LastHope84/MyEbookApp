@@ -399,6 +399,10 @@ fun ReaderBottomScrubberBar(
             pendingSeek = null
         }
     }
+    // Where the finger landed, and whether it has actually travelled: a tap
+    // turns one page, a drag seeks.
+    var pressPos by remember { mutableStateOf<Float?>(null) }
+    var travelled by remember { mutableStateOf(false) }
     val shown = when {
         isDragging -> sliderPos
         pendingSeek != null -> pendingSeek ?: reported
@@ -411,11 +415,32 @@ fun ReaderBottomScrubberBar(
                 TextButton(onClick = onPrevPage) { Text("‹", style = MaterialTheme.typography.titleLarge) }
                 Slider(
                     value = shown,
-                    onValueChange = { isDragging = true; sliderPos = it },
+                    onValueChange = { value ->
+                        val start = pressPos
+                        if (start == null) {
+                            pressPos = value
+                        } else if (!travelled && abs(value - start) > 0.01f) {
+                            travelled = true
+                            isDragging = true
+                            sliderPos = value
+                        } else if (travelled) {
+                            sliderPos = value
+                        }
+                    },
                     onValueChangeFinished = {
+                        val start = pressPos
+                        pressPos = null
+                        val travelledNow = travelled
+                        travelled = false
                         isDragging = false
-                        pendingSeek = sliderPos
-                        onSeekFraction(sliderPos)
+                        if (!travelledNow && start != null) {
+                            // One page per tap, like a scrollbar; dragging is
+                            // what moves through the whole book.
+                            if (start > reported) onNextPage() else onPrevPage()
+                        } else {
+                            pendingSeek = sliderPos
+                            onSeekFraction(sliderPos)
+                        }
                     },
                     modifier = Modifier.weight(1f)
                 )

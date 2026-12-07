@@ -3,6 +3,12 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.36.0]
+### Changed
+- **Tapping a PDF page turns to the next page instead of sliding to it.** The animation is what made turning feel unresponsive; swiping still moves smoothly.
+- **The page slider works like a scrollbar.** A tap on the track turns one page in that direction; dragging is what moves through the book, with the page following your finger. In a long book, touching the middle of the track no longer throws you to page 450 by accident. The EPUB reader's position slider behaves the same way.
+- The pages either side of the one on screen are decoded ahead of time, so a swipe shows a page rather than an empty frame.
+
 ## [1.35.3]
 ### Fixed
 - **The guides still promised a bookmark icon in the top bar**, which the ribbon replaced, and described the PDF ribbon as visible only with the controls. Both the in-app guide and `docs/USER_GUIDE.md` are corrected, and a test now fails if either drifts from the reader again.

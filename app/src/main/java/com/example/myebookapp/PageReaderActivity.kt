@@ -117,6 +117,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URLEncoder
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -585,6 +586,18 @@ private fun PageReaderScreen(
         }
     }
 
+    // Decode the pages either side of the one on screen, so a swipe shows a page
+    // rather than an empty frame. The loader keeps them in its own cache.
+    LaunchedEffect(pagerState.settledPage, spreads) {
+        val spread = pagerState.settledPage
+        val showing = spreads.pages(spread).toSet()
+        val neighbours = (spread - 1..spread + 1)
+            .filter { it in 0..lastSpread }
+            .flatMap { spreads.pages(it) }
+            .filter { it !in showing }
+        withContext(Dispatchers.IO) { neighbours.forEach { loader.load(it) } }
+    }
+
     var lastSettledSpread by remember { mutableStateOf(pagerState.currentPage) }
     LaunchedEffect(pagerState, spreads) {
         snapshotFlow { pagerState.settledPage }.collect { spread ->
@@ -620,7 +633,9 @@ private fun PageReaderScreen(
 
     fun turn(delta: Int) {
         val target = (pagerState.currentPage + delta).coerceIn(0, lastSpread)
-        if (target != pagerState.currentPage) scope.launch { pagerState.animateScrollToPage(target) }
+        // A tap asks for the next page, not for a journey to it: the slide is
+        // what made turning feel unresponsive. Swiping still moves smoothly.
+        if (target != pagerState.currentPage) scope.launch { pagerState.scrollToPage(target) }
     }
 
     fun toggleBookmark(page: Int) {
@@ -1209,6 +1224,9 @@ private fun ReaderBottomBar(
 ) {
     var dragging by remember { mutableStateOf(false) }
     var sliderValue by remember(page) { mutableFloatStateOf(page.toFloat()) }
+    // Where the finger first landed, and whether it has actually travelled.
+    var pressValue by remember { mutableStateOf<Float?>(null) }
+    var travelled by remember { mutableStateOf(false) }
     // Keep the tapped page until the pager reports it, so the thumb does not
     // snap back to the old position on a tap.
     var pendingPage by remember { mutableStateOf<Float?>(null) }
@@ -1234,14 +1252,38 @@ private fun ReaderBottomBar(
     ) {
         Slider(
             value = shown,
-            onValueChange = {
-                sliderValue = it
-                dragging = true
+            onValueChange = { value ->
+                val start = pressValue
+                if (start == null) {
+                    pressValue = value
+                } else if (!travelled && abs(value - start) > 1f) {
+                    // The finger is moving: from here it is a seek, not a tap.
+                    travelled = true
+                    dragging = true
+                    sliderValue = value
+                } else if (travelled) {
+                    sliderValue = value
+                }
             },
             onValueChangeFinished = {
-                dragging = false
-                pendingPage = sliderValue
-                onSeek(sliderValue.roundToInt())
+                val start = pressValue
+                pressValue = null
+                val travelledNow = travelled
+                travelled = false
+                if (!travelledNow && start != null) {
+                    // A tap on the track turns one page, the way a scrollbar
+                    // does: in a long book a jump to wherever you touched is
+                    // almost never what you meant.
+                    val step = if (start > page.toFloat()) 1 else -1
+                    val target = (page + step).coerceIn(0, (total - 1).coerceAtLeast(0))
+                    dragging = false
+                    pendingPage = target.toFloat()
+                    onSeek(target)
+                } else {
+                    dragging = false
+                    pendingPage = sliderValue
+                    onSeek(sliderValue.roundToInt())
+                }
             },
             valueRange = 0f..lastIndex.toFloat(),
             colors = SliderDefaults.colors(
