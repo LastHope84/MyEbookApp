@@ -462,6 +462,9 @@ private fun PageReaderScreen(
     var chromeVisible by remember { mutableStateOf(true) }
     // Any interaction restarts the clock, so the bars leave when reading resumes.
     var chromeTick by remember { mutableIntStateOf(0) }
+    // While the slider is being dragged the controls must stay: the drag is
+    // changing pages, and a page change is what normally puts them away.
+    var sliderDragging by remember { mutableStateOf(false) }
     var zoomed by remember { mutableStateOf(false) }
     var selection by remember { mutableStateOf<PdfSelection?>(null) }
     var currentText by remember { mutableStateOf<PdfPageText?>(null) }
@@ -602,10 +605,12 @@ private fun PageReaderScreen(
     LaunchedEffect(pagerState, spreads) {
         snapshotFlow { pagerState.settledPage }.collect { spread ->
             zoomed = false
-            // Turning a page is reading; the bars get out of the way.
+            // Turning a page is reading, so the bars get out of the way — but
+            // not while the reader is dragging the slider, which turns pages
+            // for them and would otherwise make the bar disappear mid-drag.
             if (spread != lastSettledSpread) {
                 lastSettledSpread = spread
-                chromeVisible = false
+                if (!sliderDragging) chromeVisible = false
             }
             // Read aloud may be on the facing page of this very spread; only
             // move the reading position when the page it is on is not on screen.
@@ -616,8 +621,8 @@ private fun PageReaderScreen(
 
     // The bars are for finding things, not for reading with: they leave on
     // their own, the way they do in every other reader.
-    LaunchedEffect(chromeVisible, chromeTick, selection, showPagePicker) {
-        if (chromeVisible && selection == null && !showPagePicker) {
+    LaunchedEffect(chromeVisible, chromeTick, selection, showPagePicker, sliderDragging) {
+        if (chromeVisible && selection == null && !showPagePicker && !sliderDragging) {
             delay(4000)
             chromeVisible = false
         }
@@ -816,6 +821,7 @@ private fun PageReaderScreen(
                 twoPage = twoPage,
                 onSeek = { goToPage(it) },
                 onOpenPicker = { showPagePicker = true },
+                onDraggingChange = { sliderDragging = it },
                 onToggleTwoPage = {
                     twoPage = !twoPage
                     ThemePrefs.savePdfTwoPageEnabled(context, twoPage)
@@ -1224,6 +1230,7 @@ private fun ReaderBottomBar(
     twoPage: Boolean = false,
     onSeek: (Int) -> Unit,
     onOpenPicker: () -> Unit = {},
+    onDraggingChange: (Boolean) -> Unit = {},
     onToggleTwoPage: () -> Unit = {},
     onToggleRtl: () -> Unit
 ) {
@@ -1266,6 +1273,7 @@ private fun ReaderBottomBar(
                     // The finger is moving: from here it is a seek, not a tap.
                     travelled = true
                     dragging = true
+                    onDraggingChange(true)
                     sliderValue = value
                     lastPreviewed = value.roundToInt()
                 } else if (travelled) {
@@ -1284,6 +1292,7 @@ private fun ReaderBottomBar(
                 pressValue = null
                 val travelledNow = travelled
                 travelled = false
+                onDraggingChange(false)
                 if (!travelledNow && start != null) {
                     // A tap on the track turns one page, the way a scrollbar
                     // does: in a long book a jump to wherever you touched is

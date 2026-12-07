@@ -105,6 +105,14 @@ class PageSliderTest(unittest.TestCase):
         self.assertIn('if (pageNow != lastPreviewed) {', PAGE)
         self.assertIn('onSeek(pageNow)', PAGE)
 
+    def test_the_controls_stay_while_the_slider_is_dragged(self):
+        # Dragging turns pages, and a page change normally hides the controls -
+        # which made the bar vanish under the finger.
+        self.assertIn('if (!sliderDragging) chromeVisible = false', PAGE)
+        self.assertIn('!showPagePicker && !sliderDragging', PAGE)
+        self.assertIn('onDraggingChange(true)', PAGE)
+        self.assertIn('onDraggingChange(false)', PAGE)
+
     def test_seeks_cancel_rather_than_queue(self):
         self.assertIn('seekJob?.cancel()', PAGE)
 
