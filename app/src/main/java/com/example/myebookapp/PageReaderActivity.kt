@@ -653,8 +653,13 @@ private fun PageReaderScreen(
         }
     }
 
+    var seekJob by remember { mutableStateOf<Job?>(null) }
     fun goToPage(page: Int) {
-        scope.launch { pagerState.scrollToPage(spreads.spreadOf(page.coerceIn(0, lastIndex))) }
+        // A drag asks for a page over and over; only the last one matters.
+        seekJob?.cancel()
+        seekJob = scope.launch {
+            pagerState.scrollToPage(spreads.spreadOf(page.coerceIn(0, lastIndex)))
+        }
     }
 
     fun next() = turn(if (rtl) -1 else 1)
@@ -1227,6 +1232,7 @@ private fun ReaderBottomBar(
     // Where the finger first landed, and whether it has actually travelled.
     var pressValue by remember { mutableStateOf<Float?>(null) }
     var travelled by remember { mutableStateOf(false) }
+    var lastPreviewed by remember { mutableIntStateOf(-1) }
     // Keep the tapped page until the pager reports it, so the thumb does not
     // snap back to the old position on a tap.
     var pendingPage by remember { mutableStateOf<Float?>(null) }
@@ -1261,8 +1267,16 @@ private fun ReaderBottomBar(
                     travelled = true
                     dragging = true
                     sliderValue = value
+                    lastPreviewed = value.roundToInt()
                 } else if (travelled) {
                     sliderValue = value
+                    // Follow the finger: the page under the thumb is the page
+                    // on screen, which is how you feel how sensitive it is.
+                    val pageNow = value.roundToInt()
+                    if (pageNow != lastPreviewed) {
+                        lastPreviewed = pageNow
+                        onSeek(pageNow)
+                    }
                 }
             },
             onValueChangeFinished = {

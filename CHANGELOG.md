@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.36.1]
+### Fixed
+- **Dragging the page slider did nothing until you let go**: the page only changed on release, so the drag was silent between the page it started on and the page it ended on. The page now follows the thumb, which is also how you feel how sensitive the slider is. Each new position cancels the previous one instead of queueing behind it.
+
 ## [1.36.0]
 ### Changed
 - **Tapping a PDF page turns to the next page instead of sliding to it.** The animation is what made turning feel unresponsive; swiping still moves smoothly.

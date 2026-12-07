@@ -100,6 +100,14 @@ class PageSliderTest(unittest.TestCase):
         self.assertIn('if (start > reported) onNextPage() else onPrevPage()', OVERLAYS)
         self.assertIn('else if (!travelled && abs(value - start) > 0.01f) {', OVERLAYS)
 
+    def test_the_page_follows_the_thumb_while_dragging(self):
+        # Dragging used to be silent: the thumb moved, the book did not.
+        self.assertIn('if (pageNow != lastPreviewed) {', PAGE)
+        self.assertIn('onSeek(pageNow)', PAGE)
+
+    def test_seeks_cancel_rather_than_queue(self):
+        self.assertIn('seekJob?.cancel()', PAGE)
+
     def test_a_tap_does_not_teleport_in_a_long_book(self):
         # The point of the change: touching the middle of the track should not
         # throw a nine-hundred-page book to page 450.
