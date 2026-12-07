@@ -154,7 +154,6 @@ private fun DrawerSectionHeader(title: String, expanded: Boolean, onToggle: () -
     }
 }
 
-@Composable
 /**
  * A top-level drawer entry, lined up with the section titles above it. Settings
  * and the guide are the same rank as "Custom shelves" and "Add & scan", so they
