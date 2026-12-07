@@ -52,6 +52,13 @@ class ReaderMenuTest(unittest.TestCase):
     def test_the_pdf_menu_uses_the_same_ribbon_for_bookmarks(self):
         self.assertIn('painterResource(R.drawable.ic_bookmark)', self.after(PAGE, 'Text("Bookmarks")'))
 
+    def test_the_pdf_menu_does_not_repeat_the_bookmark_icon(self):
+        # The icon in the bar adds a bookmark; a menu entry doing the same thing
+        # was one more line between the reader and their book.
+        menu = PAGE[PAGE.index('DropdownMenu(expanded = menuOpen'):]
+        menu = menu[:menu.index('onOpenBookmarks')]
+        self.assertNotIn('Text("Add bookmark")', menu)
+
     def test_pdf_top_bar_puts_quotes_in_its_menu(self):
         self.assertIn('Icons.Filled.MoreVert', PAGE)
         self.assertIn('DropdownMenu(expanded = menuOpen', PAGE)

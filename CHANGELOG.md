@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.34.2]
+### Changed
+- The PDF reader's menu no longer repeats **Add bookmark**: the icon in the top bar already does it, and the menu keeps the list.
+
 ## [1.34.1]
 ### Fixed
 - **Table of contents and Bookmarks had the same glyph** in the reader menu — both drew the generic list icon, so two different things looked identical. Bookmarks now use the ribbon, in both readers.

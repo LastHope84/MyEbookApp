@@ -1134,13 +1134,6 @@ private fun ReaderTopBar(
                     Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = Color.White)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    if (onAddBookmark != null) {
-                        DropdownMenuItem(
-                            text = { Text("Add bookmark") },
-                            leadingIcon = { Icon(painterResource(R.drawable.ic_bookmark), contentDescription = null) },
-                            onClick = { menuOpen = false; onAddBookmark() }
-                        )
-                    }
                     if (onOpenBookmarks != null) {
                         DropdownMenuItem(
                             text = { Text("Bookmarks") },
