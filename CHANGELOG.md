@@ -5,7 +5,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 
 ## [1.35.0]
 ### Changed
-- **The corner ribbon in an EPUB is a target again**: tap it to mark the page or take the mark away, without showing the controls first. With the corner working, the second ribbon in the top bar is gone — one control per action, as everywhere else.
+- **The corner ribbon is the bookmark control, in both readers.** In an EPUB it sits in the top-right corner of the page; in a PDF, on the page's own corner. Faint while the page is unmarked and the controls are up, solid once marked, and tapping it again removes the bookmark. The separate bookmark icons in the top bars are gone: one control per action.
 
 ## [1.34.9]
 ### Fixed

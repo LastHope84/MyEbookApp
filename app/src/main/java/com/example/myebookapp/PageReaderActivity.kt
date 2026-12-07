@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -82,6 +83,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -621,6 +623,21 @@ private fun PageReaderScreen(
         if (target != pagerState.currentPage) scope.launch { pagerState.animateScrollToPage(target) }
     }
 
+    fun toggleBookmark(page: Int) {
+        if (book == null) return
+        val existing = bookmarks.firstOrNull { it.pageIndex == page }
+        scope.launch(Dispatchers.IO) {
+            if (existing != null) {
+                marksDao.deleteBookmark(existing.id)
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Bookmark removed", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                onSaveBookmark(page)
+            }
+        }
+    }
+
     fun goToPage(page: Int) {
         scope.launch { pagerState.scrollToPage(spreads.spreadOf(page.coerceIn(0, lastIndex))) }
     }
@@ -710,6 +727,8 @@ private fun PageReaderScreen(
                         searchRanges = searchRanges[index].orEmpty(),
                         highlights = highlightsByPage[index].orEmpty(),
                         bookmarked = bookmarkedPages.contains(index),
+                        ribbonVisible = bookmarkedPages.contains(index) || chromeVisible,
+                        onToggleBookmark = if (book != null) ({ toggleBookmark(index) }) else null,
                         onSelection = { selection = it },
                         onZoomChanged = { isZoomed -> if (pagerState.currentPage == spread) zoomed = isZoomed },
                         onTap = { fraction ->
@@ -740,23 +759,6 @@ private fun PageReaderScreen(
                 onBack = onBack,
                 onSearch = if (textSource != null) ({ showSearch = true }) else null,
                 onOpenQuotes = if (book != null) ({ showQuotes = true }) else null,
-                bookmarked = bookmarkedPages.contains(readingPage),
-                onAddBookmark = if (book != null) ({
-                    // The same tap adds and removes: a bookmark that cannot be
-                    // taken back from the page it marks is a trap.
-                    val page = readingPage
-                    val existing = bookmarks.firstOrNull { it.pageIndex == page }
-                    scope.launch(Dispatchers.IO) {
-                        if (existing != null) {
-                            marksDao.deleteBookmark(existing.id)
-                            withContext(Dispatchers.Main) {
-                                Toast.makeText(context, "Bookmark removed", Toast.LENGTH_SHORT).show()
-                            }
-                        } else {
-                            onSaveBookmark(page)
-                        }
-                    }
-                }) else null,
                 onOpenBookmarks = if (book != null) ({ showBookmarks = true }) else null,
                 speechState = if (canSpeak) speechState else null,
                 onToggleSpeech = if (canSpeak) ({ toggleSpeech() }) else null,
@@ -1082,9 +1084,7 @@ private fun ReaderTopBar(
     onOpenQuotes: (() -> Unit)?,
     speechState: TtsState?,
     onToggleSpeech: (() -> Unit)?,
-    onAddBookmark: (() -> Unit)? = null,
     onOpenBookmarks: (() -> Unit)? = null,
-    bookmarked: Boolean = false,
     twoPage: Boolean = false,
     onToggleTwoPage: (() -> Unit)? = null,
     orientation: ReaderOrientationMode = ReaderOrientationMode.AUTO,
@@ -1116,19 +1116,7 @@ private fun ReaderTopBar(
                 Icon(Icons.Filled.Search, contentDescription = "Find", tint = Color.White)
             }
         }
-        // One tap, like the EPUB reader: marking a page should not need a menu.
-        // A bookmark that cannot be seen is not much of a bookmark, so the icon
-        // takes the accent colour once the page is marked.
-        if (onAddBookmark != null) {
-            IconButton(onClick = onAddBookmark) {
-                Icon(
-                    painterResource(R.drawable.ic_bookmark),
-                    contentDescription = if (bookmarked) "Remove bookmark" else "Add bookmark",
-                    tint = if (bookmarked) MaterialTheme.colorScheme.primary else Color.White
-                )
-            }
-        }
-        if (onOpenQuotes != null || onAddBookmark != null || onOpenBookmarks != null || onToggleTwoPage != null) {
+        if (onOpenQuotes != null || onOpenBookmarks != null || onToggleTwoPage != null) {
             Box {
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = Color.White)
@@ -1366,6 +1354,8 @@ private fun DocumentPage(
     modifier: Modifier = Modifier,
     quarterTurns: Int = 0,
     bookmarked: Boolean = false,
+    ribbonVisible: Boolean = false,
+    onToggleBookmark: (() -> Unit)? = null,
     pageText: PdfPageText?,
     selection: PdfSelection?,
     speechRange: IntRange?,
@@ -1667,7 +1657,7 @@ private fun DocumentPage(
             // The page is fitted inside its slot, so a ribbon pinned to the slot
             // floats in the empty space above a short page. It is pinned to the
             // page's own top corner instead, and zooms with it.
-            if (bookmarked && state is PageState.Ready && size.width > 0) {
+            if (ribbonVisible && state is PageState.Ready && size.width > 0) {
                 val bitmap = (state as PageState.Ready).bitmap
                 val fit = min(size.width / bitmap.width.toFloat(), size.height / bitmap.height.toFloat())
                 val drawnWidth = bitmap.width * fit
@@ -1683,6 +1673,11 @@ private fun DocumentPage(
                             )
                         }
                         .size(width = 16.dp, height = 24.dp)
+                        // Faint until the page is marked, so the corner is a
+                        // target while the controls are up and a sign once the
+                        // page is bookmarked — the EPUB reader's behaviour.
+                        .alpha(if (bookmarked) 1f else 0.35f)
+                        .clickable(enabled = onToggleBookmark != null) { onToggleBookmark?.invoke() }
                         .background(
                             color = MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)

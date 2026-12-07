@@ -203,7 +203,7 @@ class WiringTest(unittest.TestCase):
         self.assertNotIn('scope.launch { pagerState.scrollToPage(target) }', READER)
 
     def test_progress_bookmarks_and_speech_speak_in_pages(self):
-        self.assertIn('val page = readingPage', READER)
+        self.assertIn('fun toggleBookmark(page: Int)', READER)
         self.assertIn('onSaveBookmark(page)', READER)
         self.assertIn('onPageSettled(readingPage)', READER)
         self.assertIn('currentText = textSource?.page(readingPage)', READER)
@@ -238,11 +238,18 @@ class WiringTest(unittest.TestCase):
         self.assertIn('if (pinched < 1.05f) 1f else pinched', READER)
 
     def test_a_bookmarked_page_says_so(self):
-        # A bookmark nobody can see is not much of a bookmark.
+        # A bookmark nobody can see is not much of a bookmark: faint while the
+        # page is unmarked and the controls are up, solid once marked.
         self.assertIn('bookmarked = bookmarkedPages.contains(index)', READER)
-        self.assertIn('bookmarked = bookmarkedPages.contains(readingPage)', READER)
-        self.assertIn('if (bookmarked && state is PageState.Ready && size.width > 0) {', READER)
-        self.assertIn('"Remove bookmark"', READER)
+        self.assertIn('ribbonVisible = bookmarkedPages.contains(index) || chromeVisible', READER)
+        self.assertIn('.alpha(if (bookmarked) 1f else 0.35f)', READER)
+
+    def test_the_ribbon_on_the_page_is_the_control(self):
+        # Same as the EPUB reader: the corner marks and unmarks, and there is no
+        # second bookmark button in the top bar.
+        self.assertIn('onToggleBookmark = if (book != null) ({ toggleBookmark(index) }) else null', READER)
+        self.assertIn('.clickable(enabled = onToggleBookmark != null) { onToggleBookmark?.invoke() }', READER)
+        self.assertNotIn('onAddBookmark', READER)
 
     def test_the_ribbon_sits_on_the_page_not_on_the_empty_space_around_it(self):
         # The page is fitted inside its slot, so pinning the ribbon to the slot
