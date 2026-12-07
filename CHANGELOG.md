@@ -4,6 +4,8 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
 ## [1.33.8]
+### Note
+- This is the stable release. It gathers everything built as 1.33.0 to 1.33.7: double page for PDF and EPUB, per-book page rotation, screen orientation in the PDF reader, a chosen speech engine, the stylesheet editor with its generic repair, visible bookmarks, reader controls that behave, and the book editor's tools grouped under **Edit file**.
 ### Changed
 - The grouped book editor entry is called **Edit file**, which says what it does: those tools change the book itself, not just how it is displayed.
 
