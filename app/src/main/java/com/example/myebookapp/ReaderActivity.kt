@@ -298,6 +298,13 @@ class ReaderActivity : FragmentActivity() {
                                 interactionTick++
                                 showAppearance = true
                             },
+                            orientation = settings.orientation,
+                            onOrientation = { mode ->
+                                val updated = settings.copy(orientation = mode)
+                                settings = updated
+                                ReaderSettingsStore.save(this@ReaderActivity, updated)
+                                applyAllSettings()
+                            },
                             onOpenQuotes = if (bookEntity != null) ({ interactionTick++; showQuotes = true }) else null,
                             // Only a reflowable EPUB has text the app can rewrite;
                             // a PDF's words live inside a rendered page.

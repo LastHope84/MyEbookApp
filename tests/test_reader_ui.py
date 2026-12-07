@@ -37,11 +37,14 @@ class ReaderMenuTest(unittest.TestCase):
         for entry in ('"Table of contents"', '"Highlights"', '"Edit file (experimental)…"'):
             self.assertIn(entry, OVERLAYS)
 
-    def test_screen_orientation_is_offered_once(self):
-        # It lives in the Aa panel with the theme, font and margins; a second
-        # copy in the menu was the same setting behind two doors.
+    def test_orientation_is_one_nested_door(self):
+        # Three flat "Screen: …" lines were noise for a setting changed rarely;
+        # the chips in the Aa panel were a second door to the same setting.
         self.assertNotIn('"Screen: ', OVERLAYS)
-        self.assertIn('ReaderOrientationMode.entries.forEach', OVERLAYS)
+        self.assertIn('text = { Text("Orientation") }', OVERLAYS)
+        self.assertIn('if (orientationExpanded) {', OVERLAYS)
+        self.assertIn('onClick = { orientationExpanded = !orientationExpanded }', OVERLAYS)
+        self.assertNotIn('Text("Screen Orientation"', OVERLAYS)
         self.assertNotIn('Icons.Filled.Refresh', OVERLAYS)
 
     @staticmethod

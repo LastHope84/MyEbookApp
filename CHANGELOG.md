@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.34.4]
+### Changed
+- **Screen orientation is one nested door in the reader's menu**: Orientation ▸ Auto / Portrait / Landscape, with a tick on the current choice. The three flat "Screen: …" lines are gone, and so are the matching chips in the **Aa** panel — the same setting should not have two doors.
+
 ## [1.34.3]
 ### Changed
 - **The library drawer has an "Add & scan" section** holding Add folder, Add file, Manage folders and Rescan folders, instead of four separate lines among the settings entries.

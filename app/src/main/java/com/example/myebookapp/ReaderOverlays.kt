@@ -194,6 +194,8 @@ fun ReaderMinimalTopBar(
     onOpenToc: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenQuotes: (() -> Unit)? = null,
+    orientation: ReaderOrientationMode = ReaderOrientationMode.AUTO,
+    onOrientation: ((ReaderOrientationMode) -> Unit)? = null,
     onFixText: (() -> Unit)? = null,
     onOpenChapters: (() -> Unit)? = null,
     onOpenStyles: (() -> Unit)? = null,
@@ -204,6 +206,7 @@ fun ReaderMinimalTopBar(
 ) {
     var overflowOpen by remember { mutableStateOf(false) }
     var editExpanded by remember { mutableStateOf(false) }
+    var orientationExpanded by remember { mutableStateOf(false) }
     Surface(tonalElevation = 6.dp, shadowElevation = 6.dp) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -296,10 +299,38 @@ fun ReaderMinimalTopBar(
                             )
                         }
                         HorizontalDivider()
-                        // Screen orientation is not here: it belongs with the
-                        // theme, font and margins, in the Aa panel, where it has
-                        // always been. Two doors to the same setting is how a
-                        // menu starts to feel untidy.
+                        // How the book is held: one door, three choices, so the
+                        // menu does not spend three lines on a setting changed
+                        // once in a while.
+                        if (onOrientation != null) {
+                            DropdownMenuItem(
+                                text = { Text("Orientation") },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_reader_rotate), contentDescription = null) },
+                                trailingIcon = {
+                                    Icon(
+                                        if (orientationExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                                        contentDescription = null
+                                    )
+                                },
+                                onClick = { orientationExpanded = !orientationExpanded }
+                            )
+                        }
+                        if (orientationExpanded) {
+                            ReaderOrientationMode.entries.forEach { mode ->
+                                DropdownMenuItem(
+                                    text = { Text(mode.label) },
+                                    modifier = Modifier.padding(start = 20.dp),
+                                    trailingIcon = {
+                                        if (orientation == mode) Text("✓", color = MaterialTheme.colorScheme.primary)
+                                    },
+                                    onClick = {
+                                        overflowOpen = false
+                                        orientationExpanded = false
+                                        onOrientation?.invoke(mode)
+                                    }
+                                )
+                            }
+                        }
                         // The three editing tools change the book file itself, so
                         // they live together under one door rather than crowding the
                         // menu with three entries that most readers never open.
@@ -507,19 +538,6 @@ fun AppearanceBottomSheet(
                         selected = settings.font == option,
                         onClick = { onUpdate(settings.copy(font = option)) },
                         label = { Text(option.label) }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            Text("Screen Orientation", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ReaderOrientationMode.entries.forEach { ori ->
-                    FilterChip(
-                        selected = settings.orientation == ori,
-                        onClick = { onUpdate(settings.copy(orientation = ori)) },
-                        label = { Text(ori.label) }
                     )
                 }
             }
