@@ -1144,7 +1144,7 @@ private fun ReaderTopBar(
                     if (onOpenBookmarks != null) {
                         DropdownMenuItem(
                             text = { Text("Bookmarks") },
-                            leadingIcon = { Icon(Icons.Filled.List, contentDescription = null) },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_bookmark), contentDescription = null) },
                             onClick = { menuOpen = false; onOpenBookmarks() }
                         )
                     }

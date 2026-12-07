@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.34.1]
+### Fixed
+- **Table of contents and Bookmarks had the same glyph** in the reader menu — both drew the generic list icon, so two different things looked identical. Bookmarks now use the ribbon, in both readers.
+
 ## [1.34.0]
 ### Changed
 - **The reader menus are sorted by what they are about.** Bookmarks, highlights and the table of contents are about the book; rotation, orientation and double page are about the screen. The screen choices now sit together, under a rule, and the book editor's tools keep their own group under **Edit file**. Both readers now look the same in the hand: a bookmark icon in the top bar for one-tap marking, and the menu for the lists.

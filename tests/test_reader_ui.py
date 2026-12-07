@@ -38,6 +38,20 @@ class ReaderMenuTest(unittest.TestCase):
             self.assertIn(entry, OVERLAYS)
         self.assertNotIn('Icons.Filled.Refresh', OVERLAYS)
 
+    @staticmethod
+    def after(source, marker, window=260):
+        start = source.index(marker)
+        return source[start:start + window]
+
+    def test_every_menu_entry_has_its_own_glyph(self):
+        # Table of contents and Bookmarks both drew the generic list icon, so
+        # two different things looked identical in the same menu.
+        self.assertIn('Icons.Filled.List', self.after(OVERLAYS, '"Table of contents"'))
+        self.assertIn('painterResource(R.drawable.ic_bookmark)', self.after(OVERLAYS, '"Bookmarks"'))
+
+    def test_the_pdf_menu_uses_the_same_ribbon_for_bookmarks(self):
+        self.assertIn('painterResource(R.drawable.ic_bookmark)', self.after(PAGE, 'Text("Bookmarks")'))
+
     def test_pdf_top_bar_puts_quotes_in_its_menu(self):
         self.assertIn('Icons.Filled.MoreVert', PAGE)
         self.assertIn('DropdownMenu(expanded = menuOpen', PAGE)
