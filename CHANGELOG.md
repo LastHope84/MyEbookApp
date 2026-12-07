@@ -4,6 +4,8 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
 ## [1.34.7]
+### Note
+- This is the stable release. It gathers the menu pass built as 1.34.0 to 1.34.6: the book editor's tools under **Edit file**, **Orientation** as one nested door, the library drawer's **Add & scan** section, sorting and browsing merged into one control with tap-to-reverse, Settings and User Guide aligned with the section titles, and bookmarks that show on the page.
 ### Changed
 - The drawer's section titles and top-level entries — Settings, User Guide, Custom shelves, Add & scan — are one size step larger, so they read as the headings they are next to the smaller items inside each section.
 
