@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.35.1]
+### Changed
+- **The corner ribbon is the bookmark control, in both readers.** In an EPUB it sits in the top-right corner of the page; in a PDF, on the page's own corner. Faint while the page is unmarked and the controls are up, solid once marked, and tapping it again removes the bookmark. The separate bookmark icons in the top bars are gone: one control per action.
+
 ## [1.35.0]
 ### Changed
 - **The corner ribbon is the bookmark control, in both readers.** In an EPUB it sits in the top-right corner of the page; in a PDF, on the page's own corner. Faint while the page is unmarked and the controls are up, solid once marked, and tapping it again removes the bookmark. The separate bookmark icons in the top bars are gone: one control per action.
