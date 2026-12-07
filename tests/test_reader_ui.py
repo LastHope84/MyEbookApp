@@ -92,6 +92,13 @@ class SortMenuTest(unittest.TestCase):
         self.assertIn('Text("Browse by ${label.lowercase()}")', MAIN)
         self.assertIn('listOf("Series", "Tags", "Publishers").forEach', MAIN)
 
+    def test_the_top_level_entries_share_one_left_edge(self):
+        # Settings and the guide are the same rank as the section titles, so they
+        # line up with them instead of with the items inside a section.
+        self.assertIn('DrawerAction("Settings")', MAIN)
+        self.assertIn('DrawerAction("User Guide")', MAIN)
+        self.assertIn('private fun DrawerAction(', MAIN)
+
     def test_the_drawer_keeps_the_file_actions_in_one_section(self):
         self.assertIn('DrawerSectionHeader("Add & scan", addExpanded)', MAIN)
         self.assertIn('NavigationDrawerItem(label={Text("Manage folders")}', MAIN)

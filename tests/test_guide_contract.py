@@ -22,7 +22,7 @@ class GuideContractTest(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_drawer_and_two_level_back_navigation(self):
-        self.assertIn('Text("User Guide")', MAIN)
+        self.assertIn('DrawerAction("User Guide")', MAIN)
         self.assertIn('UserGuideScreen(initialTopic = guideTopic, onClose = { showGuide = false; guideTopic = null })', MAIN)
         self.assertIn('guideTopic = "licenses"', MAIN)
         self.assertIn('"Credits" to', GUIDE)

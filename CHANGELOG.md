@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.34.6]
+### Fixed
+- **Settings and User Guide sat at the deeper indent used for items inside a section**, instead of lining up with the section titles they are the same rank as. They share that left edge now, so the drawer reads as a list of groups rather than a list with two strays.
+
 ## [1.34.5]
 ### Changed
 - **Tapping the sort mode that is already active turns the order around.** The arrow on that line shows which way it is going, so the separate Ascending/Descending entry is gone — the same choice, one line instead of two.

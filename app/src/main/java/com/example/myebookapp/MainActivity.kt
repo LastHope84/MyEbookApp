@@ -155,6 +155,26 @@ private fun DrawerSectionHeader(title: String, expanded: Boolean, onToggle: () -
 }
 
 @Composable
+/**
+ * A top-level drawer entry, lined up with the section titles above it. Settings
+ * and the guide are the same rank as "Custom shelves" and "Add & scan", so they
+ * share their left edge rather than the deeper indent used for the items inside
+ * a section.
+ */
+@Composable
+private fun DrawerAction(title: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(top = 12.dp, bottom = 4.dp, start = 4.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
 private fun DrawerTabItem(tab: LibraryTab, count: Int, selected: Boolean, onClick: () -> Unit) {
     NavigationDrawerItem(
         label = { Text(tab.title) },
@@ -811,8 +831,8 @@ if (addExpanded) {
     NavigationDrawerItem(label={Text("Manage folders")}, selected=false, onClick={scp.launch{drw.close()}; showFolders=true})
     if (folders.isNotEmpty()) NavigationDrawerItem(label={Text("Rescan folders")}, selected=false, onClick={scp.launch{drw.close()}; requestScan("rescan")})
 }
-NavigationDrawerItem(label={Text("Settings")}, selected=false, onClick={scp.launch{drw.close()}; showSet=true})
-NavigationDrawerItem(label={Text("User Guide")}, selected=false, onClick={scp.launch { drw.close(); guideTopic = null; showGuide=true }})
+DrawerAction("Settings") { scp.launch { drw.close() }; showSet = true }
+DrawerAction("User Guide") { scp.launch { drw.close(); guideTopic = null; showGuide = true } }
 // The installed version belongs here rather than buried at the end of Settings:
 // it is the first thing asked for when something misbehaves.
 Spacer(Modifier.height(12.dp))
