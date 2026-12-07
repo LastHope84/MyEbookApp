@@ -61,15 +61,17 @@ class ReaderMenuTest(unittest.TestCase):
     def test_the_pdf_menu_uses_the_same_ribbon_for_bookmarks(self):
         self.assertIn('painterResource(R.drawable.ic_bookmark)', self.after(PAGE, 'Text("Bookmarks")'))
 
-    def test_the_epub_bookmark_icon_toggles(self):
+    def test_the_epub_corner_ribbon_toggles(self):
         # It used to only ever add, so a second tap left two bookmarks on the
-        # same page and there was no way to take one back from the reader.
+        # same page; now the ribbon itself marks and unmarks.
         self.assertIn('private fun toggleBookmark()', READER)
-        self.assertIn('onAddBookmark = if (bookEntity != null) ({ toggleBookmark() }) else null', READER)
-        self.assertIn('bookmarked = currentBookmark() != null', READER)
+        self.assertIn('detectTapGestures(onTap = { toggleBookmark() })', READER)
 
-    def test_the_epub_bookmark_icon_shows_the_state(self):
-        self.assertIn('contentDescription = if (bookmarked) "Remove bookmark" else "Add bookmark"', OVERLAYS)
+    def test_there_is_only_one_bookmark_control_in_the_epub_reader(self):
+        # The corner works, so the second ribbon in the top bar is gone: one
+        # control per action.
+        self.assertNotIn('onAddBookmark', OVERLAYS)
+        self.assertNotIn('bookmarked: Boolean', OVERLAYS)
 
     def test_the_pdf_menu_does_not_repeat_the_bookmark_icon(self):
         # The icon in the bar adds a bookmark; a menu entry doing the same thing

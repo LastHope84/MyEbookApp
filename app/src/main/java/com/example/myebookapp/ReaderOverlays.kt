@@ -194,13 +194,11 @@ fun ReaderMinimalTopBar(
     onOpenToc: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenQuotes: (() -> Unit)? = null,
-    bookmarked: Boolean = false,
     orientation: ReaderOrientationMode = ReaderOrientationMode.AUTO,
     onOrientation: ((ReaderOrientationMode) -> Unit)? = null,
     onFixText: (() -> Unit)? = null,
     onOpenChapters: (() -> Unit)? = null,
     onOpenStyles: (() -> Unit)? = null,
-    onAddBookmark: (() -> Unit)? = null,
     onOpenBookmarks: (() -> Unit)? = null,
     ttsState: TtsState = TtsState.IDLE,
     onToggleTts: () -> Unit = {}
@@ -239,18 +237,6 @@ fun ReaderMinimalTopBar(
                 }
                 IconButton(onClick = onOpenSearch, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Filled.Search, contentDescription = "Find", modifier = Modifier.size(22.dp))
-                }
-                // One tap to mark the page, the same as the PDF reader; the menu
-                // keeps the list, not the act.
-                if (onAddBookmark != null) {
-                    IconButton(onClick = onAddBookmark, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            painterResource(R.drawable.ic_bookmark),
-                            contentDescription = if (bookmarked) "Remove bookmark" else "Add bookmark",
-                            tint = if (bookmarked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
                 }
                 IconButton(onClick = onToggleTts, modifier = Modifier.size(36.dp)) {
                     if (ttsState == TtsState.PLAYING) {
