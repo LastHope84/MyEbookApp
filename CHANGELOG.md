@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.34.5]
+### Changed
+- **Tapping the sort mode that is already active turns the order around.** The arrow on that line shows which way it is going, so the separate Ascending/Descending entry is gone — the same choice, one line instead of two.
+
 ## [1.34.4]
 ### Changed
 - **Screen orientation is one nested door in the reader's menu**: Orientation ▸ Auto / Portrait / Landscape, with a tick on the current choice. The three flat "Screen: …" lines are gone, and so are the matching chips in the **Aa** panel — the same setting should not have two doors.

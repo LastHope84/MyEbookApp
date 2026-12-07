@@ -74,6 +74,29 @@ class ReaderMenuTest(unittest.TestCase):
         self.assertIn('Text("Highlights")', PAGE)
 
 
+class SortMenuTest(unittest.TestCase):
+    """Sorting is one control: what to sort by, which way, what to browse by."""
+
+    def test_tapping_the_active_mode_turns_it_around(self):
+        self.assertIn('val active = sortMode == key', MAIN)
+        self.assertIn('if (active) {', MAIN)
+        self.assertIn('sortReversed = !sortReversed', MAIN)
+
+    def test_the_active_row_shows_which_way_it_goes(self):
+        self.assertIn('if (sortDescending) Icons.Filled.KeyboardArrowDown', MAIN)
+
+    def test_there_is_no_separate_direction_line(self):
+        self.assertNotIn('Text(if (sortDescending) "Ascending" else "Descending")', MAIN)
+
+    def test_browsing_lives_in_the_same_menu(self):
+        self.assertIn('Text("Browse by ${label.lowercase()}")', MAIN)
+        self.assertIn('listOf("Series", "Tags", "Publishers").forEach', MAIN)
+
+    def test_the_drawer_keeps_the_file_actions_in_one_section(self):
+        self.assertIn('DrawerSectionHeader("Add & scan", addExpanded)', MAIN)
+        self.assertIn('NavigationDrawerItem(label={Text("Manage folders")}', MAIN)
+
+
 class DetailsSheetTest(unittest.TestCase):
     def test_details_sheet_is_compact(self):
         self.assertNotIn('Choose a shelf if you like', DETAILS)

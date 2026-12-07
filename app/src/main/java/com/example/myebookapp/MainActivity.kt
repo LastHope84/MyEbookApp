@@ -876,27 +876,41 @@ Scaffold(topBar={ TopAppBar(navigationIcon={ IconButton(enabled=!bulkSaving, onC
             )
         }
         DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
+            // Tapping the mode that is already active turns it around, which is
+            // what everyone tries first; the arrow on that line says which way it
+            // is going, so the separate Ascending/Descending line is not needed.
             listOf("title" to "Title", "author" to "Author", "recent" to "Recently opened").forEach { (key, label) ->
+                val active = sortMode == key
                 DropdownMenuItem(
                     text = { Text("Sort by ${label.lowercase()}") },
-                    trailingIcon = { if (sortMode == key) Text("✓", color = MaterialTheme.colorScheme.primary) },
+                    trailingIcon = {
+                        if (active) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("✓", color = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = if (sortDescending) Icons.Filled.KeyboardArrowDown
+                                    else Icons.Filled.KeyboardArrowUp,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    },
                     onClick = {
-                        sortMode = key
-                        sortReversed = false
-                        ThemePrefs.saveSort(ctx, key)
-                        ThemePrefs.saveSortReversed(ctx, false)
+                        if (active) {
+                            sortReversed = !sortReversed
+                            ThemePrefs.saveSortReversed(ctx, sortReversed)
+                        } else {
+                            sortMode = key
+                            sortReversed = false
+                            ThemePrefs.saveSort(ctx, key)
+                            ThemePrefs.saveSortReversed(ctx, false)
+                        }
                         showSortMenu = false
                     }
                 )
             }
-            DropdownMenuItem(
-                text = { Text(if (sortDescending) "Ascending" else "Descending") },
-                onClick = {
-                    sortReversed = !sortReversed
-                    ThemePrefs.saveSortReversed(ctx, sortReversed)
-                    showSortMenu = false
-                }
-            )
             HorizontalDivider()
             listOf("Series", "Tags", "Publishers").forEach { label ->
                 DropdownMenuItem(
