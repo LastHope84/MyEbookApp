@@ -296,7 +296,7 @@ class RemovalContractTest(unittest.TestCase):
 
     def test_the_panel_is_offered_for_epub(self):
         self.assertIn('Chapters…', OVERLAYS)
-        self.assertIn('Edit (experimental)…', OVERLAYS)
+        self.assertIn('Edit file (experimental)…', OVERLAYS)
         reader = (SRC / 'ReaderActivity.kt').read_text()
         self.assertIn('onOpenChapters = if (bookEntity?.format == "EPUB" && advancedEditing)', reader)
         self.assertIn('isAdvancedBookEditingEnabled', reader)

@@ -249,7 +249,7 @@ class EditSubmenuTest(unittest.TestCase):
 class WiringTest(unittest.TestCase):
     def test_the_menu_entry_exists(self):
         self.assertIn('Stylesheets…', OVERLAYS)
-        self.assertIn('Edit (experimental)…', OVERLAYS)
+        self.assertIn('Edit file (experimental)…', OVERLAYS)
         self.assertIn('onOpenStyles', OVERLAYS)
 
     def test_it_is_offered_only_for_epubs_and_only_behind_the_editor_switch(self):

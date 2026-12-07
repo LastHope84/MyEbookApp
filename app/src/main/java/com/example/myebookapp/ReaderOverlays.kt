@@ -302,7 +302,7 @@ fun ReaderMinimalTopBar(
                         // menu with three entries that most readers never open.
                         if (onFixText != null || onOpenChapters != null || onOpenStyles != null) {
                             DropdownMenuItem(
-                                text = { Text("Edit (experimental)…") },
+                                text = { Text("Edit file (experimental)…") },
                                 leadingIcon = { Text("✎", style = MaterialTheme.typography.titleMedium) },
                                 trailingIcon = {
                                     Icon(

@@ -265,7 +265,7 @@ class EditorContractTest(unittest.TestCase):
     def test_the_feature_is_marked_experimental(self):
         overlays = (SRC / 'ReaderOverlays.kt').read_text()
         self.assertIn('Fix text in this book…', overlays)
-        self.assertIn('Edit (experimental)…', overlays)
+        self.assertIn('Edit file (experimental)…', overlays)
         self.assertIn('Experimental. Only the words change', DIALOG)
 
     def test_it_is_offered_for_epub_only(self):

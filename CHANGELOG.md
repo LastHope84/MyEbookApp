@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.33.8]
+### Changed
+- The grouped book editor entry is called **Edit file**, which says what it does: those tools change the book itself, not just how it is displayed.
+
 ## [1.33.7]
 ### Changed
 - The book editor's tools sit under one **Edit** entry in the reader's menu — Fix text, Chapters and Stylesheets — instead of three separate lines. It opens in place, with an arrow that shows whether it is open, and the entries inside are indented so it is clear where they belong.
