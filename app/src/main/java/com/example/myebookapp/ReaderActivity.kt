@@ -294,13 +294,9 @@ class ReaderActivity : FragmentActivity() {
                                 interactionTick++
                                 showToc = true
                             },
-                            onToggleOrientation = {
-                                val next = if (settings.orientation == ReaderOrientationMode.LANDSCAPE) {
-                                    ReaderOrientationMode.PORTRAIT
-                                } else {
-                                    ReaderOrientationMode.LANDSCAPE
-                                }
-                                val updated = settings.copy(orientation = next)
+                            orientation = settings.orientation,
+                            onOrientation = { mode ->
+                                val updated = settings.copy(orientation = mode)
                                 settings = updated
                                 ReaderSettingsStore.save(this@ReaderActivity, updated)
                                 applyAllSettings()

@@ -1166,6 +1166,7 @@ private fun ReaderTopBar(
                     if (onRotate != null) {
                         DropdownMenuItem(
                             text = { Text("Rotate page 90°") },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_reader_rotate), contentDescription = null) },
                             onClick = { menuOpen = false; onRotate() }
                         )
                     }

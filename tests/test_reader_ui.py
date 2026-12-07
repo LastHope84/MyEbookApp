@@ -27,14 +27,14 @@ class ReaderIconTest(unittest.TestCase):
     def test_rotate_has_its_own_icon(self):
         rotate = (RES / 'ic_reader_rotate.xml').read_text()
         self.assertIn('android:rotation="45"', rotate)
-        self.assertIn('painterResource(R.drawable.ic_reader_rotate)', OVERLAYS)
+        self.assertIn('painterResource(R.drawable.ic_reader_rotate)', PAGE)
 
 
 class ReaderMenuTest(unittest.TestCase):
     def test_epub_top_bar_moves_secondary_actions_into_a_menu(self):
         self.assertIn('Icons.Filled.MoreVert', OVERLAYS)
         self.assertIn('DropdownMenu(expanded = overflowOpen', OVERLAYS)
-        for entry in ('"Table of contents"', '"Rotate"', '"Highlights"'):
+        for entry in ('"Table of contents"', '"Highlights"', '"Screen: '):
             self.assertIn(entry, OVERLAYS)
         self.assertNotIn('Icons.Filled.Refresh', OVERLAYS)
 

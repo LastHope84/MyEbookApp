@@ -3,6 +3,11 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.34.0]
+### Changed
+- **The reader menus are sorted by what they are about.** Bookmarks, highlights and the table of contents are about the book; rotation, orientation and double page are about the screen. The screen choices now sit together, under a rule, and the book editor's tools keep their own group under **Edit file**. Both readers now look the same in the hand: a bookmark icon in the top bar for one-tap marking, and the menu for the lists.
+- The EPUB reader offers **Screen: Auto / Portrait / Landscape** like the PDF reader, instead of a single Rotate toggle that flipped between two.
+
 ## [1.33.8]
 ### Note
 - This is the stable release. It gathers everything built as 1.33.0 to 1.33.7: double page for PDF and EPUB, per-book page rotation, screen orientation in the PDF reader, a chosen speech engine, the stylesheet editor with its generic repair, visible bookmarks, reader controls that behave, and the book editor's tools grouped under **Edit file**.

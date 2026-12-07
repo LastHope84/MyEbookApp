@@ -192,7 +192,8 @@ fun ReaderMinimalTopBar(
     onBack: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenToc: () -> Unit,
-    onToggleOrientation: () -> Unit,
+    orientation: ReaderOrientationMode = ReaderOrientationMode.AUTO,
+    onOrientation: (ReaderOrientationMode) -> Unit = {},
     onOpenAppearance: () -> Unit,
     onOpenQuotes: (() -> Unit)? = null,
     onFixText: (() -> Unit)? = null,
@@ -237,6 +238,17 @@ fun ReaderMinimalTopBar(
                 IconButton(onClick = onOpenSearch, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Filled.Search, contentDescription = "Find", modifier = Modifier.size(22.dp))
                 }
+                // One tap to mark the page, the same as the PDF reader; the menu
+                // keeps the list, not the act.
+                if (onAddBookmark != null) {
+                    IconButton(onClick = onAddBookmark, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            painterResource(R.drawable.ic_bookmark),
+                            contentDescription = "Add bookmark",
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
                 IconButton(onClick = onToggleTts, modifier = Modifier.size(36.dp)) {
                     if (ttsState == TtsState.PLAYING) {
                         Row(
@@ -271,18 +283,6 @@ fun ReaderMinimalTopBar(
                             leadingIcon = { Icon(Icons.Filled.List, contentDescription = null) },
                             onClick = { overflowOpen = false; onOpenToc() }
                         )
-                        DropdownMenuItem(
-                            text = { Text("Rotate") },
-                            leadingIcon = { Icon(painterResource(R.drawable.ic_reader_rotate), contentDescription = null) },
-                            onClick = { overflowOpen = false; onToggleOrientation() }
-                        )
-                        if (onAddBookmark != null) {
-                            DropdownMenuItem(
-                                text = { Text("Add bookmark") },
-                                leadingIcon = { Icon(painterResource(R.drawable.ic_bookmark), contentDescription = null) },
-                                onClick = { overflowOpen = false; onAddBookmark() }
-                            )
-                        }
                         if (onOpenBookmarks != null) {
                             DropdownMenuItem(
                                 text = { Text("Bookmarks") },
@@ -297,6 +297,19 @@ fun ReaderMinimalTopBar(
                                 onClick = { overflowOpen = false; onOpenQuotes() }
                             )
                         }
+                        HorizontalDivider()
+                        // The screen belongs to a different question than the book:
+                        // how it is shown, not what is in it.
+                        ReaderOrientationMode.entries.forEach { mode ->
+                            DropdownMenuItem(
+                                text = { Text("Screen: ${mode.label}") },
+                                trailingIcon = {
+                                    if (orientation == mode) Text("✓", color = MaterialTheme.colorScheme.primary)
+                                },
+                                onClick = { overflowOpen = false; onOrientation(mode) }
+                            )
+                        }
+                        HorizontalDivider()
                         // The three editing tools change the book file itself, so
                         // they live together under one door rather than crowding the
                         // menu with three entries that most readers never open.
