@@ -727,7 +727,9 @@ private fun PageReaderScreen(
                         searchRanges = searchRanges[index].orEmpty(),
                         highlights = highlightsByPage[index].orEmpty(),
                         bookmarked = bookmarkedPages.contains(index),
-                        ribbonVisible = bookmarkedPages.contains(index) || chromeVisible,
+                        // Always there to tap: a bookmark you can only make
+                        // by showing the controls first is not much of a shortcut.
+                        ribbonVisible = true,
                         onToggleBookmark = if (book != null) ({ toggleBookmark(index) }) else null,
                         onSelection = { selection = it },
                         onZoomChanged = { isZoomed -> if (pagerState.currentPage == spread) zoomed = isZoomed },

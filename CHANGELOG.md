@@ -3,6 +3,11 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.35.2]
+### Fixed
+- **A PDF page could not be bookmarked without showing the controls first**, because the ribbon only appeared with them. The ribbon is always there now: faint on an unmarked page, solid once marked.
+- **The EPUB ribbon lagged behind the tap.** It waited for the database to confirm the write; it now flips the moment you tap and settles when the write lands. Moving to another page clears the pending state, so it never follows you.
+
 ## [1.35.1]
 ### Changed
 - **The corner ribbon is the bookmark control, in both readers.** In an EPUB it sits in the top-right corner of the page; in a PDF, on the page's own corner. Faint while the page is unmarked and the controls are up, solid once marked, and tapping it again removes the bookmark. The separate bookmark icons in the top bars are gone: one control per action.

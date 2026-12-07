@@ -21,6 +21,7 @@ SPREADS = (SRC / 'PdfSpreads.kt').read_text()
 ROTATE = (SRC / 'PdfRotate.kt').read_text()
 READER = (SRC / 'PageReaderActivity.kt').read_text()
 OVERLAYS = (SRC / 'ReaderOverlays.kt').read_text()
+EPUB_READER = (SRC / 'ReaderActivity.kt').read_text()
 
 
 class Spreads:
@@ -241,8 +242,18 @@ class WiringTest(unittest.TestCase):
         # A bookmark nobody can see is not much of a bookmark: faint while the
         # page is unmarked and the controls are up, solid once marked.
         self.assertIn('bookmarked = bookmarkedPages.contains(index)', READER)
-        self.assertIn('ribbonVisible = bookmarkedPages.contains(index) || chromeVisible', READER)
+        self.assertIn('ribbonVisible = true', READER)
         self.assertIn('.alpha(if (bookmarked) 1f else 0.35f)', READER)
+
+    def test_the_ribbon_can_be_tapped_without_showing_the_controls(self):
+        # It used to appear only when the controls were up, so marking a page
+        # meant opening them first.
+        self.assertIn('ribbonVisible = true', READER)
+
+    def test_the_epub_mark_shows_at_once(self):
+        # Waiting for the database round-trip made the ribbon feel laggy.
+        self.assertIn('bookmarkOverride ?: (currentBookmark() != null)', EPUB_READER)
+        self.assertIn('bookmarkOverride = existing == null', EPUB_READER)
 
     def test_the_ribbon_on_the_page_is_the_control(self):
         # Same as the EPUB reader: the corner marks and unmarks, and there is no

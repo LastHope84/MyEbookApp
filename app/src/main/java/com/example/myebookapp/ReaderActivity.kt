@@ -172,6 +172,9 @@ class ReaderActivity : FragmentActivity() {
     private var readingSessionId: Long? = null
     private var readingSessionStart = 0L
     private var bookmarks by mutableStateOf<List<BookmarkEntity>>(emptyList())
+    // Set the moment the ribbon is tapped, cleared once the database has
+    // caught up, so the ribbon never waits for a write to come back.
+    private var bookmarkOverride by mutableStateOf<Boolean?>(null)
     private var showAppearance by mutableStateOf(false)
     private var showSearch by mutableStateOf(false)
     // Experimental: correcting the words inside the book itself.
@@ -612,7 +615,7 @@ class ReaderActivity : FragmentActivity() {
                 rightMargin = (4 * resources.displayMetrics.density).toInt()
             }
             setContent {
-                val marked = currentBookmark() != null
+                val marked = bookmarkOverride ?: (currentBookmark() != null)
                 // The corner is a target as well as a sign: tapping the ribbon
                 // marks the page, or takes the mark away, without having to show
                 // the controls first. The icon in the top bar calls the same
@@ -948,6 +951,7 @@ class ReaderActivity : FragmentActivity() {
                     lifecycleScope.launch {
                         currentLocator.drop(1).collect { locator ->
                             currentLoc = locator
+                            bookmarkOverride = null
                             if (fixedLayout) {
                                 // Fixed-layout resources are pages. Readium reports the left
                                 // resource of a spread, so a final right-hand page may be missed.
@@ -1101,11 +1105,13 @@ class ReaderActivity : FragmentActivity() {
      */
     private fun toggleBookmark() {
         val existing = currentBookmark()
+        bookmarkOverride = existing == null
         if (existing != null) {
             lifecycleScope.launch {
                 withContext(Dispatchers.IO) {
                     AppDatabase.getInstance(applicationContext).bookDao().deleteBookmark(existing.id)
                 }
+                bookmarkOverride = null
                 android.widget.Toast.makeText(this@ReaderActivity, "Bookmark removed", android.widget.Toast.LENGTH_SHORT).show()
             }
             return
@@ -1128,6 +1134,7 @@ class ReaderActivity : FragmentActivity() {
                     )
                 )
             }
+            bookmarkOverride = null
             android.widget.Toast.makeText(this@ReaderActivity, "Bookmark saved", android.widget.Toast.LENGTH_SHORT).show()
         }
     }
