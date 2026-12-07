@@ -4,6 +4,8 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
 ## [1.35.2]
+### Note
+- This is the stable release. It gathers the menu pass built as 1.34.0 to 1.35.1: the book editor under **Edit file**, **Orientation** as one nested door, the drawer's **Add & scan** section, sorting and browsing in one control with tap-to-reverse, Settings and User Guide level with the section titles and a size larger, and the corner ribbon as the single way to bookmark in both readers — plus the two fixes that came out of using it.
 ### Fixed
 - **A PDF page could not be bookmarked without showing the controls first**, because the ribbon only appeared with them. The ribbon is always there now: faint on an unmarked page, solid once marked.
 - **The EPUB ribbon lagged behind the tap.** It waited for the database to confirm the write; it now flips the moment you tap and settles when the write lands. Moving to another page clears the pending state, so it never follows you.
