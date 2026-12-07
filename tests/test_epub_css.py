@@ -229,9 +229,27 @@ class TapToShowControlsTest(unittest.TestCase):
         self.assertIn('if (fraction < 0.32f || fraction > 0.68f) return false', READER)
 
 
+class EditSubmenuTest(unittest.TestCase):
+    """The three tools that rewrite the book live under one door."""
+
+    def test_the_group_only_appears_when_there_is_something_in_it(self):
+        self.assertIn('if (onFixText != null || onOpenChapters != null || onOpenStyles != null) {', OVERLAYS)
+
+    def test_it_opens_in_place_and_closes_behind_a_choice(self):
+        self.assertIn('onClick = { editExpanded = !editExpanded }', OVERLAYS)
+        self.assertEqual(OVERLAYS.count('overflowOpen = false; editExpanded = false;'), 3)
+
+    def test_the_children_are_indented_under_their_parent(self):
+        self.assertIn('modifier = Modifier.padding(start = 20.dp)', OVERLAYS)
+
+    def test_the_arrow_says_whether_it_is_open(self):
+        self.assertIn('Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown', OVERLAYS)
+
+
 class WiringTest(unittest.TestCase):
     def test_the_menu_entry_exists(self):
-        self.assertIn('Stylesheets (experimental)…', OVERLAYS)
+        self.assertIn('Stylesheets…', OVERLAYS)
+        self.assertIn('Edit (experimental)…', OVERLAYS)
         self.assertIn('onOpenStyles', OVERLAYS)
 
     def test_it_is_offered_only_for_epubs_and_only_behind_the_editor_switch(self):

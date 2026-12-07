@@ -15,6 +15,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
@@ -202,6 +204,7 @@ fun ReaderMinimalTopBar(
     onToggleTts: () -> Unit = {}
 ) {
     var overflowOpen by remember { mutableStateOf(false) }
+    var editExpanded by remember { mutableStateOf(false) }
     Surface(tonalElevation = 6.dp, shadowElevation = 6.dp) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -294,26 +297,44 @@ fun ReaderMinimalTopBar(
                                 onClick = { overflowOpen = false; onOpenQuotes() }
                             )
                         }
-                        if (onFixText != null) {
+                        // The three editing tools change the book file itself, so
+                        // they live together under one door rather than crowding the
+                        // menu with three entries that most readers never open.
+                        if (onFixText != null || onOpenChapters != null || onOpenStyles != null) {
                             DropdownMenuItem(
-                                text = { Text("Fix text in this book (experimental)…") },
+                                text = { Text("Edit (experimental)…") },
                                 leadingIcon = { Text("✎", style = MaterialTheme.typography.titleMedium) },
-                                onClick = { overflowOpen = false; onFixText() }
+                                trailingIcon = {
+                                    Icon(
+                                        if (editExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                                        contentDescription = null
+                                    )
+                                },
+                                onClick = { editExpanded = !editExpanded }
                             )
                         }
-                        if (onOpenChapters != null) {
-                            DropdownMenuItem(
-                                text = { Text("Chapters (experimental)…") },
-                                leadingIcon = { Icon(Icons.Filled.List, contentDescription = null) },
-                                onClick = { overflowOpen = false; onOpenChapters() }
-                            )
-                        }
-                        if (onOpenStyles != null) {
-                            DropdownMenuItem(
-                                text = { Text("Stylesheets (experimental)…") },
-                                leadingIcon = { Text("{ }", style = MaterialTheme.typography.titleMedium) },
-                                onClick = { overflowOpen = false; onOpenStyles() }
-                            )
+                        if (editExpanded) {
+                            if (onFixText != null) {
+                                DropdownMenuItem(
+                                    text = { Text("Fix text in this book…") },
+                                    modifier = Modifier.padding(start = 20.dp),
+                                    onClick = { overflowOpen = false; editExpanded = false; onFixText() }
+                                )
+                            }
+                            if (onOpenChapters != null) {
+                                DropdownMenuItem(
+                                    text = { Text("Chapters…") },
+                                    modifier = Modifier.padding(start = 20.dp),
+                                    onClick = { overflowOpen = false; editExpanded = false; onOpenChapters() }
+                                )
+                            }
+                            if (onOpenStyles != null) {
+                                DropdownMenuItem(
+                                    text = { Text("Stylesheets…") },
+                                    modifier = Modifier.padding(start = 20.dp),
+                                    onClick = { overflowOpen = false; editExpanded = false; onOpenStyles() }
+                                )
+                            }
                         }
                     }
                 }

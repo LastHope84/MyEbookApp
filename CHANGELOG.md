@@ -3,6 +3,10 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.33.7]
+### Changed
+- The book editor's tools sit under one **Edit** entry in the reader's menu — Fix text, Chapters and Stylesheets — instead of three separate lines. It opens in place, with an arrow that shows whether it is open, and the entries inside are indented so it is clear where they belong.
+
 ## [1.33.6]
 ### Note
 - This is the stable release. Everything built as 1.32.0 to 1.33.5, released as experimental builds, ships here together: a chosen speech engine (SherpaTTS and others), the theme's on-colours following the accent, double page for PDF and EPUB, per-book page rotation, screen orientation in the PDF reader, the stylesheet editor with its generic repair, visible bookmarks, and a string of fixes found by daily use.
