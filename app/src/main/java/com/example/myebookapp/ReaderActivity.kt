@@ -17,7 +17,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -614,11 +613,10 @@ class ReaderActivity : FragmentActivity() {
             }
             setContent {
                 val marked = currentBookmark() != null
-                Box(
-                    Modifier.fillMaxSize().pointerInput(Unit) {
-                        detectTapGestures(onTap = { toggleBookmarkHere() })
-                    }
-                ) {
+                // An indicator, not a button: the bookmark icon in the top bar
+                // does the adding and removing, the same as in the PDF reader.
+                // Two controls for one action is what made these menus messy.
+                Box(Modifier.fillMaxSize()) {
                     // Always visible on a bookmarked page; otherwise only with the
                     // controls, so it never covers the text while reading.
                     if (marked || showControls) {
@@ -1062,19 +1060,6 @@ class ReaderActivity : FragmentActivity() {
         }
     }
 
-    private fun toggleBookmarkHere() {
-        val existing = currentBookmark()
-        if (existing != null) {
-            lifecycleScope.launch {
-                withContext(Dispatchers.IO) {
-                    AppDatabase.getInstance(applicationContext).bookDao().deleteBookmark(existing.id)
-                }
-                android.widget.Toast.makeText(this@ReaderActivity, "Bookmark removed", android.widget.Toast.LENGTH_SHORT).show()
-            }
-        } else {
-            addBookmark()
-        }
-    }
 
     private fun applyPendingQuote(pending: PendingQuote, color: HighlightColor) {
         pendingQuote = null

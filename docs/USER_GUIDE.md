@@ -23,16 +23,16 @@ Use Add Folder again for another folder. After adding files to a saved folder, o
 Open the menu and tap Manage folders to see saved folders, add more, remove a folder, or open its subfolders. Adding a parent folder includes all its subfolders. Removing a folder removes its library entries, not the ebook files; reading progress and edits for those entries are lost. Removing a subfolder also skips it in future scans so its books do not come back; tap Include again on the same screen, then Rescan Folders, to restore them.
 
 ### Search the library
-Type at least 2 letters in Search in the menu, then choose a shelf. Search applies to that shelf and matches indexed title, author, publisher, series and tags. Clear the search to see the full shelf. The view button in the top bar switches between the cover grid and a detailed list; the choice is remembered. The sort button orders a shelf by Title, Author or Recently opened; the small arrow beside it flips the order (A to Z or Z to A, newest or oldest). Tap a cover for its details and actions.
+Type at least 2 letters in Search in the menu, then choose a shelf. Search applies to that shelf and matches indexed title, author, publisher, series and tags. Clear the search to see the full shelf. The view button in the top bar switches between the cover grid and a detailed list; the choice is remembered. The sort button orders a shelf by Title, Author or Recently opened, and its arrow shows which way the order runs. Tap the mode that is already active to turn it around (A to Z or Z to A, newest or oldest). The same menu carries Browse by series, tags or publishers, with a tick on the one in use. Tap a cover for its details and actions.
 
 ### Alphabet index
 With 100 or more books on a shelf in Title or Author order, an A–Z rail appears at the right edge. Tap or drag a letter to jump there; a bubble beside your finger shows the letter and how many books start with it. # jumps to numbers and symbols, and a letter with no books jumps to where it would begin. Accented titles are grouped under their base letter, such as É under E, but they appear after Z in the list. The rail is hidden during search, on Recent, and while selecting books. With TalkBack, swipe to the Alphabet index and use its jump actions.
 
 ### Menu sections
-The library menu groups shelves into collapsible sections. Tap Reading status, Browse by, Formats & collections or Custom shelves to expand or collapse them. All Books, Recent and Favorites stay visible above the sections. Settings and User Guide stay at the bottom.
+The library menu groups shelves into collapsible sections: Reading status, Formats & collections, Custom shelves and Add & scan. Tap a heading to expand or collapse it. All Books, Recent and Favorites stay visible above the sections, and Settings and User Guide sit at the bottom, level with the section headings.
 
 ### Browse by series, tag or publisher
-Open the library menu and expand Browse by. Series lists every series in the library with its book count, and opening one shows its books in series order, with the index beside the author. Tags and Publishers do the same for those fields. Series, tags and publishers come from the book's own metadata; when a book lacks them, edit the book's information to fill them in. Converted originals are hidden here like everywhere else.
+Open the sort button in the top bar and choose Browse by series, tags or publishers. Series lists every series in the library with its book count, and opening one shows its books in series order, with the index beside the author. Tags and Publishers do the same for those fields. Series, tags and publishers come from the book's own metadata; when a book lacks them, edit the book's information to fill them in. Converted originals are hidden here like everywhere else.
 
 ### Search inside books
 Searching the library matches titles, authors, publishers, series and tags. To search the words inside the books themselves, build the text index first: Settings, Library Maintenance, Build Text Index. It reads every EPUB and PDF once, which takes a few minutes and uses storage, and reports the resulting database size. After that, type in the library search field and tap Search inside books for "…" under it. Results show the matching passage with the book it came from; tap one to open that book. Delete Index removes the index and frees the space without touching your books.
@@ -69,7 +69,7 @@ Long-press a cover to enter selection mode; tap covers to select or deselect the
 Tap a book, then Read Book or Continue. The reader stores your position and progress for a library book; Continue returns to the saved position when available. EPUB layout and navigation depend on the book.
 
 ### Reader controls
-Tap the reading area to show or hide the controls. They also hide automatically after a few seconds. The top bar has Back, Find, read-aloud and Aa, and a ⋮ menu with Table of contents, Rotate, Add bookmark, Bookmarks and Highlights. Rotate switches quickly between portrait and landscape. The bottom bar has previous/next arrows, a position slider, page/position and percentage. Drag the slider to jump when the book supplies positions.
+Tap the middle of the page to show or hide the controls; a tap near the edge turns the page instead. They also hide automatically after a few seconds, and immediately when the page turns. The top bar has Back, Find, bookmark, read-aloud and Aa. The ⋮ menu holds Table of contents, Bookmarks and Highlights, then **Orientation ▸** (Auto, Portrait, Landscape, with a tick on the current one) and **Edit file ▸**, which is where the book's own editing tools live. The bottom bar has previous/next arrows, a position slider, page/position and percentage. Drag the slider to jump when the book supplies positions.
 
 ### Chapters and search
 Tap TOC and choose an entry to jump there. If the book has no table of contents, the app offers reading-order sections instead. Tap Find, enter a word or name, tap Find and select a result. Results depend on the book's searchable text.
@@ -82,17 +82,28 @@ Sometimes a book arrives with a typo, a word the scanner mangled, or a line that
 
 Only the words change: styles, images, chapters and the table of contents stay exactly as they were, and a passage broken by italics is reported rather than half-corrected. The book is edited in place, so make a backup first. After saving, tap **Reopen the book** to see the change, since the open reader still holds the old text. That book's entry in Search inside books is dropped, because it no longer matches the file.
 
+### The book editor: Edit file
+The reader's ⋮ menu holds an **Edit file** entry whenever Settings, Additional features has **Enable book editor** switched on. It opens in place to three tools, all of which change the book file itself rather than how it is displayed:
+
+- **Fix text in this book** corrects a word everywhere it appears, as described above.
+- **Chapters** lists the book's documents in reading order, with the title its own table of contents gives it, and lets you remove a chapter or move it up and down. Removing deletes the file from the book, its entry in the reading order, its entry in the package and its contents entry; a book with one document left is refused.
+- **Stylesheets** lists the book's own CSS files with their sizes, including any the package forgot to declare. Open one to edit it.
+
+Saving a stylesheet asks first and refuses anything that would not parse: it counts braces the way CSS counts them, ignoring comments and quoted values, and names the problem instead of writing a broken file. **Fill with generic CSS** puts a plain readable baseline into the editor, and **Add a generic stylesheet** writes that baseline into the book, declares it in the package and links it into every chapter — the repair Sigil and Calibre offer. The baseline sets spacing and alignment only; fonts, colours and page breaks stay with the book and the reader.
+
+Nothing here can be undone, so back the book up first, and tap **Reopen the book** afterwards to see the change.
+
 ### Notes on passages
 In the Highlights sheet, tap Add note beside a passage to write your own note; tap Edit note to change it and save an empty note to remove it. The note is shown under the passage. Notes travel in backups with the highlights. Notes are kept in the app only: the book file is never modified.
 
 ### Bookmarks
-A bookmark marks a place rather than a passage. In an EPUB, tap the bookmark in the top-right corner: the ribbon is faint while the page is unmarked and solid once you have bookmarked it, and tapping it again removes the bookmark. You can also use Add bookmark and Bookmarks in the ⋮ menu, and Marks in the book's details. In PDFs and comics a bookmark stores the page; use the ⋮ menu there, since the corner is used for page turning. Bookmarks are listed per book, open at their exact place, and travel in backups.
+A bookmark marks a place rather than a passage. Tap the bookmark icon in the top bar to mark the page you are on, and tap it again to remove the bookmark; in an EPUB the corner ribbon turns solid once the page is marked, and in a PDF a ribbon appears on the page itself. Bookmarks in the ⋮ menu list them, and Marks in the book's details does the same. In PDFs and comics a bookmark stores the page. Bookmarks are listed per book, open at their exact place, and travel in backups.
 
 ### Dictionary
 Select a word in the book and choose Define in the selection menu. The app looks it up online, preferring Italian or English according to the book language. Search / Translate in Browser opens Wiktionary. Availability and definitions depend on the online sources.
 
 ### Listen (TTS)
-Tap the play icon in the reader top bar to hear the book read aloud from your position. Tap it again to pause; tap once more to resume. Choose a voice and language in Settings, under Read Aloud (TTS). Voices marked "needs internet" require a connection. While it reads, a notification and the phone's media controls offer Play, Pause and Stop. Reading continues if you switch apps; closing the book stops it.
+Tap the play icon in the reader top bar to hear the book read aloud from your position. Tap it again to pause; tap once more to resume. Settings, Additional features, Read aloud lets you choose the **speech engine** — Google's, SherpaTTS or any other installed engine — and then the voice or language it offers. Engines that give the phone languages instead of voices, SherpaTTS among them, list their languages and expect you to pick the voice inside their own app. Voices marked "needs internet" require a connection. If an engine accepts the text and then says nothing, the reader names it and stops after a few seconds instead of waiting. While it reads, a notification and the phone's media controls offer Play, Pause and Stop. Reading continues if you switch apps; closing the book stops it.
 
 ## Reading comics (CBZ and CBR)
 
@@ -117,7 +128,14 @@ Share sends the original comic file. Comics are not sent to Kindle from this app
 PDF files are added by the folder scanner or opened from another app. Tap a PDF, then Read PDF or Continue. Pages open full screen, one at a time. Swipe left or right, or tap the left and right edges, to turn pages; tap the middle to show or hide the controls.
 
 ### Controls and zoom
-The top bar shows Back, the title and the current page out of the total, with Find and read-aloud icons when the PDF has text, and a ⋮ menu holding Add bookmark, Bookmarks and Highlights. The bottom bar has a page slider and the Left to right / Right to left switch. Tap the page counter to type a page and jump straight to it, which is quicker than dragging the slider through a long book. Pinch to zoom, drag to move around a zoomed page, and double-tap to zoom in or back out.
+The top bar shows Back, the title and the current page out of the total, with Find, bookmark and read-aloud icons when the PDF has text. The ⋮ menu holds Bookmarks and Highlights, then **Double page**, **Rotate page 90°** and the screen orientation choices. The bottom bar has a page slider and the Left to right / Right to left switch. Tap the page counter to type a page and jump straight to it, which is quicker than dragging the slider through a long book. Pinch to zoom, drag to move around a zoomed page, and double-tap to zoom in or back out. A pinch smaller than a few percent is ignored rather than counted as a zoom, so the page cannot get stuck in a zoom you cannot see.
+
+### Double page, rotation and orientation
+**Double page** shows two pages side by side, for a tablet or any screen wide enough. The first page stands alone, the way a cover does, and every later pair faces each other; the page counter names the pair ("12–13 / 400"). Both pages can be selected from, highlights and search marks stay where they belong, and read aloud reads the facing page next even though the screen does not move. Turning off double page keeps your place.
+
+**Rotate page 90°** turns the page a quarter at a time, for scans that arrived sideways. The picture and its words turn together, so selection, highlights and search still land on the right words, and the rotation is remembered for that book only.
+
+**Screen** sets whether the reader follows the phone's own rotation (Auto), or holds Portrait or Landscape.
 
 ### Page labels
 Many printed PDFs name their own pages, so the page printed on the paper ("A98", "xii", "12") can differ from the reader's page count. When the file carries those labels, the bottom bar shows both, for example "A98 · 94 / 400". PDFs without labels show the plain page number, as before.
@@ -148,7 +166,10 @@ While reading, tap the page to show controls, then tap Aa. Swipe the sheet to se
 Choose Light, Sepia, Dark, AMOLED or E-Ink. Choose a typeface, including Dyslexic and Accessible, then adjust font size, line spacing and margins. Horizontal rows can be scrolled to reveal more choices; results may vary with the EPUB.
 
 ### Screen
-Set orientation to Auto, Portrait or Landscape, or use the Rotate button in the reader top bar for a quick switch. Adjust brightness or use Reset to Auto to return to system brightness. Adjust the warm filter. Fullscreen hides system bars while reading; swipe from the screen edge to temporarily reveal them.
+Set orientation to Auto, Portrait or Landscape from the reader's ⋮ menu, under Orientation; in the PDF reader it is in the same menu, beside Double page and Rotate page. Adjust brightness or use Reset to Auto to return to system brightness. Adjust the warm filter. Fullscreen hides system bars while reading; swipe from the screen edge to temporarily reveal them.
+
+### Double page
+Turn on **Double page** in the Aa panel to read an EPUB as two facing columns on a screen wide enough to hold them. Readium lays the text out; nothing is cut. While vertical scroll is on it waits, because scrolling reads as one column.
 
 ### Behaviour
 Switch volume-key page turning, vertical scroll, keeping the screen awake and the mini footer on or off. With volume-key turning enabled, volume down goes forward and volume up goes back. The footer shows chapter and progress when controls are hidden.
