@@ -74,6 +74,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -610,7 +611,11 @@ private fun PageReaderScreen(
             // for them and would otherwise make the bar disappear mid-drag.
             if (spread != lastSettledSpread) {
                 lastSettledSpread = spread
-                if (!sliderDragging) chromeVisible = false
+                // A page reached through the slider — or a jump from search or a
+                // bookmark — keeps the controls up, so the reader can see where
+                // they landed and carry on from there.
+                val justSeeked = System.currentTimeMillis() - lastSeekAt < 1500
+                if (!sliderDragging && !justSeeked) chromeVisible = false
             }
             // Read aloud may be on the facing page of this very spread; only
             // move the reading position when the page it is on is not on screen.
@@ -659,7 +664,11 @@ private fun PageReaderScreen(
     }
 
     var seekJob by remember { mutableStateOf<Job?>(null) }
+    // Moves made by the slider are not reading turns: they should not put the
+    // controls away the instant the finger lifts.
+    var lastSeekAt by remember { mutableLongStateOf(0L) }
     fun goToPage(page: Int) {
+        lastSeekAt = System.currentTimeMillis()
         // A drag asks for a page over and over; only the last one matters.
         seekJob?.cancel()
         seekJob = scope.launch {
