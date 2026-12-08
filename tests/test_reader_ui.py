@@ -117,6 +117,15 @@ class PageSliderTest(unittest.TestCase):
     def test_seeks_cancel_rather_than_queue(self):
         self.assertIn('seekJob?.cancel()', PAGE)
 
+    def test_a_slider_move_does_not_put_the_bar_away_on_landing(self):
+        # The complaint: the bar vanished the instant a slider move settled. A
+        # slider move is not a reading turn, so it restarts the auto-hide clock
+        # instead of triggering the hide a page turn triggers.
+        body = PAGE[PAGE.index('fun goToPage(page: Int)'):]
+        body = body[:body.index('pagerState.scrollToPage')]
+        self.assertIn('lastSeekAt = System.currentTimeMillis()', body)
+        self.assertIn('chromeTick++', body)
+
     def test_a_tap_does_not_teleport_in_a_long_book(self):
         # The point of the change: touching the middle of the track should not
         # throw a nine-hundred-page book to page 450.

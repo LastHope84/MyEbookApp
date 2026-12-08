@@ -466,6 +466,9 @@ private fun PageReaderScreen(
     // While the slider is being dragged the controls must stay: the drag is
     // changing pages, and a page change is what normally puts them away.
     var sliderDragging by remember { mutableStateOf(false) }
+    // Moves made by the slider are not reading turns: they should not put the
+    // controls away the instant the finger lifts.
+    var lastSeekAt by remember { mutableLongStateOf(0L) }
     var zoomed by remember { mutableStateOf(false) }
     var selection by remember { mutableStateOf<PdfSelection?>(null) }
     var currentText by remember { mutableStateOf<PdfPageText?>(null) }
@@ -664,11 +667,11 @@ private fun PageReaderScreen(
     }
 
     var seekJob by remember { mutableStateOf<Job?>(null) }
-    // Moves made by the slider are not reading turns: they should not put the
-    // controls away the instant the finger lifts.
-    var lastSeekAt by remember { mutableLongStateOf(0L) }
     fun goToPage(page: Int) {
         lastSeekAt = System.currentTimeMillis()
+        // A slider move is not a reading turn: it restarts the clock that puts
+        // the controls away, so the bar is still there when the finger lifts.
+        chromeTick++
         // A drag asks for a page over and over; only the last one matters.
         seekJob?.cancel()
         seekJob = scope.launch {
