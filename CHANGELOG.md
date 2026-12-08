@@ -4,6 +4,8 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
 ## [1.36.2]
+### Note
+- This is the stable release. It gathers what 1.36.0 and 1.36.1 fixed: taps that turn instantly instead of sliding, a page slider that behaves like a scrollbar (a tap is one page, a drag seeks and the page follows the thumb), neighbouring pages decoded ahead of time, and a slider that no longer disappears mid-drag.
 ### Fixed
 - **The slider disappeared while it was being dragged.** Dragging changes pages, and a page change is what normally puts the controls away — so the bar closed under the reader's finger and the drag stopped. The controls now stay for as long as the slider is in use.
 
