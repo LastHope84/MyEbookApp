@@ -8,7 +8,7 @@ account and no analytics — the library lives on the device and nowhere else.
 [![Licence](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84)](https://developer.android.com)
 
-Formerly **MyEbookApp**. Stable release: **1.36.2** — Android 8.0 or later, arm64-v8a. The package
+Formerly **MyEbookApp**. Stable release: **1.36.3** — Android 8.0 or later, arm64-v8a. The package
 is unchanged, so it installs over earlier builds as an ordinary update.
 
 ## Download
