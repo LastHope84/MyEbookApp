@@ -243,6 +243,19 @@ class AmoledAndSheetTest(unittest.TestCase):
         self.assertIn('sheetGesturesEnabled = false', settings)
         self.assertIn('material3:1.4.0', gradle)
 
+    def test_settings_scroll_position_survives_submenu_navigation(self):
+        # Each page was creating its own rememberScrollState() inside a branch.
+        # Opening a submenu removed the main sheet from composition and threw
+        # that state away, so Back always landed at the top.
+        settings = (SRC / 'AppSettingsSheet.kt').read_text()
+        self.assertIn('val settingsScrollState = rememberSaveable(saver = ScrollState.Saver) { ScrollState(0) }', settings)
+        self.assertIn('val maintenanceScrollState = rememberSaveable(saver = ScrollState.Saver) { ScrollState(0) }', settings)
+        self.assertIn('val featuresScrollState = rememberSaveable(saver = ScrollState.Saver) { ScrollState(0) }', settings)
+        self.assertIn('var openSection by rememberSaveable', settings)
+        self.assertIn('.verticalScroll(settingsScrollState)', settings)
+        self.assertIn('.verticalScroll(sectionScrollState(openSection))', settings)
+        self.assertNotIn('.verticalScroll(rememberScrollState())', settings)
+
 
 class LauncherIconTest(unittest.TestCase):
     def test_cat_icon_layers(self):

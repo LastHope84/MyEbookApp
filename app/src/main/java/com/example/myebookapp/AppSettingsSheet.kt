@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +19,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.*
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,7 +71,19 @@ fun AppSettingsBottomSheet(
     var autoScan by remember { mutableStateOf(ThemePrefs.isAutoScanOnOpen(context)) }
     var autoOpen by remember { mutableStateOf(autoOpenLastBook) }
     // null is the everyday sheet; "features" is everything that is not the basic reader.
-    var openSection by remember { mutableStateOf<String?>(null) }
+    var openSection by rememberSaveable { mutableStateOf<String?>(null) }
+    // Hoisted above the main/submenu branches: each branch owns its own scroll,
+    // and creating it inside the branch would discard it when that branch left
+    // the composition. Back must land where the reader left Settings, and a
+    // submenu must resume where it was left within this visit.
+    val settingsScrollState = rememberSaveable(saver = ScrollState.Saver) { ScrollState(0) }
+    val maintenanceScrollState = rememberSaveable(saver = ScrollState.Saver) { ScrollState(0) }
+    val featuresScrollState = rememberSaveable(saver = ScrollState.Saver) { ScrollState(0) }
+    fun sectionScrollState(section: String?) = when (section) {
+        "maintenance" -> maintenanceScrollState
+        "features" -> featuresScrollState
+        else -> settingsScrollState
+    }
     var advancedEditing by remember { mutableStateOf(ThemePrefs.isAdvancedBookEditingEnabled(context)) }
     var pdfMetadata by remember { mutableStateOf(ThemePrefs.isPdfMetadataEnabled(context)) }
     var pdfRefreshStatus by remember { mutableStateOf<String?>(null) }
@@ -106,7 +120,7 @@ fun AppSettingsBottomSheet(
                     Column(
                         Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(sectionScrollState(openSection))
                             .padding(horizontal = 20.dp)
                             .padding(top = 12.dp, bottom = 28.dp)
                     ) {
@@ -381,7 +395,7 @@ fun AppSettingsBottomSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(settingsScrollState)
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 28.dp)
             ) {
