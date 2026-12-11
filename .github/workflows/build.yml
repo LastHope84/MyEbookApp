@@ -163,3 +163,31 @@ jobs:
               --notes "$NOTES" \
               ${PRE_RELEASE[@]+"${PRE_RELEASE[@]}"}
           fi
+
+      - name: Publish update.json
+        # The app's version check reads update.json from this repo now, because
+        # the project server sleeps when idle and most checks timed out against
+        # it. Committing it here keeps the check on a host that is always awake;
+        # the server still mirrors the APK. Stable tags only.
+        if: startsWith(github.ref, 'refs/tags/v') && env.APP_ID == 'io.github.LastHope1984.myebookapp' && !contains(github.ref_name, 'experimental')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          CODE=$(grep -oP '^versionCode=\K[0-9]+' version.properties)
+          BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          printf '{\n  "versionName": "%s",\n  "versionCode": %s,\n  "url": "https://github.com/LastHope84/MyEbookApp/releases/download/%s/LivreCat-%s.apk",\n  "builtAt": "%s",\n  "mirror": "https://rhealyn.clodhost.com/downloads/LivreCat-latest.apk"\n}\n' \
+            "$VERSION" "$CODE" "$TAG" "$TAG" "$BUILT_AT" > update.json
+          cat update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          git add update.json
+          if git diff --cached --quiet; then
+            echo "update.json unchanged; nothing to publish."
+          else
+            git commit -q -m "Update update.json for ${TAG}"
+            git push origin main
+          fi

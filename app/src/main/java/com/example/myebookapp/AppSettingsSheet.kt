@@ -586,7 +586,7 @@ fun AppSettingsBottomSheet(
                                 Column(Modifier.weight(1f)) {
                                     Text("Check for updates", style = MaterialTheme.typography.bodyLarge)
                                     Text(
-                                        "Asks this project's server once a day for the newest build. Nothing about your library is sent.",
+                                        "Asks GitHub once a day whether a newer build exists. Nothing about your library is sent.",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

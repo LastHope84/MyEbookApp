@@ -10,12 +10,16 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * The published builds live on the project server, which also serves a small
- * update.json describing the newest one. Nothing about the library, the reader
- * or the user leaves the device; the request only fetches that file.
+ * The version check reads a small update.json committed to the repository
+ * itself (raw.githubusercontent.com), because that host is awake around the
+ * clock. The project server is not — it sleeps when idle — so asking it meant
+ * most checks timed out and reported an error that looked like a broken update
+ * path rather than a sleeping machine. It still serves the APK as a mirror.
+ * Nothing about the library, the reader or the user leaves the device; the
+ * request only fetches that one file.
  */
 object UpdateChecker {
-    const val INDEX_URL = "https://rhealyn.clodhost.com/downloads/update.json"
+    const val INDEX_URL = "https://raw.githubusercontent.com/LastHope84/MyEbookApp/main/update.json"
 
     data class Release(val versionName: String, val url: String?)
 

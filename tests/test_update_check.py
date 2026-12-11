@@ -11,10 +11,24 @@ PREFS = (SRC / 'AppTheme.kt').read_text()
 
 
 class UpdateCheckTest(unittest.TestCase):
-    def test_checks_the_project_server_only(self):
-        self.assertIn('https://rhealyn.clodhost.com/downloads/update.json', CHECKER)
+    def test_the_version_check_reads_github_not_the_project_server(self):
+        # update.json lives in the repository now: the project server sleeps when
+        # idle, and a check that depends on it times out and looks broken. The
+        # APK is still mirrored there; only the version check moved.
+        self.assertIn(
+            'https://raw.githubusercontent.com/LastHope84/MyEbookApp/main/update.json', CHECKER)
         self.assertEqual(CHECKER.count('http://'), 0)
         self.assertNotIn('api.github.com', CHECKER)
+        self.assertNotIn('rhealyn.clodhost.com', CHECKER)
+
+    def test_update_json_matches_the_running_version(self):
+        # The file every installed app reads for its next update: if it drifts
+        # from version.properties, the checker and reality disagree.
+        import json, re
+        version = re.search(r'^versionName=(.+)$', (ROOT / 'version.properties').read_text(), re.M).group(1).strip()
+        data = json.loads((ROOT / 'update.json').read_text())
+        self.assertEqual(data['versionName'], version)
+        self.assertRegex(data['url'], r'^https://github\.com/.*/releases/download/')
 
     def test_switch_and_daily_throttle(self):
         self.assertIn('Text("Check for updates"', SETTINGS)

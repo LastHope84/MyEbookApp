@@ -3,9 +3,13 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.36.4]
+### Fixed
+- **The update check timed out because it asked a sleeping server.** The version check read `update.json` from the project server, which naps when idle, so most checks failed with an error that looked like a broken update path. The check now reads the file committed to the repository itself, which is awake around the clock; the server still serves the APK as a mirror, and the download button is unchanged.
+
 ## [1.36.3]
 ### Note
-- This is the stable release. It carries what 1.36.0 to 1.36.2 fixed — taps that turn instantly instead of sliding, a page slider that behaves like a scrollbar (a tap is one page, a drag seeks, the page follows the thumb, the bar stays while it is used), neighbouring pages decoded ahead of time — and stops the controls from closing the moment a slider move settles.
+- The stable release before 1.36.4. It carries what 1.36.0 to 1.36.2 fixed — taps that turn instantly instead of sliding, a page slider that behaves like a scrollbar (a tap is one page, a drag seeks, the page follows the thumb, the bar stays while it is used), neighbouring pages decoded ahead of time — and stops the controls from closing the moment a slider move settles.
 ### Fixed
 - **The controls hid the moment you let go of the slider.** The page the slider brought you to counted as a page turn, and a page turn is what puts the bars away — so they vanished as soon as the finger lifted. Page changes made through the slider, or by jumping from search or a bookmark, now keep the controls up, and a move restarts the clock that closes them, so a tap on the track gets the same full four seconds a drag does.
 
