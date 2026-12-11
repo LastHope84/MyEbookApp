@@ -136,13 +136,26 @@ private val guideTopics = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UserGuideScreen(onClose: () -> Unit, initialTopic: String? = null) {
+fun UserGuideScreen(onClose: () -> Unit, initialTopic: String? = null, openedFromSettings: Boolean = false) {
     var topicId by rememberSaveable { mutableStateOf(initialTopic) }
+    var returnToSettings by rememberSaveable { mutableStateOf(openedFromSettings) }
     var query by rememberSaveable { mutableStateOf("") }
     val topic = guideTopics.firstOrNull { it.id == topicId }
     val normalizedQuery = query.trim().lowercase()
     val visibleTopics = if (normalizedQuery.isEmpty()) guideTopics else guideTopics.filter { it.matches(normalizedQuery) }
-    fun goBack() { if (topicId != null) topicId = null else onClose() }
+    // Credits is reached from Settings, so its Back returns there rather than
+    // dropping the reader into the guide's topic list first. Once the reader is
+    // in that list, ordinary guide navigation takes over.
+    fun goBack() {
+        if (returnToSettings) {
+            returnToSettings = false
+            onClose()
+        } else if (topicId != null) {
+            topicId = null
+        } else {
+            onClose()
+        }
+    }
     BackHandler { goBack() }
 
     Scaffold(topBar = {
@@ -198,7 +211,9 @@ fun UserGuideScreen(onClose: () -> Unit, initialTopic: String? = null) {
                             modifier = Modifier.padding(top = 8.dp).semantics { heading() })
                         Text(body, style = MaterialTheme.typography.bodyLarge)
                     }
-                    TextButton(onClick = { topicId = null }, modifier = Modifier.fillMaxWidth()) { Text("Back to guide topics") }
+                    TextButton(onClick = { goBack() }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (returnToSettings) "Back to Settings" else "Back to guide topics")
+                    }
                 }
                 Spacer(Modifier.height(16.dp))
             }

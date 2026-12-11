@@ -3,7 +3,15 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.36.5]
+### Note
+- This is the stable release. It carries the 1.36.4 update-check fix and returns Credits to Settings instead of dropping the reader into the guide's topic list.
+### Fixed
+- **Credits now goes back to Settings.** The Credits button opens the Licenses and Credits page inside the user guide, and its two-level Back first showed the whole guide. Because it was reached from Settings, Back now reopens Settings directly; topics opened by hand from the guide still return to the topic list as before.
+
 ## [1.36.4]
+### Note
+- Superseded by 1.36.5 before it was tagged stable, so both fixes ship together.
 ### Fixed
 - **The update check timed out because it asked a sleeping server.** The version check read `update.json` from the project server, which naps when idle, so most checks failed with an error that looked like a broken update path. The check now reads the file committed to the repository itself, which is awake around the clock; the server still serves the APK as a mirror, and the download button is unchanged.
 

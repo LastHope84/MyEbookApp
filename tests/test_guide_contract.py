@@ -23,13 +23,23 @@ class GuideContractTest(unittest.TestCase):
 
     def test_drawer_and_two_level_back_navigation(self):
         self.assertIn('DrawerAction("User Guide")', MAIN)
-        self.assertIn('UserGuideScreen(initialTopic = guideTopic, onClose = { showGuide = false; guideTopic = null })', MAIN)
         self.assertIn('guideTopic = "licenses"', MAIN)
         self.assertIn('"Credits" to', GUIDE)
         self.assertIn('BackHandler { goBack() }', GUIDE)
-        self.assertIn('if (topicId != null) topicId = null else onClose()', GUIDE)
         self.assertIn('rememberSaveable', GUIDE)
         self.assertIn('modifier = Modifier.semantics { heading() }', GUIDE)
+
+    def test_credits_back_returns_to_settings_not_the_guide_index(self):
+        # Credits is opened from Settings, not from the guide's topic list. Its
+        # first Back must reopen Settings; a topic chosen afterwards by hand is
+        # ordinary guide content and returns to that list.
+        self.assertIn('guideOpenedFromSettings = true; showGuide = true', MAIN)
+        self.assertIn('openedFromSettings = guideOpenedFromSettings', MAIN)
+        self.assertIn('if (guideOpenedFromSettings) {\n                guideOpenedFromSettings = false\n                showSet = true', MAIN)
+        self.assertIn('returnToSettings = false\n            onClose()', GUIDE)
+        self.assertIn('else if (topicId != null)', GUIDE)
+        self.assertIn('"Back to Settings"', GUIDE)
+        self.assertIn('"Back to guide topics"', GUIDE)
 
     def test_shelf_and_selection_guides_match_source_and_each_other(self):
         for heading in ('Reading status', 'Custom shelves', 'Selection'):

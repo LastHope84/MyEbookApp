@@ -215,7 +215,7 @@ var browseBooks by remember { mutableStateOf<List<BookEntity>>(emptyList()) }
 var showStats by remember { mutableStateOf(false) }
 var showTextSearch by remember { mutableStateOf(false) }
 var indexedBookCount by remember { mutableStateOf(0) }
-var showSet by remember { mutableStateOf(false) }; var showVisibility by remember { mutableStateOf(false) }; var showFolders by remember { mutableStateOf(false) }; var showRemoved by remember { mutableStateOf(false) }; var showGuide by rememberSaveable { mutableStateOf(false) }; var guideTopic by remember { mutableStateOf<String?>(null) }; var selMode by remember { mutableStateOf(false) }; var selIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+var showSet by remember { mutableStateOf(false) }; var showVisibility by remember { mutableStateOf(false) }; var showFolders by remember { mutableStateOf(false) }; var showRemoved by remember { mutableStateOf(false) }; var showGuide by rememberSaveable { mutableStateOf(false) }; var guideTopic by remember { mutableStateOf<String?>(null) }; var guideOpenedFromSettings by rememberSaveable { mutableStateOf(false) }; var selMode by remember { mutableStateOf(false) }; var selIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
 var showBulkActions by remember { mutableStateOf(false) }
 var showScanLog by remember { mutableStateOf(false) }
 var showBulkMove by remember { mutableStateOf(false) }
@@ -671,7 +671,18 @@ if (showRemoved) {
     return
 }
 if (showGuide) {
-    UserGuideScreen(initialTopic = guideTopic, onClose = { showGuide = false; guideTopic = null })
+    UserGuideScreen(
+        initialTopic = guideTopic,
+        openedFromSettings = guideOpenedFromSettings,
+        onClose = {
+            showGuide = false
+            guideTopic = null
+            if (guideOpenedFromSettings) {
+                guideOpenedFromSettings = false
+                showSet = true
+            }
+        }
+    )
     return
 }
 BackHandler(drw.isOpen || selMode || selectedCustomId != null || tab != LibraryTab.ALL) {
@@ -831,7 +842,7 @@ if (addExpanded) {
     if (folders.isNotEmpty()) NavigationDrawerItem(label={Text("Rescan folders")}, selected=false, onClick={scp.launch{drw.close()}; requestScan("rescan")})
 }
 DrawerAction("Settings") { scp.launch { drw.close() }; showSet = true }
-DrawerAction("User Guide") { scp.launch { drw.close(); guideTopic = null; showGuide = true } }
+DrawerAction("User Guide") { scp.launch { drw.close(); guideTopic = null; guideOpenedFromSettings = false; showGuide = true } }
 // The installed version belongs here rather than buried at the end of Settings:
 // it is the first thing asked for when something misbehaves.
 Spacer(Modifier.height(12.dp))
@@ -1052,7 +1063,7 @@ if (showSet) AppSettingsBottomSheet(
     { showSet = false; showVisibility = true },
     { showSet = false; showBackupOptions = true },
     { showSet = false; restorePickP.launch(arrayOf("*/*")) },
-    { showSet = false; guideTopic = "licenses"; showGuide = true },
+    { showSet = false; guideTopic = "licenses"; guideOpenedFromSettings = true; showGuide = true },
     { showSet = false; showStats = true },
     { showSet = false }
 )
