@@ -50,7 +50,7 @@ import java.util.Locale
 enum class LibraryTab(val title: String) {
     ALL("All Books"), RECENT("Recent"), FAV("Favorites"), READING("Reading"),
     TBR("To Read"), DONE("Finished"), CONV("To Convert"),
-    COMICS("Comics (CBR/CBZ)"), PDFS("PDF"), UNFILED("Not in a custom shelf")
+    EPUB("EPUB"), COMICS("Comics (CBR/CBZ)"), PDFS("PDF"), UNFILED("Not in a custom shelf")
 }
 data class PendingConvertTarget(val uri: Uri, val fileName: String, val existingBookId: Long? = null)
 data class ConversionFailure(val book: BookEntity, val reason: String)
@@ -194,6 +194,7 @@ val visibilityPrefs = remember { ctx.getSharedPreferences("library_visibility", 
 var showConvertedOriginals by remember { mutableStateOf(visibilityPrefs.getBoolean("show_converted_originals", false)) }
 val drw = rememberDrawerState(DrawerValue.Closed); val total by remember(showConvertedOriginals) { dao.observeTotalCount(showConvertedOriginals) }.collectAsState(0)
 val toConv by remember(showConvertedOriginals) { dao.observeToConvertCount(showConvertedOriginals) }.collectAsState(0); val scanS by LibraryScanner.status.collectAsState()
+val epubCount by remember(showConvertedOriginals) { dao.observeFormatCount(listOf("EPUB"), showConvertedOriginals) }.collectAsState(0)
 val comicsCount by remember(showConvertedOriginals) { dao.observeFormatCount(listOf("CBZ", "CBR"), showConvertedOriginals) }.collectAsState(0)
 val pdfCount by remember(showConvertedOriginals) { dao.observeFormatCount(listOf("PDF"), showConvertedOriginals) }.collectAsState(0)
 val unshelvedCount by remember(showConvertedOriginals) { dao.observeUnshelvedCount(showConvertedOriginals) }.collectAsState(0)
@@ -418,6 +419,10 @@ suspend fun idsOnShelf(tab: LibraryTab, custom: Long?, f: String?): List<Long> {
             val status = when (tab) { LibraryTab.READING -> "READING"; LibraryTab.TBR -> "TBR"; else -> "FINISHED" }
             if (f == null) dao.getStatusIds(status, showConvertedOriginals) else dao.searchStatusIds(status, f, showConvertedOriginals)
         }
+        tab == LibraryTab.EPUB -> {
+            val formats = listOf("EPUB")
+            if (f == null) dao.getFormatIds(formats, showConvertedOriginals) else dao.searchFormatIds(f, formats, showConvertedOriginals)
+        }
         tab == LibraryTab.COMICS -> {
             val formats = listOf("CBZ", "CBR")
             if (f == null) dao.getFormatIds(formats, showConvertedOriginals) else dao.searchFormatIds(f, formats, showConvertedOriginals)
@@ -440,6 +445,7 @@ suspend fun initialCountsOnShelf(tab: LibraryTab, custom: Long?, byAuthor: Boole
             val status = when (tab) { LibraryTab.READING -> "READING"; LibraryTab.TBR -> "TBR"; else -> "FINISHED" }
             dao.initialCountsStatus(status, byAuthor, showConvertedOriginals)
         }
+        tab == LibraryTab.EPUB -> dao.initialCountsFormat(listOf("EPUB"), byAuthor, showConvertedOriginals)
         tab == LibraryTab.COMICS -> dao.initialCountsFormat(listOf("CBZ", "CBR"), byAuthor, showConvertedOriginals)
         tab == LibraryTab.PDFS -> dao.initialCountsFormat(listOf("PDF"), byAuthor, showConvertedOriginals)
         tab == LibraryTab.UNFILED -> dao.initialCountsUnshelved(byAuthor, showConvertedOriginals)
@@ -706,6 +712,7 @@ LibraryTab.READING -> if (f == null) dao.statusPaged("READING", showConvertedOri
 LibraryTab.TBR -> if (f == null) dao.statusPaged("TBR", showConvertedOriginals, sortMode, sortReversed) else dao.searchStatusPaged("TBR", f, showConvertedOriginals, sortMode, sortReversed)
 LibraryTab.DONE -> if (f == null) dao.statusPaged("FINISHED", showConvertedOriginals, sortMode, sortReversed) else dao.searchStatusPaged("FINISHED", f, showConvertedOriginals, sortMode, sortReversed)
 LibraryTab.CONV -> if (f == null) dao.toConvertPaged(showConvertedOriginals, sortMode, sortReversed) else dao.searchToConvertPaged(f, showConvertedOriginals, sortMode, sortReversed)
+LibraryTab.EPUB -> { val formats = listOf("EPUB"); if (f == null) dao.formatPaged(formats, showConvertedOriginals, sortMode, sortReversed) else dao.searchFormatPaged(f, formats, showConvertedOriginals) }
 LibraryTab.COMICS -> { val formats = listOf("CBZ", "CBR"); if (f == null) dao.formatPaged(formats, showConvertedOriginals, sortMode, sortReversed) else dao.searchFormatPaged(f, formats, showConvertedOriginals, sortMode, sortReversed) }
 LibraryTab.PDFS -> { val formats = listOf("PDF"); if (f == null) dao.formatPaged(formats, showConvertedOriginals, sortMode, sortReversed) else dao.searchFormatPaged(f, formats, showConvertedOriginals, sortMode, sortReversed) }
 LibraryTab.UNFILED -> if (f == null) dao.unshelvedPaged(showConvertedOriginals, sortMode, sortReversed) else dao.searchUnshelvedPaged(f, showConvertedOriginals, sortMode, sortReversed)
@@ -726,7 +733,7 @@ fun tabCount(t: LibraryTab): Int = when (t) {
     LibraryTab.ALL -> total; LibraryTab.RECENT -> recentCount
     LibraryTab.FAV -> favoriteCount; LibraryTab.READING -> readingCount
     LibraryTab.TBR -> toReadCount; LibraryTab.DONE -> finishedCount
-    LibraryTab.CONV -> toConv; LibraryTab.COMICS -> comicsCount
+    LibraryTab.CONV -> toConv; LibraryTab.EPUB -> epubCount; LibraryTab.COMICS -> comicsCount
     LibraryTab.PDFS -> pdfCount; LibraryTab.UNFILED -> unshelvedCount
 }
 fun selectTab(t: LibraryTab) {
@@ -818,18 +825,21 @@ if (statusExpanded) listOf(LibraryTab.READING, LibraryTab.TBR, LibraryTab.DONE).
 
 
 Spacer(Modifier.height(8.dp)); HorizontalDivider()
-DrawerSectionHeader("Formats & collections", formatsExpanded) { formatsExpanded = !formatsExpanded }
-if (formatsExpanded) listOf(LibraryTab.CONV, LibraryTab.COMICS, LibraryTab.PDFS, LibraryTab.UNFILED).forEach { t ->
+DrawerSectionHeader("Formats", formatsExpanded) { formatsExpanded = !formatsExpanded }
+if (formatsExpanded) listOf(LibraryTab.EPUB, LibraryTab.PDFS, LibraryTab.COMICS, LibraryTab.CONV).forEach { t ->
     DrawerTabItem(t, tabCount(t), selectedCustomId == null && tab == t) { selectTab(t) }
 }
 
 Spacer(Modifier.height(8.dp)); HorizontalDivider()
 DrawerSectionHeader("Custom shelves", customExpanded) { customExpanded = !customExpanded }
-if (customExpanded) customShelvesWithCounts.forEach { shelf ->
+if (customExpanded) {
+    DrawerTabItem(LibraryTab.UNFILED, unshelvedCount, selectedCustomId == null && tab == LibraryTab.UNFILED) { selectTab(LibraryTab.UNFILED) }
+    customShelvesWithCounts.forEach { shelf ->
     Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
         NavigationDrawerItem(label={Text(shelf.name, maxLines=1)}, badge={Text("${shelf.bookCount}")}, selected=selectedCustomId==shelf.id,
             onClick={cancelSelectAll(); selectedCustomId=shelf.id; selIds=emptySet(); selMode=false; scp.launch{drw.close()}}, modifier=Modifier.weight(1f))
         TextButton(onClick={shelfToDelete=CustomShelf(shelf.id, shelf.name)}) { Text("Delete") }
+    }
     }
 }
 NavigationDrawerItem(label={Text("+ Create shelf")}, selected=false, onClick={showCreateShelf=true})

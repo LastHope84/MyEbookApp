@@ -257,6 +257,18 @@ class AmoledAndSheetTest(unittest.TestCase):
         self.assertNotIn('.verticalScroll(rememberScrollState())', settings)
 
 
+class LibraryNavigationTest(unittest.TestCase):
+    def test_formats_are_one_group_and_unfiled_lives_with_custom_shelves(self):
+        main = (SRC / 'MainActivity.kt').read_text()
+        self.assertIn('EPUB("EPUB")', main)
+        self.assertIn('listOf("EPUB")', main)
+        self.assertIn('DrawerSectionHeader("Formats", formatsExpanded)', main)
+        self.assertIn('listOf(LibraryTab.EPUB, LibraryTab.PDFS, LibraryTab.COMICS, LibraryTab.CONV)', main)
+        self.assertNotIn('Formats & collections', main)
+        self.assertIn('DrawerTabItem(LibraryTab.UNFILED, unshelvedCount', main)
+        self.assertLess(main.index('DrawerSectionHeader("Custom shelves"'), main.index('DrawerTabItem(LibraryTab.UNFILED'))
+
+
 class LauncherIconTest(unittest.TestCase):
     def test_cat_icon_layers(self):
         fg = (ROOT / 'app/src/main/res/drawable-nodpi/ic_launcher_foreground.png')
