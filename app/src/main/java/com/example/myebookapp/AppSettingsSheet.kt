@@ -141,37 +141,27 @@ fun AppSettingsBottomSheet(
                                                 }
                                                 OutlinedButton(
                                                     onClick = {
-                                                        scope.launch(Dispatchers.IO) {
-                                                            clearTempCache(context)
-                                                            val updated = computeStorageSummary(context)
+                                                        scope.launch {
+                                                            val removedCovers = withContext(Dispatchers.IO) {
+                                                                clearTempCache(context)
+                                                                CoverCleanup.pruneOrphans(context, AppDatabase.getInstance(context))
+                                                            }
+                                                            val updated = withContext(Dispatchers.IO) { computeStorageSummary(context) }
                                                             withContext(Dispatchers.Main) {
                                                                 storageSummary = updated
-                                                                cacheClearedMsg = "Temp cache cleared!"
+                                                                cacheClearedMsg = if (removedCovers.deleted == 0) {
+                                                                    "Temp cache cleared. No unused covers to remove."
+                                                                } else {
+                                                                    "Temp cache cleared. Removed ${removedCovers.deleted} unused cover${if (removedCovers.deleted == 1) "" else "s"} (${formatMb(removedCovers.freedBytes)})."
+                                                                }
                                                             }
                                                         }
                                                     },
                                                     modifier = Modifier.weight(1f)
                                                 ) {
-                                                    Text("Clear Temp Cache")
+                                                    Text("Clean Cache & Covers")
                                                 }
                                             }
-                                            OutlinedButton(
-                                                onClick = {
-                                                    scope.launch {
-                                                        val result = CoverCleanup.pruneOrphans(context, AppDatabase.getInstance(context))
-                                                        val updated = withContext(Dispatchers.IO) { computeStorageSummary(context) }
-                                                        withContext(Dispatchers.Main) {
-                                                            storageSummary = updated
-                                                            cacheClearedMsg = if (result.deleted == 0) {
-                                                                "No unused covers to remove."
-                                                            } else {
-                                                                "Removed ${result.deleted} unused covers (${formatMb(result.freedBytes)})."
-                                                            }
-                                                        }
-                                                    }
-                                                },
-                                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                                            ) { Text("Clean Unused Covers") }
                                             OutlinedButton(
                                                 onClick = {
                                                     scope.launch {
