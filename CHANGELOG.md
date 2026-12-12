@@ -11,6 +11,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 - **Settings remembers its scroll position.** Opening a submenu such as Additional features removed the main settings sheet from composition and discarded its scroll state, so Back always landed at the top. The main sheet and each submenu now keep their own scroll position while Settings remains open.
 - **Manage folders returns to the side menu.** It was opened from the drawer, but closing it merely returned to the library. Its Back action now reopens the drawer that launched it.
 - **Temp-cache and unused-cover cleanup are one action now.** “Clean Cache & Covers” clears temporary working, share and reader copies and deletes cover images no book references, instead of asking the reader to run two nearby cleanup buttons.
+- **Custom shelves start with creation and end with the unfiled.** “+ Create shelf” is now the first entry in that section, followed by the reader’s shelves and finally Not in a custom shelf.
 
 ## [1.36.4]
 ### Note

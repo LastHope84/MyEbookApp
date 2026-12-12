@@ -833,7 +833,7 @@ if (formatsExpanded) listOf(LibraryTab.EPUB, LibraryTab.PDFS, LibraryTab.COMICS,
 Spacer(Modifier.height(8.dp)); HorizontalDivider()
 DrawerSectionHeader("Custom shelves", customExpanded) { customExpanded = !customExpanded }
 if (customExpanded) {
-    DrawerTabItem(LibraryTab.UNFILED, unshelvedCount, selectedCustomId == null && tab == LibraryTab.UNFILED) { selectTab(LibraryTab.UNFILED) }
+    NavigationDrawerItem(label={Text("+ Create shelf")}, selected=false, onClick={showCreateShelf=true})
     customShelvesWithCounts.forEach { shelf ->
     Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
         NavigationDrawerItem(label={Text(shelf.name, maxLines=1)}, badge={Text("${shelf.bookCount}")}, selected=selectedCustomId==shelf.id,
@@ -841,8 +841,8 @@ if (customExpanded) {
         TextButton(onClick={shelfToDelete=CustomShelf(shelf.id, shelf.name)}) { Text("Delete") }
     }
     }
+    DrawerTabItem(LibraryTab.UNFILED, unshelvedCount, selectedCustomId == null && tab == LibraryTab.UNFILED) { selectTab(LibraryTab.UNFILED) }
 }
-NavigationDrawerItem(label={Text("+ Create shelf")}, selected=false, onClick={showCreateShelf=true})
 Spacer(Modifier.height(8.dp)); HorizontalDivider(); Spacer(Modifier.height(8.dp))
 DrawerSectionHeader("Add & scan", addExpanded) { addExpanded = !addExpanded }
 if (addExpanded) {

@@ -266,7 +266,11 @@ class LibraryNavigationTest(unittest.TestCase):
         self.assertIn('listOf(LibraryTab.EPUB, LibraryTab.PDFS, LibraryTab.COMICS, LibraryTab.CONV)', main)
         self.assertNotIn('Formats & collections', main)
         self.assertIn('DrawerTabItem(LibraryTab.UNFILED, unshelvedCount', main)
-        self.assertLess(main.index('DrawerSectionHeader("Custom shelves"'), main.index('DrawerTabItem(LibraryTab.UNFILED'))
+        customs = main.index('DrawerSectionHeader("Custom shelves"')
+        create = main.index('NavigationDrawerItem(label={Text("+ Create shelf")}')
+        unfiled = main.index('DrawerTabItem(LibraryTab.UNFILED, unshelvedCount')
+        self.assertLess(customs, create)
+        self.assertLess(create, unfiled)
 
     def test_manage_folders_close_reopens_the_side_menu(self):
         # Manage folders is opened from the drawer, which the click handler has
