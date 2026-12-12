@@ -41,6 +41,12 @@ class GuideContractTest(unittest.TestCase):
         self.assertIn('"Back to Settings"', GUIDE)
         self.assertIn('"Back to guide topics"', GUIDE)
 
+    def test_built_in_shelves_describe_the_current_format_group(self):
+        for text in (GUIDE, DOC):
+            self.assertIn('EPUB collects EPUB files', text)
+            self.assertIn('Not in a custom shelf is last', text)
+            self.assertNotIn('Formats & collections', text)
+
     def test_shelf_and_selection_guides_match_source_and_each_other(self):
         for heading in ('Reading status', 'Custom shelves', 'Selection'):
             app_text = re.search(r'"' + re.escape(heading) + r'" to "([^"]+)"', GUIDE).group(1)

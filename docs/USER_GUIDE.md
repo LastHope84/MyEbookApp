@@ -29,7 +29,7 @@ Type at least 2 letters in Search in the menu, then choose a shelf. Search appli
 With 100 or more books on a shelf in Title or Author order, an A–Z rail appears at the right edge. Tap or drag a letter to jump there; a bubble beside your finger shows the letter and how many books start with it. # jumps to numbers and symbols, and a letter with no books jumps to where it would begin. Accented titles are grouped under their base letter, such as É under E, but they appear after Z in the list. The rail is hidden during search, on Recent, and while selecting books. With TalkBack, swipe to the Alphabet index and use its jump actions.
 
 ### Menu sections
-The library menu groups shelves into collapsible sections: Reading status, Formats & collections, Custom shelves and Add & scan. Tap a heading to expand or collapse it. All Books, Recent and Favorites stay visible above the sections, and Settings and User Guide sit at the bottom, level with the section headings.
+The library menu groups shelves into collapsible sections: Reading status, Formats, Custom shelves and Add & scan. Tap a heading to expand or collapse it. All Books, Recent and Favorites stay visible above the sections, and Settings and User Guide sit at the bottom, level with the section headings.
 
 ### Browse by series, tag or publisher
 Open the sort button in the top bar and choose Browse by series, tags or publishers. Series lists every series in the library with its book count, and opening one shows its books in series order, with the index beside the author. Tags and Publishers do the same for those fields. Series, tags and publishers come from the book's own metadata; when a book lacks them, edit the book's information to fill them in. Converted originals are hidden here like everywhere else.
@@ -46,13 +46,13 @@ Tap a book, then tap the heart on its details page to add it to Favorites or rem
 You can change the reading shelf yourself without changing saved progress. When an EPUB opens successfully, an Unclassified or To Read book moves to Reading; a Finished book stays Finished when reopened. The reader attempts to mark a Reading book Finished at the end of its final reading-order section, including back matter. End detection is conservative and may miss some layouts, so change the status manually if needed. When the end is detected, a card offers Back to library or Keep reading. Book details also offer Mark as read, which sets the status to Finished without changing your saved position. A book on the Finished shelf is shown as 100% read; move it back to Reading to see its real progress again.
 
 ### Custom shelves
-In the library menu, tap + Create shelf and give it a name. Open a book and tap Custom shelves to add or remove it; the button appears once at least one shelf exists. A book can belong to multiple custom shelves as well as a reading shelf. Delete beside a custom shelf removes the shelf, not its books or reading progress.
+In the library menu, under Custom shelves, tap + Create shelf at the top and give it a name. Open a book and tap Custom shelves to add or remove it; the button appears once at least one shelf exists. A book can belong to multiple custom shelves as well as a reading shelf. Delete beside a custom shelf removes the shelf, not its books or reading progress.
 
 ### All Books, Recent and To Convert
 All Books shows visible library entries. Recent shows the books you opened most recently, newest first, including finished books, comics and PDFs, plus newly converted EPUBs at their conversion time. To Convert lists visible MOBI, AZW, AZW3 and PRC entries. Counts in the menu exclude hidden originals and are independent of search.
 
 ### Built-in shelves
-Comics (CBR/CBZ) collects comic archives, PDF shows PDF files, and Not in a custom shelf shows books that are not on any of your custom shelves. They update automatically and can be searched and sorted like other shelves. Press Android Back to return to All Books.
+EPUB collects EPUB files, PDF shows PDF files, Comics (CBR/CBZ) collects comic archives, and To Convert lists MOBI, AZW, AZW3 and PRC entries awaiting conversion. These format shelves update automatically and can be searched and sorted like other shelves. Under Custom shelves, + Create shelf comes first, followed by shelves you created; Not in a custom shelf is last and shows books that are not on any of your custom shelves. Press Android Back from a built-in shelf to return to All Books.
 
 ### Details and path
 Book details show available metadata and a Path. Tap the path to try opening its folder in a file manager. If that is not possible, the app copies a readable path instead.

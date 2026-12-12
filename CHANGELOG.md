@@ -3,9 +3,15 @@
 Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 `version.properties`; stable releases are also tagged `vX.Y.Z` on GitHub.
 
+## [1.36.6]
+### Note
+- This is the stable release. It keeps the 1.36.5 fixes and aligns both user guides with the reorganised library drawer.
+### Fixed
+- **The guides now describe the current shelves.** The menu sections are Reading status, Formats, Custom shelves and Add & scan. EPUB has its own format shelf beside PDF, Comics and To Convert; in Custom shelves, + Create shelf comes first and Not in a custom shelf is last.
+
 ## [1.36.5]
 ### Note
-- This is the stable release. It carries the 1.36.4 update-check fix and returns Credits to Settings instead of dropping the reader into the guide's topic list.
+- The stable release before 1.36.6. It carries the 1.36.4 update-check fix and returns Credits to Settings instead of dropping the reader into the guide's topic list.
 ### Fixed
 - **Credits now goes back to Settings.** The Credits button opens the Licenses and Credits page inside the user guide, and its two-level Back first showed the whole guide. Because it was reached from Settings, Back now reopens Settings directly; topics opened by hand from the guide still return to the topic list as before.
 - **Settings remembers its scroll position.** Opening a submenu such as Additional features removed the main settings sheet from composition and discarded its scroll state, so Back always landed at the top. The main sheet and each submenu now keep their own scroll position while Settings remains open.
