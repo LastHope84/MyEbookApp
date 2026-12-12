@@ -268,6 +268,21 @@ class LibraryNavigationTest(unittest.TestCase):
         self.assertIn('DrawerTabItem(LibraryTab.UNFILED, unshelvedCount', main)
         self.assertLess(main.index('DrawerSectionHeader("Custom shelves"'), main.index('DrawerTabItem(LibraryTab.UNFILED'))
 
+    def test_manage_folders_close_reopens_the_side_menu(self):
+        # Manage folders is opened from the drawer, which the click handler has
+        # just closed. Its Back and system Back both therefore have to reopen
+        # the drawer; merely clearing the screen state dumped the reader on
+        # the library with no indication of where they had come from.
+        main = (SRC / 'MainActivity.kt').read_text()
+        folders = (SRC / 'FolderManagementScreen.kt').read_text()
+        self.assertIn('showFolders=true', main)
+        self.assertIn(
+            'FolderManagementScreen(onClose = { showFolders = false; scp.launch { drw.open() } })',
+            main,
+        )
+        self.assertIn('TextButton(onClick = onClose) { Text("Back") }', folders)
+        self.assertIn('BackHandler(enabled = browsing == null) { onClose() }', folders)
+
 
 class LauncherIconTest(unittest.TestCase):
     def test_cat_icon_layers(self):

@@ -9,6 +9,7 @@ Notable changes to MyEbookApp, newest first. Versions follow `versionName` in
 ### Fixed
 - **Credits now goes back to Settings.** The Credits button opens the Licenses and Credits page inside the user guide, and its two-level Back first showed the whole guide. Because it was reached from Settings, Back now reopens Settings directly; topics opened by hand from the guide still return to the topic list as before.
 - **Settings remembers its scroll position.** Opening a submenu such as Additional features removed the main settings sheet from composition and discarded its scroll state, so Back always landed at the top. The main sheet and each submenu now keep their own scroll position while Settings remains open.
+- **Manage folders returns to the side menu.** It was opened from the drawer, but closing it merely returned to the library. Its Back action now reopens the drawer that launched it.
 
 ## [1.36.4]
 ### Note

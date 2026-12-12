@@ -669,7 +669,7 @@ val fileP = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultip
     }
 }
 if (showFolders) {
-    FolderManagementScreen(onClose = { showFolders = false })
+    FolderManagementScreen(onClose = { showFolders = false; scp.launch { drw.open() } })
     return
 }
 if (showRemoved) {
